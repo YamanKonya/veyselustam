@@ -47,7 +47,8 @@ açığı notu yazma.
 
 ## Ürünler ve dil
 
-- Ürün ekleme adımları için `urun-ekle` becerisine bak.
+- Ürün ekleme adımları için `urun-ekle` becerisine bak. Ürün bilgileri `urun-sablonu.md`
+  şablonuyla gelir; metin güzelleştirilir ama verilen bilgiler değiştirilmez, yeni bilgi eklenmez.
 - Kod içindeki ürünler `src/data/initialProducts.ts` dosyasında. `/admin` açılınca eksik
   olanlar Firestore'a kopyalanır, ürün kodları da (VU-1001 ve sonrası) o sırada verilir.
 - Site 6 dilde: tr, en, es, de, ar, ru. Sayfada karışık dil görünmemeli.

@@ -14,6 +14,17 @@ No credentials are needed: products live in the code (`src/data/initialProducts.
 and the admin panel copies missing ones into Firestore the next time the owner opens
 `/admin`.
 
+## 0. The owners' template
+
+The owners fill in `urun-sablonu.md` (repo root) and send it with the photos. When they
+do, their answers are the facts: polish the wording and build the title and story from
+them, but never change or add facts (stone, purity, grams, inscription, price, sizes,
+stock) and never invent claims (origin, healing, weight) they did not give. If a field
+contradicts the photos, ask before writing. Only ask about empty fields you cannot see
+in the photos. Template fields map to: KASA → `stockGroup`, NEREDE GÖRÜNSÜN → `menus`,
+TAŞ → `STONES`/submenu, KUTSAL → `sacred`, ÜYE FİYATI → `memberPrice`, İNDİRİMDEN ÖNCEKİ
+→ `originalPrice` + `isCampaign`, VİTRİN → `isFeatured` + `featuredAt` (now).
+
 ## 1. Gather what you need
 
 Look at every photo (Read the image). Then confirm with the user only what you cannot
