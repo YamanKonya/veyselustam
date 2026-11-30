@@ -484,6 +484,12 @@ export default function ProductFormModal({
         submenus: submenus.length ? submenus : undefined,
         isCampaign: isCampaignActive,
         isFeatured: isFeatured,
+        // newly put in the showcase → stamped now, so it comes first there
+        featuredAt: isFeatured
+          ? productToEdit?.isFeatured && productToEdit.featuredAt
+            ? productToEdit.featuredAt
+            : new Date().toISOString()
+          : productToEdit?.featuredAt,
         isActive: isActive,
         videoUrl: finalVideoUrl.trim() || undefined,
         category: finalCategory,

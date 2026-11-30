@@ -33,6 +33,8 @@ export interface Product {
   discountPercent?: number;
   isCampaign?: boolean;
   isFeatured?: boolean;
+  /** when the piece was put in the showcase; the newest one comes first */
+  featuredAt?: string;
   isActive?: boolean;
   images: string[];
   videoUrl?: string;

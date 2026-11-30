@@ -119,8 +119,10 @@ export default function Home() {
   // Vitrin: featured pieces first, topped up with the newest pieces that have photos
   const showcaseProducts = useMemo(() => {
     const withImage = localizedProducts.filter((p) => p.images?.length);
-    const featured = withImage.filter((p) => p.isFeatured);
     const time = (p: Product) => (p.createdAt ? Date.parse(p.createdAt) || 0 : 0);
+    // the piece put in the showcase last comes first (older ones without a date keep their order)
+    const shownAt = (p: Product) => (p.featuredAt ? Date.parse(p.featuredAt) || 0 : 0);
+    const featured = withImage.filter((p) => p.isFeatured).sort((a, b) => shownAt(b) - shownAt(a));
     const newest = withImage.filter((p) => !p.isFeatured).sort((a, b) => time(b) - time(a));
     return [...featured, ...newest].slice(0, Math.max(SHOWCASE_SIZE, featured.length));
   }, [localizedProducts]);

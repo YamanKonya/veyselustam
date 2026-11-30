@@ -505,16 +505,18 @@ export const clearBulkDiscount = async (
 // Toggle Featured (Vitrin Ürünü)
 export const toggleFeaturedProduct = async (id: string): Promise<boolean> => {
   let newStatus = false;
+  // putting a piece in the showcase stamps the time, so it comes first there
+  const featuredAt = new Date().toISOString();
   localProductsStore = localProductsStore.map((p) => {
     if (p.id === id) {
       newStatus = !p.isFeatured;
-      return { ...p, isFeatured: newStatus };
+      return newStatus ? { ...p, isFeatured: true, featuredAt } : { ...p, isFeatured: false };
     }
     return p;
   });
   notifySubscribers();
 
-  syncProductInBackground("vitrin", id, { isFeatured: newStatus });
+  syncProductInBackground("vitrin", id, newStatus ? { isFeatured: true, featuredAt } : { isFeatured: false });
   return newStatus;
 };
 
