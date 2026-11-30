@@ -258,4 +258,84 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
     },
   },
+  // Black onyx, "Hasbiyallah wa ni'mal wakil" in Kufic relief, Sufi cap on the sides, As-Saffat 7 inside, 23 g
+  "vu-prod-1796075141212": {
+    version: 1,
+    title: {
+      tr: "Hasbiyallah Yazılı Siyah Oniks Taşlı Sufi Sikkeli El Oyması Gümüş Erkek Yüzüğü",
+      en: "Hand-Carved Sufi Silver Men's Ring with Black Onyx and Hasbiyallah Calligraphy",
+      es: "Anillo sufí de plata para hombre tallado a mano con ónix negro y caligrafía Hasbiyallah",
+      de: "Handgeschnitzter Sufi-Herrenring aus Silber mit schwarzem Onyx und Hasbiyallah-Kalligrafie",
+      ar: "خاتم رجالي صوفي من الفضة منقوش يدويًا بحجر الأونيكس الأسود وعبارة «حسبي الله»",
+      ru: "Мужское суфийское серебряное кольцо ручной резьбы с черным ониксом и надписью «Хасбияллах»",
+    },
+    description: {
+      tr: [
+        "Sufilik, koruma ve tevekkül temalı, el yapımı 925 ayar gümüş erkek yüzüğü: siyah oniks taşın üzerine kûfi hat ile “Hasbiyallâhü ve ni'mel vekîl” yazısı el oyması kabartma olarak işlenmiştir — Allah bana yeter; O ne güzel vekildir. Yüzüğün yanlarında sufi sikkesi, iç kısmında ise Sâffât Suresi'nin 7. ayeti yer alır: “Ve hıfzan min külli şeytânin mârid” — Onu her türlü inatçı şeytandan koruduk. Anlam yüklü bir yüzük arayanlar için kendine ya da sevdiğine özel bir hediyedir.",
+        [
+          "• Malzeme: 925 ayar gümüş",
+          "• Taş: Siyah oniks",
+          "• Ağırlık: yaklaşık 23 g",
+          "• İşçilik: El yapımı, kûfi hat ile el oyması kabartma",
+          "• Gönderim: 1–3 iş gününde ücretsiz kargo; yurt dışına gönderim yapılır",
+        ].join("\n"),
+        "Taş ve yazı kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.\nÜzerinde mübarek yazı bulunduğundan, tuvalet gibi yerlere girerken takıyı çıkarmanızı rica ederiz.",
+      ].join("\n\n"),
+      en: [
+        "A handmade 925 sterling silver men's ring on the themes of Sufism, protection and trust in God: “Hasbiyallahu wa ni'mal wakil” is hand-carved in relief in Kufic calligraphy on black onyx — Allah is sufficient for me, and He is the best disposer of affairs. A Sufi dervish cap adorns the sides, and the inside carries verse 7 of Surah As-Saffat: “Wa hifzan min kulli shaytanin marid” — And as protection against every rebellious devil. A special gift for yourself or a loved one looking for a ring full of meaning.",
+        [
+          "• Material: 925 sterling silver",
+          "• Stone: Black onyx",
+          "• Weight: approx. 23 g",
+          "• Craftsmanship: Handmade, hand-carved Kufic relief calligraphy",
+          "• Shipping: Free shipping within 1–3 business days; we ship worldwide",
+        ].join("\n"),
+        "The stone and inscription can be personalised; contact us for details.\nAs it bears a sacred inscription, we kindly ask that you remove the piece before entering the restroom.",
+      ].join("\n\n"),
+      es: [
+        "Anillo de hombre en plata de ley 925 hecho a mano, con el sufismo, la protección y la confianza en Dios como temas: sobre ónix negro está tallado a mano en relieve, en caligrafía cúfica, «Hasbiyallahu wa ni'mal wakil»: Allah me basta, y Él es el mejor protector. Los laterales llevan el gorro de los derviches sufíes y el interior, la aleya 7 de la sura As-Saffat: «Wa hifzan min kulli shaytanin marid», Y como protección contra todo demonio rebelde. Un regalo especial para usted o para un ser querido que busque un anillo lleno de significado.",
+        [
+          "• Material: Plata de ley 925",
+          "• Piedra: Ónix negro",
+          "• Peso: aprox. 23 g",
+          "• Elaboración: Hecho a mano, caligrafía cúfica en relieve tallada a mano",
+          "• Envío: Envío gratuito en 1–3 días hábiles; enviamos a todo el mundo",
+        ].join("\n"),
+        "La piedra y la inscripción pueden personalizarse; contáctenos para más detalles.\nAl llevar una inscripción sagrada, le rogamos que se quite la pieza antes de entrar al baño.",
+      ].join("\n\n"),
+      de: [
+        "Handgefertigter Herrenring aus 925er Sterlingsilber zu den Themen Sufismus, Schutz und Gottvertrauen: Auf schwarzem Onyx ist „Hasbiyallahu wa ni'mal wakil“ in kufischer Kalligrafie von Hand als Relief geschnitzt – Allah genügt mir, und Er ist der beste Sachwalter. Die Seiten zeigen die Derwischmütze der Sufis, im Inneren steht Vers 7 der Sure As-Saffat: „Wa hifzan min kulli shaytanin marid“ – Und zum Schutz vor jedem aufsässigen Satan. Ein besonderes Geschenk für Sie selbst oder einen lieben Menschen, der einen bedeutungsvollen Ring sucht.",
+        [
+          "• Material: 925er Sterlingsilber",
+          "• Stein: Schwarzer Onyx",
+          "• Gewicht: ca. 23 g",
+          "• Verarbeitung: Handgefertigt, handgeschnitzte kufische Reliefkalligrafie",
+          "• Versand: Kostenloser Versand in 1–3 Werktagen; wir liefern weltweit",
+        ].join("\n"),
+        "Stein und Inschrift können individuell gestaltet werden; sprechen Sie uns gerne an.\nDa das Schmuckstück eine heilige Inschrift trägt, bitten wir Sie, es vor dem Betreten der Toilette abzulegen.",
+      ].join("\n\n"),
+      ar: [
+        "خاتم رجالي من الفضة عيار 925 مصنوع يدويًا بروح التصوف والحفظ والتوكل: على حجر أونيكس أسود نُقشت يدويًا بالخط الكوفي البارز عبارة «حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ». يزيّن جانبي الخاتم رسم القلنسوة الصوفية، وفي باطنه الآية 7 من سورة الصافات: «وَحِفْظًا مِّن كُلِّ شَيْطَانٍ مَّارِدٍ». هدية مميزة لك أو لمن تحب ممن يبحث عن خاتم غني بالمعاني.",
+        [
+          "• الخامة: فضة عيار 925",
+          "• الحجر: أونيكس أسود",
+          "• الوزن: حوالي 23 غرام",
+          "• الصنعة: صناعة يدوية بنقش كوفي بارز محفور باليد",
+          "• الشحن: شحن مجاني خلال 1–3 أيام عمل، ونشحن إلى جميع أنحاء العالم",
+        ].join("\n"),
+        "يمكن تخصيص الحجر والنقش حسب الطلب؛ تواصل معنا لمزيد من التفاصيل.\nلأن القطعة تحمل نقشًا مباركًا، نرجو خلعها قبل دخول دورة المياه.",
+      ].join("\n\n"),
+      ru: [
+        "Мужское кольцо ручной работы из серебра 925 пробы на темы суфизма, защиты и упования на Бога: на черном ониксе вручную рельефно вырезана куфическим письмом надпись «Хасбияллаху ва ни'маль вакиль» — «Мне достаточно Аллаха, и Он — наилучший Покровитель». По бокам изображена шапка суфийского дервиша, а на внутренней стороне — 7-й аят суры Ас-Саффат: «Ва хифзан мин кулли шайтанин марид» — «И для защиты от всякого мятежного дьявола». Особенный подарок себе или близкому человеку, который ищет кольцо, полное смысла.",
+        [
+          "• Материал: Серебро 925 пробы",
+          "• Камень: Черный оникс",
+          "• Вес: около 23 г",
+          "• Изготовление: Ручная работа, куфическая рельефная резьба вручную",
+          "• Доставка: Бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
+        ].join("\n"),
+        "Камень и надпись можно изготовить на заказ; свяжитесь с нами, чтобы обсудить детали.\nПоскольку на украшении священная надпись, просим снимать его перед посещением туалета.",
+      ].join("\n\n"),
+    },
+  },
 };
