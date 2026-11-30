@@ -15,6 +15,7 @@ import { compressImage } from "@/lib/imageCompress";
 import { nextCode } from "@/lib/productCode";
 import { Product } from "@/types";
 import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
+import { POLISHED_TEXTS } from "@/data/polishedTexts";
 import { saveVideoBlob, getVideoBlobUrl } from "./videoStorage";
 import { toHorasanWording } from "@/lib/horasanWording";
 import { translationSourceKey, usesCatalogText } from "@/i18n/productTranslations";
@@ -590,6 +591,41 @@ export const syncCatalogImages = async (): Promise<number> => {
     await setDoc(ref, { images: seed.images, imagesVersion: seed.imagesVersion }, { merge: true });
     localProductsStore = localProductsStore.map((p) =>
       p.id === seed.id ? { ...p, images: seed.images, imagesVersion: seed.imagesVersion } : p
+    );
+    updated++;
+  }
+  if (updated) notifySubscribers();
+  return updated;
+};
+
+/**
+ * Products saved from the template with "Claude düzenlesin" get the text Claude
+ * polished (src/data/polishedTexts.ts) when the admin opens the panel: Turkish and
+ * the five translations, marked current, and a waiting product goes on sale.
+ * Returns how many products were updated.
+ */
+export const syncPolishedTexts = async (): Promise<number> => {
+  let updated = 0;
+  for (const [id, text] of Object.entries(POLISHED_TEXTS)) {
+    const ref = doc(db, PRODUCTS_COLLECTION, id);
+    const snap = await getDoc(ref);
+    if (!snap.exists() || (snap.data().textVersion || 0) >= text.version) continue;
+    const waiting = !!snap.data().needsPolish;
+    const fields: Record<string, unknown> = {
+      title: text.title.tr,
+      description: text.description.tr,
+      i18nSource: translationSourceKey(text.title.tr, text.description.tr),
+      customText: true,
+      textVersion: text.version,
+    };
+    (["en", "es", "de", "ar", "ru"] as const).forEach((l) => {
+      fields[`title_${l}`] = text.title[l];
+      fields[`description_${l}`] = text.description[l];
+    });
+    if (waiting) fields.isActive = true;
+    await setDoc(ref, { ...fields, needsPolish: deleteField() }, { merge: true });
+    localProductsStore = localProductsStore.map((p) =>
+      p.id === id ? ({ ...p, ...fields, needsPolish: undefined } as Product) : p
     );
     updated++;
   }

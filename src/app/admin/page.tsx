@@ -7,6 +7,7 @@ import {
   subscribeProductWriteErrors,
   seedProductsToFirestore,
   syncCatalogImages,
+  syncPolishedTexts,
   migrateAgateWording,
   migrateInlineImages,
   assignProductCodes,
@@ -71,12 +72,14 @@ export default function AdminDashboardPage() {
         const { created } = await seedProductsToFirestore();
         const groups = await ensureStockGroups(INITIAL_VEYSELUSTAM_PRODUCTS);
         const imagesUpdated = await syncCatalogImages();
+        const polished = await syncPolishedTexts();
         const reworded = await migrateAgateWording();
         const movedImages = await migrateInlineImages().catch(() => 0);
         const coded = await assignProductCodes();
         const russian = await fillMissingRussian();
         const parts: string[] = [];
         if (created) parts.push(`${created} ürün Firebase'e kaydedildi`);
+        if (polished) parts.push(`${polished} ürünün metni Claude'un düzenlediği hâliyle kaydedildi`);
         if (imagesUpdated) parts.push(`${imagesUpdated} ürünün görselleri güncellendi`);
         if (coded) parts.push(`${coded} ürüne ürün kodu verildi`);
         if (movedImages) parts.push(`${movedImages} ürünün fotoğrafları hızlı depolamaya taşındı`);

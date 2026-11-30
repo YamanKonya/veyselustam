@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Product } from "@/types";
+import { Product, ProductBrief } from "@/types";
 import { createProduct, updateProduct, uploadFileToStorage } from "@/services/productService";
 import { translationSourceKey, usesCatalogText } from "@/i18n/productTranslations";
 import { getCatalogContent } from "@/i18n/catalogContent";
@@ -97,6 +97,11 @@ export default function ProductFormModal({
   const [isFeatured, setIsFeatured] = useState<boolean>(false);
   const [isActive, setIsActive] = useState<boolean>(true);
 
+  // Product template (urun-sablonu.md): the owners' facts; Claude polishes the text from them
+  const [brief, setBrief] = useState<ProductBrief>({});
+  const [askPolish, setAskPolish] = useState(false);
+  const setBriefField = (key: keyof ProductBrief, value: string | boolean) => setBrief((b) => ({ ...b, [key]: value }));
+
   const [showTranslations, setShowTranslations] = useState(false);
   // Fingerprint of the Turkish text the translation fields were made from
   const [i18nSource, setI18nSource] = useState<string | undefined>(undefined);
@@ -145,6 +150,8 @@ export default function ProductFormModal({
 
       setIsFeatured(productToEdit.isFeatured || false);
       setIsActive(productToEdit.isActive !== false);
+      setBrief(productToEdit.brief || {});
+      setAskPolish(!!productToEdit.needsPolish);
 
       const cat = productToEdit.category || DEFAULT_CATEGORIES[0];
       if (DEFAULT_CATEGORIES.includes(cat)) {
@@ -173,6 +180,8 @@ export default function ProductFormModal({
     setTitleRu("");
     setIsFeatured(false);
     setIsActive(true);
+    setBrief({});
+    setAskPolish(true);
 
     setDescription("");
     setDescriptionEn("");
@@ -490,7 +499,10 @@ export default function ProductFormModal({
             ? productToEdit.featuredAt
             : new Date().toISOString()
           : productToEdit?.featuredAt,
-        isActive: isActive,
+        // waiting for Claude: kept hidden until the polished text is in
+        isActive: askPolish ? false : isActive,
+        brief: Object.values(brief).some((v) => v !== "" && v !== false && v !== undefined) ? brief : undefined,
+        needsPolish: askPolish || undefined,
         videoUrl: finalVideoUrl.trim() || undefined,
         category: finalCategory,
         stock: Number(stock) || 0,
@@ -592,6 +604,83 @@ export default function ProductFormModal({
                 placeholder="Örn: 925 Ayar Orijinal Horasan Akik Taşlı El Yapımı Gümüş Yüzük"
                 className="w-full px-4 py-3 bg-panel-950 border border-panel-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brass-500 text-sm text-white transition"
               />
+            </div>
+
+            {/* Product template: the owners' facts; Claude polishes and translates the text from them */}
+            <div className="p-4 bg-panel-950/60 border border-brass-500/40 rounded-2xl space-y-3">
+              <div>
+                <span className="block text-xs font-semibold uppercase tracking-wider text-panel-400">3. Ürün Bilgileri (şablon)</span>
+                <span className="block text-[11px] text-panel-500 mt-1">
+                  Bildiklerinizi kendi sözlerinizle yazın, boş bırakabilirsiniz. Claude metni bunlardan güzelleştirir ve 6 dile çevirir;
+                  yazdığınız bilgileri değiştirmez, olmayan bir şey eklemez.
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(
+                  [
+                    ["stone", "Taş", "Örn: Horasan akik, hematit, firuze, taşsız"],
+                    ["stoneLook", "Taş rengi / şekli", "Örn: bordo, oval"],
+                    ["inscription", "Taştaki yazı / işleme", "Örn: “Ya Hafız” yazılı, mühür, düz"],
+                    ["craft", "İşçilik", "Örn: el oyması, nakkaş işlemeli"],
+                    ["grams", "Yaklaşık gram", "Örn: 12"],
+                  ] as const
+                ).map(([key, label, ph]) => (
+                  <label key={key} className="block">
+                    <span className="block text-[11px] text-panel-400 mb-1">{label}</span>
+                    <input
+                      type="text"
+                      value={(brief[key] as string) || ""}
+                      onChange={(e) => setBriefField(key, e.target.value)}
+                      placeholder={ph}
+                      className="w-full px-3 py-2.5 bg-panel-950 border border-panel-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brass-500 text-sm text-white"
+                    />
+                  </label>
+                ))}
+                <label className="flex items-center gap-2 self-end pb-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={!!brief.sacred}
+                    onChange={(e) => setBriefField("sacred", e.target.checked)}
+                    className="w-4 h-4 rounded border-panel-700 bg-panel-900 text-brass-500 focus:ring-brass-500"
+                  />
+                  <span className="text-xs text-panel-200">Kutsal yazı var (bakım notu eklenir)</span>
+                </label>
+              </div>
+              <label className="block">
+                <span className="block text-[11px] text-panel-400 mb-1">Hikâyesi / anlatmak istedikleriniz</span>
+                <textarea
+                  rows={3}
+                  value={brief.story || ""}
+                  onChange={(e) => setBriefField("story", e.target.value)}
+                  placeholder="Anlamı, nereden esinlendiği, kime yakışır… Kendi sözlerinizle birkaç cümle."
+                  className="w-full px-3 py-2.5 bg-panel-950 border border-panel-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brass-500 text-sm text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] text-panel-400 mb-1">Not (Claude'a)</span>
+                <input
+                  type="text"
+                  value={brief.note || ""}
+                  onChange={(e) => setBriefField("note", e.target.value)}
+                  placeholder="Örn: başlıkta model adı öne çıksın"
+                  className="w-full px-3 py-2.5 bg-panel-950 border border-panel-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brass-500 text-sm text-white"
+                />
+              </label>
+              <label className="flex items-start gap-3 p-3 rounded-xl bg-brass-500/10 border border-brass-500/30 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={askPolish}
+                  onChange={(e) => setAskPolish(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-panel-700 bg-panel-900 text-brass-500 focus:ring-brass-500"
+                />
+                <span>
+                  <span className="block text-xs font-bold text-white">Claude düzenlesin</span>
+                  <span className="block text-[11px] text-panel-300">
+                    Ürün gizli kaydedilir. Claude'a “şablondaki ürünleri düzenle” deyin; metin hazır olunca admin panelini açtığınızda
+                    ürün kendiliğinden yayına girer.
+                  </span>
+                </span>
+              </label>
             </div>
 
             {/* Vitrin & Yayın Durumu */}

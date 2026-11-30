@@ -25,6 +25,24 @@ in the photos. Template fields map to: KASA → `stockGroup`, NEREDE GÖRÜNSÜN
 TAŞ → `STONES`/submenu, KUTSAL → `sacred`, ÜYE FİYATI → `memberPrice`, İNDİRİMDEN ÖNCEKİ
 → `originalPrice` + `isCampaign`, VİTRİN → `isFeatured` + `featuredAt` (now).
 
+### 0b. Saved from the admin form ("Claude düzenlesin")
+
+The admin product form has the same template (section "3. Ürün Bilgileri"). With
+"Claude düzenlesin" ticked the product is saved hidden with `needsPolish: true` and
+the facts in `brief`; photos, price, stock, case, menus and sizes are already set by
+the owner, so do not touch them. When asked to polish ("şablondaki ürünleri düzenle"):
+
+1. `python -P scripts/read_briefs.py` lists the waiting products (public read, no login).
+   Look at their photos (the `images` URLs, relative to https://veyselustam.com).
+2. Write the Turkish title (pattern below in step 4) and a short, warm description from
+   the owner's title, `brief` and story only; then the five translations. Add the
+   material/stone lines the catalogue uses and the care note when `brief.sacred`.
+3. Add an entry to `POLISHED_TEXTS` in `src/data/polishedTexts.ts` keyed by the product
+   id, `version: 1` (raise it to push a corrected text later).
+4. Check, build, commit and push (step 6). Tell the owner to open `/admin` once: that
+   writes the text into the product and puts it on sale (their session writes the
+   database, not you). Show them the Turkish text in the reply.
+
 ## 1. Gather what you need
 
 Look at every photo (Read the image). Then confirm with the user only what you cannot

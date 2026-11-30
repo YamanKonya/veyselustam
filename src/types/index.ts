@@ -9,6 +9,18 @@ export interface UserProfile {
   createdAt?: string;
 }
 
+/** The product template's facts as the owners typed them (see urun-sablonu.md) */
+export interface ProductBrief {
+  stone?: string;
+  stoneLook?: string;
+  inscription?: string;
+  sacred?: boolean;
+  grams?: string;
+  craft?: string;
+  story?: string;
+  note?: string;
+}
+
 export interface Product {
   id?: string;
   title: string;
@@ -35,6 +47,12 @@ export interface Product {
   isFeatured?: boolean;
   /** when the piece was put in the showcase; the newest one comes first */
   featuredAt?: string;
+  /** the owners' facts from the product template (admin form), the source for the polished text */
+  brief?: ProductBrief;
+  /** saved from the template and waiting for Claude to polish and translate its text */
+  needsPolish?: boolean;
+  /** version of the polished text the code last wrote into this product (see polishedTexts.ts) */
+  textVersion?: number;
   isActive?: boolean;
   images: string[];
   videoUrl?: string;

@@ -658,6 +658,14 @@ export default function ProductListTable({
                           {product.description || "Açıklama yok"}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                          {product.needsPolish && (
+                            <span
+                              className="text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30"
+                              title="Şablondan kaydedildi; Claude metni düzenleyince yayına girer"
+                            >
+                              Claude düzenleyecek
+                            </span>
+                          )}
                           {product.images && product.images.length > 1 && (
                             <span className="text-brass-500 bg-brass-500/10 px-1.5 py-0.5 rounded border border-brass-500/20">
                               +{product.images.length - 1} ekstra resim

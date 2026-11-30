@@ -49,6 +49,9 @@ açığı notu yazma.
 
 - Ürün ekleme adımları için `urun-ekle` becerisine bak. Ürün bilgileri `urun-sablonu.md`
   şablonuyla gelir; metin güzelleştirilir ama verilen bilgiler değiştirilmez, yeni bilgi eklenmez.
+  Aynı şablon admin ürün formunda da var ("3. Ürün Bilgileri"). "Claude düzenlesin" işaretliyse ürün
+  gizli kaydedilir (`needsPolish`); Claude `scripts/read_briefs.py` ile okur, metni
+  `src/data/polishedTexts.ts` içine yazar; `/admin` açılınca metin ürüne yazılır ve ürün yayına girer.
 - Kod içindeki ürünler `src/data/initialProducts.ts` dosyasında. `/admin` açılınca eksik
   olanlar Firestore'a kopyalanır, ürün kodları da (VU-1001 ve sonrası) o sırada verilir.
 - Site 6 dilde: tr, en, es, de, ar, ru. Sayfada karışık dil görünmemeli.

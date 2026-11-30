@@ -1,5 +1,12 @@
 # Yeni ürün şablonu
 
+**En kolayı:** Admin → Ürün Ekle formunda "3. Ürün Bilgileri" bölümü bu şablondur. Fotoğrafları,
+fiyatı, stoğu girip bu bölümü doldurun, "Claude düzenlesin" işaretli kaydedin. Sonra Claude'a
+"şablondaki ürünleri düzenle" deyin. Metin hazır olunca `/admin` panelini bir kez açmanız yeterli,
+ürün kendiliğinden yayına girer.
+
+Formu kullanamıyorsanız aşağıdakini doldurup mesajla da gönderebilirsiniz.
+
 Bu şablonu kopyalayıp doldurun, fotoğraflarla birlikte Claude'a gönderin ve "bu ürünü ekle"
 deyin. Bilmediğiniz satırı boş bırakın; Claude fotoğraftan anlayabildiğini önerir, gerisini sorar.
 
