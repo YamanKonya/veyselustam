@@ -661,7 +661,7 @@ export default function ProductListTable({
                           {product.needsPolish && (
                             <span
                               className="text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30"
-                              title="Şablondan kaydedildi; Claude metni düzenleyince yayına girer"
+                              title="Şablondan kaydedildi; Claude metni düzenleyince gizli kalır, siz yayına alırsınız"
                             >
                               Claude düzenleyecek
                             </span>

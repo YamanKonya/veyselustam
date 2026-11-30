@@ -34,13 +34,16 @@ the owner, so do not touch them. When asked to polish ("şablondaki ürünleri d
 
 1. `python -P scripts/read_briefs.py` lists the waiting products (public read, no login).
    Look at their photos (the `images` URLs, relative to https://veyselustam.com).
-2. Write the Turkish title (pattern below in step 4) and a short, warm description from
-   the owner's title, `brief` and story only; then the five translations. Add the
-   material/stone lines the catalogue uses and the care note when `brief.sacred`.
+2. Write the Turkish title (pattern below in step 4) and a warm, sales-ready description
+   from the owner's title, `brief` and story only; then the five translations. Work the
+   words buyers search for (stone, "925 ayar gümüş yüzük", "el yapımı", craft,
+   inscription) naturally into the title and opening sentences, without inventing
+   features, origin, healing or campaign claims. Add the material/stone lines the
+   catalogue uses and the care note when `brief.sacred`.
 3. Add an entry to `POLISHED_TEXTS` in `src/data/polishedTexts.ts` keyed by the product
    id, `version: 1` (raise it to push a corrected text later).
 4. Check, build, commit and push (step 6). Tell the owner to open `/admin` once: that
-   writes the text into the product and puts it on sale (their session writes the
+   writes the text into the product, which stays hidden until they activate it (their session writes the
    database, not you). Show them the Turkish text in the reply.
 
 ## 1. Gather what you need

@@ -2,8 +2,8 @@
 
 **En kolayı:** Admin → Ürün Ekle formunda "3. Ürün Bilgileri" bölümü bu şablondur. Fotoğrafları,
 fiyatı, stoğu girip bu bölümü doldurun, "Claude düzenlesin" işaretli kaydedin. Sonra Claude'a
-"şablondaki ürünleri düzenle" deyin. Metin hazır olunca `/admin` panelini bir kez açmanız yeterli,
-ürün kendiliğinden yayına girer.
+"şablondaki ürünleri düzenle" deyin. Metin hazır olunca `/admin` panelini bir kez açın; metin
+ürüne yazılır. Ürün gizli kalır, kontrol edip siz yayına alırsınız.
 
 Formu kullanamıyorsanız aşağıdakini doldurup mesajla da gönderebilirsiniz.
 

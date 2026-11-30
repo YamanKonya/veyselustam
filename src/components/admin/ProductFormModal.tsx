@@ -676,8 +676,8 @@ export default function ProductFormModal({
                 <span>
                   <span className="block text-xs font-bold text-white">Claude düzenlesin</span>
                   <span className="block text-[11px] text-panel-300">
-                    Ürün gizli kaydedilir. Claude'a “şablondaki ürünleri düzenle” deyin; metin hazır olunca admin panelini açtığınızda
-                    ürün kendiliğinden yayına girer.
+                    Ürün gizli kaydedilir. Claude metni hazırlayınca admin panelini açtığınızda ürüne yazılır; ürün gizli kalır,
+                    kontrol edip siz yayına alırsınız.
                   </span>
                 </span>
               </label>

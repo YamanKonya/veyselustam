@@ -51,7 +51,11 @@ açığı notu yazma.
   şablonuyla gelir; metin güzelleştirilir ama verilen bilgiler değiştirilmez, yeni bilgi eklenmez.
   Aynı şablon admin ürün formunda da var ("3. Ürün Bilgileri"). "Claude düzenlesin" işaretliyse ürün
   gizli kaydedilir (`needsPolish`); Claude `scripts/read_briefs.py` ile okur, metni
-  `src/data/polishedTexts.ts` içine yazar; `/admin` açılınca metin ürüne yazılır ve ürün yayına girer.
+  `src/data/polishedTexts.ts` içine yazar; `/admin` açılınca metin ürüne yazılır. Ürün gizli kalır,
+  sahibi kontrol edip kendisi yayına alır.
+- Ürün metni süslü ve satışa dönük yazılır: müşterinin arayacağı kelimeler (taş, "925 ayar gümüş
+  yüzük", "el yapımı", işçilik, yazı) başlıkta ve ilk cümlelerde doğal biçimde geçer. Verilmeyen
+  özellik, köken, şifa ya da kampanya iddiası eklenmez.
 - Kod içindeki ürünler `src/data/initialProducts.ts` dosyasında. `/admin` açılınca eksik
   olanlar Firestore'a kopyalanır, ürün kodları da (VU-1001 ve sonrası) o sırada verilir.
 - Site 6 dilde: tr, en, es, de, ar, ru. Sayfada karışık dil görünmemeli.

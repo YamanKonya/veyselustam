@@ -601,7 +601,8 @@ export const syncCatalogImages = async (): Promise<number> => {
 /**
  * Products saved from the template with "Claude düzenlesin" get the text Claude
  * polished (src/data/polishedTexts.ts) when the admin opens the panel: Turkish and
- * the five translations, marked current, and a waiting product goes on sale.
+ * the five translations, marked current. A waiting product stays hidden: the owner
+ * reads the text and turns it on.
  * Returns how many products were updated.
  */
 export const syncPolishedTexts = async (): Promise<number> => {
@@ -610,7 +611,6 @@ export const syncPolishedTexts = async (): Promise<number> => {
     const ref = doc(db, PRODUCTS_COLLECTION, id);
     const snap = await getDoc(ref);
     if (!snap.exists() || (snap.data().textVersion || 0) >= text.version) continue;
-    const waiting = !!snap.data().needsPolish;
     const fields: Record<string, unknown> = {
       title: text.title.tr,
       description: text.description.tr,
@@ -622,7 +622,6 @@ export const syncPolishedTexts = async (): Promise<number> => {
       fields[`title_${l}`] = text.title[l];
       fields[`description_${l}`] = text.description[l];
     });
-    if (waiting) fields.isActive = true;
     await setDoc(ref, { ...fields, needsPolish: deleteField() }, { merge: true });
     localProductsStore = localProductsStore.map((p) =>
       p.id === id ? ({ ...p, ...fields, needsPolish: undefined } as Product) : p

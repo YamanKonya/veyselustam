@@ -7,7 +7,8 @@ import { Language } from "@/i18n/translations";
  *
  * Opening /admin writes each entry into its Firestore product (`syncPolishedTexts`)
  * when `version` is higher than the product's `textVersion`, clears `needsPolish` and
- * puts a waiting product on sale. Raise `version` to push a corrected text again.
+ * leaves a waiting product hidden for the owner to activate. Raise `version` to push
+ * a corrected text again.
  * Keyed by the Firestore product id.
  */
 export interface PolishedText {
