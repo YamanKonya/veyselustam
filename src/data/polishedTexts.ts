@@ -178,4 +178,84 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
     },
   },
+  // Jasper, the Prophet's seal engraved with surrounding ornament, engraved shoulders, 23 g
+  "vu-prod-1796073046531": {
+    version: 1,
+    title: {
+      tr: "Mühr-i Şerif Gravürlü Casper Taşlı El İşlemesi Gümüş Erkek Yüzüğü",
+      en: "Hand-Engraved Silver Men's Ring with the Noble Seal of the Prophet on Jasper",
+      es: "Anillo de plata para hombre grabado a mano con el Noble Sello del Profeta en jaspe",
+      de: "Handgravierter Herrenring aus Silber mit dem edlen Siegel des Propheten auf Jaspis",
+      ar: "خاتم رجالي من الفضة منقوش يدويًا بالختم النبوي الشريف على حجر اليشب",
+      ru: "Мужское серебряное кольцо ручной гравировки с благородной печатью Пророка на яшме",
+    },
+    description: {
+      tr: [
+        "Emsalsiz bir işçilikle hazırlanan el yapımı 925 ayar gümüş erkek yüzüğü: orijinal casper taşın üzerine, gravür süslemeler arasında Mühr-i Şerif (Mühr-i Nebî), “Allah Resulü Muhammed” yazısı aslına uygun biçimde işlenmiştir. Yüzüğün yan gravürleri de usta elinden, el işçiliğiyle çıkmıştır. Anlamlı ve gösterişli bir yüzük arayanlar için kendine ya da sevdiğine özel bir hediyedir.",
+        [
+          "• Malzeme: 925 ayar gümüş",
+          "• Taş: Orijinal casper (jasper)",
+          "• Ağırlık: yaklaşık 23 g",
+          "• İşçilik: El yapımı, gravür ve el işçiliği",
+          "• Gönderim: 1–3 iş gününde ücretsiz kargo; yurt dışına gönderim yapılır",
+        ].join("\n"),
+        "Taş ve yazı kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.\nÜzerinde mübarek yazı bulunduğundan, tuvalet gibi yerlere girerken takıyı çıkarmanızı rica ederiz.",
+      ].join("\n\n"),
+      en: [
+        "A handmade 925 sterling silver men's ring of exceptional workmanship: on genuine jasper, set among engraved ornaments, the Noble Seal of the Prophet, “Muhammad, Messenger of Allah”, is engraved faithful to its original form. The engravings on the sides of the ring are also the hand work of a master. A special gift for yourself or a loved one looking for a meaningful and striking ring.",
+        [
+          "• Material: 925 sterling silver",
+          "• Stone: Genuine jasper",
+          "• Weight: approx. 23 g",
+          "• Craftsmanship: Handmade, engraving and hand work",
+          "• Shipping: Free shipping within 1–3 business days; we ship worldwide",
+        ].join("\n"),
+        "The stone and inscription can be personalised; contact us for details.\nAs it bears a sacred inscription, we kindly ask that you remove the piece before entering the restroom.",
+      ].join("\n\n"),
+      es: [
+        "Anillo de hombre en plata de ley 925 hecho a mano, de una elaboración excepcional: sobre jaspe auténtico, entre adornos grabados, está tallado fiel a su forma original el Noble Sello del Profeta, «Muhammad, Mensajero de Allah». Los grabados de los laterales también son obra manual de un maestro. Un regalo especial para usted o para un ser querido que busque un anillo con significado y presencia.",
+        [
+          "• Material: Plata de ley 925",
+          "• Piedra: Jaspe auténtico",
+          "• Peso: aprox. 23 g",
+          "• Elaboración: Hecho a mano, grabado y trabajo manual",
+          "• Envío: Envío gratuito en 1–3 días hábiles; enviamos a todo el mundo",
+        ].join("\n"),
+        "La piedra y la inscripción pueden personalizarse; contáctenos para más detalles.\nAl llevar una inscripción sagrada, le rogamos que se quite la pieza antes de entrar al baño.",
+      ].join("\n\n"),
+      de: [
+        "Handgefertigter Herrenring aus 925er Sterlingsilber in außergewöhnlicher Handwerkskunst: Auf echtem Jaspis ist inmitten gravierter Ornamente das edle Siegel des Propheten, „Muhammad, der Gesandte Allahs“, originalgetreu eingraviert. Auch die Gravuren an den Seiten des Rings stammen aus Meisterhand. Ein besonderes Geschenk für Sie selbst oder einen lieben Menschen, der einen bedeutungsvollen und eindrucksvollen Ring sucht.",
+        [
+          "• Material: 925er Sterlingsilber",
+          "• Stein: Echter Jaspis",
+          "• Gewicht: ca. 23 g",
+          "• Verarbeitung: Handgefertigt, Gravur und Handarbeit",
+          "• Versand: Kostenloser Versand in 1–3 Werktagen; wir liefern weltweit",
+        ].join("\n"),
+        "Stein und Inschrift können individuell gestaltet werden; sprechen Sie uns gerne an.\nDa das Schmuckstück eine heilige Inschrift trägt, bitten wir Sie, es vor dem Betreten der Toilette abzulegen.",
+      ].join("\n\n"),
+      ar: [
+        "خاتم رجالي من الفضة عيار 925 مصنوع يدويًا بصنعة فريدة: على حجر يشب أصلي، وبين الزخارف المحفورة، نُقش الختم النبوي الشريف «محمد رسول الله» على هيئته الأصلية. كما أن النقوش على جانبي الخاتم من عمل يد حرفي ماهر. هدية مميزة لك أو لمن تحب ممن يبحث عن خاتم ذي معنى وحضور لافت.",
+        [
+          "• الخامة: فضة عيار 925",
+          "• الحجر: يشب أصلي",
+          "• الوزن: حوالي 23 غرام",
+          "• الصنعة: صناعة يدوية بالحفر والنقش",
+          "• الشحن: شحن مجاني خلال 1–3 أيام عمل، ونشحن إلى جميع أنحاء العالم",
+        ].join("\n"),
+        "يمكن تخصيص الحجر والنقش حسب الطلب؛ تواصل معنا لمزيد من التفاصيل.\nلأن القطعة تحمل نقشًا مباركًا، نرجو خلعها قبل دخول دورة المياه.",
+      ].join("\n\n"),
+      ru: [
+        "Мужское кольцо ручной работы из серебра 925 пробы, выполненное с исключительным мастерством: на подлинной яшме среди гравированных узоров вырезана в первоначальном виде благородная печать Пророка — «Мухаммад — Посланник Аллаха». Гравировка по бокам кольца также выполнена мастером вручную. Особенный подарок себе или близкому человеку, который ищет выразительное кольцо, полное смысла.",
+        [
+          "• Материал: Серебро 925 пробы",
+          "• Камень: Подлинная яшма",
+          "• Вес: около 23 г",
+          "• Изготовление: Ручная работа, гравировка",
+          "• Доставка: Бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
+        ].join("\n"),
+        "Камень и надпись можно изготовить на заказ; свяжитесь с нами, чтобы обсудить детали.\nПоскольку на украшении священная надпись, просим снимать его перед посещением туалета.",
+      ].join("\n\n"),
+    },
+  },
 };
