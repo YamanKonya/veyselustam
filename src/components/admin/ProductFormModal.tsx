@@ -991,7 +991,7 @@ export default function ProductFormModal({
                 {MENUS.map((m) => {
                   const on = menus.includes(m.id);
                   return (
-                    <label key={m.id} className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${on ? "bg-brass-600 border-brass-500 text-white" : "bg-panel-900 border-panel-700 text-panel-300"}`}>
+                    <label key={m.id} className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${on ? "bg-brass-600 border-brass-500 text-white" : "bg-panel-900 border-panel-700 text-panel-300"}`}>
                       <input
                         type="checkbox"
                         className="sr-only"
@@ -1010,7 +1010,7 @@ export default function ProductFormModal({
                     {SUBMENUS.map((m) => {
                       const on = submenus.includes(m.id);
                       return (
-                        <label key={m.id} className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${on ? "bg-emerald-700 border-emerald-600 text-white" : "bg-panel-900 border-panel-700 text-panel-300"}`}>
+                        <label key={m.id} className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${on ? "bg-emerald-700 border-emerald-600 text-white" : "bg-panel-900 border-panel-700 text-panel-300"}`}>
                           <input
                             type="checkbox"
                             className="sr-only"

@@ -79,7 +79,7 @@ export default function AdminMenusPage() {
                   {counts[m.id] ? `${counts[m.id]} aktif ürün` : "Henüz ürün yok"}
                 </p>
               </div>
-              <label className="flex items-center gap-3 cursor-pointer">
+              <label className="relative flex items-center gap-3 cursor-pointer">
                 <span className={`text-xs font-semibold ${on ? "text-emerald-400" : "text-panel-500"}`}>{on ? "Sitede görünüyor" : "Gizli"}</span>
                 <input
                   type="checkbox"
