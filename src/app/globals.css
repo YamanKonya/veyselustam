@@ -13,6 +13,11 @@
     }
   }
 
+  /* Display font, bundled from @fontsource (imported in layout.tsx) */
+  :root {
+    --font-display: "Cormorant Garamond";
+  }
+
   /* Faint Seljuk 12-point star strapwork: texture from afar, a motif up close.
      The tile's inner stroke is #fbfbf8, so keep this background colour with it. */
   body {

@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Cormorant_Garamond, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Inter, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+// Cormorant Garamond is bundled from npm (@fontsource) instead of next/font/google:
+// fetching it from Google at build time failed on Vercel and stopped deployments.
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -13,13 +18,6 @@ const inter = Inter({
   subsets: ["latin", "latin-ext"],
   display: 'swap',
   variable: '--font-inter',
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-  variable: "--font-display",
 });
 
 // Arabic glyphs fall back to these (the Latin faces have none). Not preloaded:
@@ -92,7 +90,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr" className="scroll-smooth">
-      <body className={`${inter.variable} ${cormorant.variable} ${arabicDisplay.variable} ${arabicSans.variable} font-sans min-h-screen text-slate-900 antialiased`}>
+      <body className={`${inter.variable} ${arabicDisplay.variable} ${arabicSans.variable} font-sans min-h-screen text-slate-900 antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
