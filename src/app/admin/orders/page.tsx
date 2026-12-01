@@ -3,7 +3,10 @@
 import React, { useState, useEffect } from "react";
 import { Order, OrderStatus } from "@/types";
 import { subscribeOrders, updateOrderStatus } from "@/services/orderService";
-import { restockOrder } from "@/services/stockService";
+import { restockOrder, useStockGroups } from "@/services/stockService";
+import { createJobsFromOrder, useJobs, useWorkshopCases } from "@/services/workshopService";
+import { subscribeProducts } from "@/services/productService";
+import { Product } from "@/types";
 import { 
   ShoppingBag, 
   Clock, 
@@ -18,6 +21,7 @@ import {
   Loader2,
   Eye,
   ChevronDown,
+  Hammer,
   X
 } from "lucide-react";
 
@@ -27,6 +31,65 @@ export default function AdminOrdersPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<string>("Hepsi");
   const [selectedOrderDetails, setSelectedOrderDetails] = useState<Order | null>(null);
+
+  // "Atölyeye iş ekle": the order becomes jobs in Atölye → İşler
+  const jobs = useJobs();
+  const workshopCases = useWorkshopCases();
+  const { groups } = useStockGroups();
+  const [products, setProducts] = useState<Product[]>([]);
+  useEffect(() => subscribeProducts(setProducts), []);
+  const [addingJobs, setAddingJobs] = useState<string | null>(null);
+  const [jobNotice, setJobNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const jobCount = (orderId?: string) => (orderId ? jobs.data.filter((j) => j.orderId === orderId).length : 0);
+
+  const addJobs = async (order: Order) => {
+    if (!order.id) return;
+    setAddingJobs(order.id);
+    setJobNotice(null);
+    try {
+      const cases = Object.fromEntries(workshopCases.data.map((c) => [c.id, c]));
+      const made = await createJobsFromOrder(order, { products, groups, cases });
+      setJobNotice(
+        made
+          ? { text: `${order.customerInfo.fullName} siparişi Atölye → İşler sekmesine ${made} iş olarak eklendi.` }
+          : { text: "Bu siparişin işleri zaten Atölye'de var." }
+      );
+    } catch (err) {
+      console.error(err);
+      const denied = String((err as { code?: string })?.code || "").includes("permission");
+      setJobNotice({
+        text: denied
+          ? "İş eklenemedi: Firebase kuralları yayınlanmamış (İşler için gerekli)."
+          : "İş eklenemedi, tekrar deneyin.",
+        error: true,
+      });
+    } finally {
+      setAddingJobs(null);
+    }
+  };
+
+  const jobButton = (order: Order) => {
+    const count = jobCount(order.id);
+    if (order.status === "cancelled") return null;
+    return count ? (
+      <a
+        href="/admin/atolye"
+        className="px-3 py-1.5 bg-emerald-950 border border-emerald-800 text-emerald-300 rounded-xl text-xs font-medium inline-flex items-center gap-1.5"
+      >
+        <Hammer className="w-3.5 h-3.5" /> İşlerde ({count})
+      </a>
+    ) : (
+      <button
+        type="button"
+        disabled={addingJobs === order.id || !jobs.loaded}
+        onClick={() => addJobs(order)}
+        className="px-3 py-1.5 bg-brass-600 hover:bg-brass-500 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition disabled:opacity-60"
+      >
+        {addingJobs === order.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Hammer className="w-3.5 h-3.5" />}
+        Atölyeye iş ekle
+      </button>
+    );
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeOrders((data) => {
@@ -79,6 +142,20 @@ export default function AdminOrdersPage() {
           </p>
         </div>
       </div>
+
+      {jobNotice && (
+        <div
+          role="status"
+          className={`p-3 rounded-xl text-sm border flex items-center justify-between gap-3 ${
+            jobNotice.error ? "bg-red-950 border-red-800 text-red-300" : "bg-emerald-950 border-emerald-800 text-emerald-300"
+          }`}
+        >
+          <span>{jobNotice.text}</span>
+          <button type="button" onClick={() => setJobNotice(null)} aria-label="Kapat" className="p-1 hover:text-white">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Filter Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-panel-900 border border-panel-800 p-4 rounded-2xl">
@@ -176,6 +253,8 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td className="py-4 px-6 text-right">
+                        <div className="inline-flex flex-wrap justify-end gap-2">
+                        {jobButton(order)}
                         <button
                           onClick={() => setSelectedOrderDetails(order)}
                           className="px-3 py-1.5 bg-panel-800 hover:bg-panel-700 text-panel-200 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition"
@@ -183,6 +262,7 @@ export default function AdminOrdersPage() {
                           <Eye className="w-3.5 h-3.5" />
                           Detay
                         </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -253,6 +333,8 @@ export default function AdminOrdersPage() {
                 ))}
               </div>
             </div>
+
+            <div className="flex justify-end">{jobButton(selectedOrderDetails)}</div>
 
             {/* Total */}
             <div className="flex justify-between items-center border-t border-panel-800 pt-4 text-sm font-bold">

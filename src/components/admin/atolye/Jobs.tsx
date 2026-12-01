@@ -214,6 +214,9 @@ export default function Jobs({ data, onError, denied }: { data: WorkshopData; on
                       {job.source && (
                         <span className="px-1.5 py-0.5 rounded-md bg-panel-800 border border-panel-700 text-panel-200">{CHANNEL_LABELS[job.source]}</span>
                       )}
+                      {job.orderId && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-sky-950 border border-sky-800 text-sky-300">Site siparişi</span>
+                      )}
                       {job.phone && (
                         <a
                           href={whatsappLink(job.phone, job.status === "yapildi" ? `Merhaba, ${job.title} siparişiniz hazır.` : "Merhaba,")}
@@ -235,7 +238,9 @@ export default function Jobs({ data, onError, denied }: { data: WorkshopData; on
                     {job.status === "teslim" && (
                       <p className="mt-2 text-xs text-emerald-300">
                         {job.deliveredAt ? fmtDay(job.deliveredAt) : ""} teslim edildi
-                        {typeof job.amount === "number" && job.payment
+                        {job.orderId
+                          ? " · site siparişi (stok ve para siparişte)"
+                          : typeof job.amount === "number" && job.payment
                           ? ` · ${tl(job.amount)} · ${PAYMENTS.find((p) => p.id === job.payment)?.label || job.payment} → ${ACCOUNT_LABELS[accountFor(job.payment)]}`
                           : " · ödeme girilmedi"}
                       </p>
@@ -566,7 +571,7 @@ function DeliverDialog({ data, job, onClose }: { data: WorkshopData; job: Worksh
     setError("");
     setBusy(true);
     try {
-      await deliverJob(job, { payment, amount: amount === "" ? undefined : Number(amount), product });
+      await deliverJob(job, { payment, amount: job.orderId || amount === "" ? undefined : Number(amount), product });
       onClose();
     } catch (err) {
       console.error(err);
@@ -587,6 +592,13 @@ function DeliverDialog({ data, job, onClose }: { data: WorkshopData; job: Worksh
           {job.customer && <p className="text-xs text-panel-400 mt-0.5">{job.customer}</p>}
         </div>
 
+        {job.orderId ? (
+          <ul className="text-xs text-panel-300 space-y-1 list-disc ps-5">
+            <li>Site siparişinden gelen iş: stok sipariş gelince zaten düştü, burada tekrar düşmez.</li>
+            <li>Siparişin parası Kasa sekmesindeki siparişlerde “Tahsil edildi” ile girilir.</li>
+          </ul>
+        ) : (
+        <>
         <div>
           <p className={labelCls}>Ödeme nasıl alındı?</p>
           <div role="group" aria-label="Ödeme yöntemi" className="grid grid-cols-3 gap-2">
@@ -628,8 +640,10 @@ function DeliverDialog({ data, job, onClose }: { data: WorkshopData; job: Worksh
             <li>Tutar girilmedi: para defterine kayıt yazılmaz.</li>
           )}
         </ul>
+        </>
+        )}
 
-        {short && (
+        {short && !job.orderId && (
           <p role="alert" className="p-3 rounded-xl text-sm border bg-red-950 border-red-800 text-red-300">
             Kasada {group!.stock} adet var, bu iş {job.qty} adet. Önce “Hareket gir” ile döküm ya da sayım girin.
           </p>
@@ -640,7 +654,7 @@ function DeliverDialog({ data, job, onClose }: { data: WorkshopData; job: Worksh
           </p>
         )}
 
-        <button type="submit" disabled={busy || short} className={`${btnPrimary} w-full`}>
+        <button type="submit" disabled={busy || (short && !job.orderId)} className={`${btnPrimary} w-full`}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <PackageCheck className="w-4 h-4" />} Teslim et ve kaydet
         </button>
       </form>

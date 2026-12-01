@@ -119,6 +119,9 @@ Hareketler, Dökümcüler.
   yazar (`recordMovement`, stok + hareket defteri + para defteri + iş tek işlemde). Ödeme
   nakit ise nakit kasaya, IBAN/havale ya da kredi kartı ise bankaya gelir yazılır. "Teslimi
   geri al" hepsini geri çevirir. Müşteri adı ve telefonu bu koleksiyonda durur, depoya yazılmaz.
+  Siparişler sayfasındaki "Atölyeye iş ekle" düğmesi site siparişini her ürün için bir iş yapar
+  (`createJobsFromOrder`, `orderId` ile). Bu işler teslimde stok ve para yazmaz: stok sipariş
+  gelince düştü, parası "Tahsil edildi" ile girilir.
 - QR etiket: `qrcode` paketiyle üretilir, `/admin/atolye?k=<kasa kimliği>` adresini açar.
 - Anlık gümüş ve dolar: `/api/silver` (1 dk önbellek). Gümüş gold-api.com spot (USD/ons),
   dolar finans.truncgil.com veya Yahoo Finance `TRY=X` (hangisi önce cevap verirse, 3,5 sn

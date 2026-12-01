@@ -236,6 +236,9 @@ export interface WorkshopJob {
   movementId?: string;
   cashId?: string;
   by?: string;
+  /** made from a website order: its stock already dropped when the order came in and
+   *  its money is entered with "Tahsil edildi", so delivery moves neither */
+  orderId?: string;
 }
 
 export type CastOrderStatus = "verildi" | "kismi" | "teslim" | "iptal";

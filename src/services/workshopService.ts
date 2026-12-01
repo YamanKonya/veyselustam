@@ -27,6 +27,7 @@ import {
   CasterLedgerLine,
   CasterLedgerType,
   MovementType,
+  Order,
   PaymentMethod,
   Product,
   SaleChannel,
@@ -428,6 +429,51 @@ export const saveJob = async (job: Partial<WorkshopJob> & { title: string; qty: 
   return ref.id;
 };
 
+/**
+ * Turns a website order into jobs, one per ordered piece, so the craftsman sees what to
+ * make. Ring case, product code and size come from the order; the customer is the
+ * buyer. Returns how many jobs were made (0 when the order already has its jobs).
+ */
+export const createJobsFromOrder = async (
+  order: Order,
+  info: { products: Product[]; groups: StockGroup[]; cases: Record<string, WorkshopCase> }
+) => {
+  if (!order.id) return 0;
+  const existing = await getDocs(query(collection(db, JOBS), where("orderId", "==", order.id)));
+  if (!existing.empty) return 0;
+  const no = order.id.slice(0, 6).toUpperCase();
+  const batch = writeBatch(db);
+  const now = new Date().toISOString();
+  for (const item of order.items) {
+    const product = info.products.find((p) => p.id === item.productId);
+    const group = product?.stockGroup ? info.groups.find((g) => g.id === product.stockGroup) : undefined;
+    batch.set(
+      doc(collection(db, JOBS)),
+      clean({
+        title: item.title,
+        customer: order.customerInfo.fullName,
+        phone: order.customerInfo.phone,
+        source: "web",
+        groupId: group?.id,
+        groupName: group?.name,
+        caseCode: group ? info.cases[group.id]?.code || undefined : undefined,
+        productId: item.productId,
+        productCode: product?.code,
+        qty: item.quantity,
+        size: item.ringSize,
+        price: item.price * item.quantity,
+        note: [`Site siparişi #${no}`, order.customerInfo.notes].filter(Boolean).join(" · "),
+        orderId: order.id,
+        status: "bekliyor",
+        createdAt: now,
+        by: auth?.currentUser?.email || undefined,
+      })
+    );
+  }
+  await batch.commit();
+  return order.items.length;
+};
+
 /** bekliyor ↔ yapildi ↔ iptal (delivery has its own function: it moves stock and money) */
 export const setJobStatus = (job: WorkshopJob, status: "bekliyor" | "yapildi" | "iptal") =>
   setDoc(
@@ -447,6 +493,12 @@ export const deliverJob = async (
   job: WorkshopJob,
   opts: { amount?: number; payment: PaymentMethod; product?: Product }
 ) => {
+  // A website order's job: the stock dropped with the order, the money comes in with
+  // "Tahsil edildi". Delivery only marks the job done.
+  if (job.orderId) {
+    await setDoc(doc(db, JOBS, job.id), { status: "teslim", deliveredAt: new Date().toISOString() }, { merge: true });
+    return;
+  }
   if (job.groupId) {
     return recordMovement({
       type: "satis",
