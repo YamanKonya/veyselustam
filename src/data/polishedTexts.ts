@@ -338,4 +338,90 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
     },
   },
+  // Red agate, Seal of David with 12 prophets' names and An-Naml 30, twin swords and Jerusalem gate on the sides, 34 g
+  "vu-prod-1796076939642": {
+    version: 1,
+    title: {
+      tr: "Mühr-ü Davud Yazılı Kızıl Akik Taşlı Kudüs Kapısı El Oyması 925 Ayar Gümüş Erkek Yüzüğü",
+      en: "Seal of David Engraved Red Agate Men's Ring in 925 Silver, Hand-Carved Jerusalem Gate",
+      es: "Anillo de hombre en plata 925 con ágata roja grabada con el Sello de David y la Puerta de Jerusalén tallada a mano",
+      de: "Herrenring aus 925er Silber mit rotem Achat, graviertem Siegel Davids und handgeschnitztem Jerusalemer Tor",
+      ar: "خاتم رجالي من الفضة عيار 925 بحجر العقيق الأحمر منقوش عليه خاتم داود وباب القدس محفور يدويًا",
+      ru: "Мужское кольцо из серебра 925 пробы с красным агатом, гравировкой «Печать Давуда» и резными Иерусалимскими вратами",
+    },
+    description: {
+      tr: [
+        "Kızıl akik taşlı, el oyması 925 ayar gümüş erkek yüzüğü: taşın üzerine Hz. Davud'un (as) tılsımlı mührü, Mühr-ü Davud işlenmiştir. Mührün içinde Davud, Süleyman, Eyyüb, Salih, İlyas, Şuayb, İsa, Musa, İbrahim, Lût, Nuh ve Hud peygamberlerin isimleri ile Neml Suresi'nin 30. ayet-i kerimesi yazılıdır: “İnnehû min Süleymâne ve innehû bismillâhirrahmânirrahîm” — O, Süleyman'dandır ve o, Rahmân ve Rahîm olan Allah'ın adıyladır.",
+        "Yüzüğün iki yanında çift kılıç ve Kudüs kapısı el oymasıyla nakşedilmiştir. Usta elinden çıkan bu özel yapım yüzük, anlamlı bir mührü elinde taşımak isteyenler için kendine ya da sevdiğine değerli bir hediyedir.",
+        [
+          "• Malzeme: 925 ayar gümüş",
+          "• Taş: Kızıl akik",
+          "• Ağırlık: yaklaşık 34 g",
+          "• İşçilik: El oyması, özel yapım",
+          "• Gönderim: 1–3 iş gününde ücretsiz kargo; yurt dışına gönderim yapılır",
+        ].join("\n"),
+        "Taş ve yazı kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.\nÜzerinde mübarek yazı bulunduğundan, tuvalet gibi yerlere girerken takıyı çıkarmanızı rica ederiz.",
+      ].join("\n\n"),
+      en: [
+        "A hand-carved 925 sterling silver men's ring set with red agate: the stone bears the talismanic seal of the Prophet David (peace be upon him), the Seal of David. Within the seal are the names of the prophets David, Solomon, Job, Salih, Elijah, Shuayb, Jesus, Moses, Abraham, Lot, Noah and Hud, together with verse 30 of Surah An-Naml: “Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim” — It is from Solomon, and it is: In the name of Allah, the Most Gracious, the Most Merciful.",
+        "Both sides of the ring are hand-carved with twin swords and the gate of Jerusalem. Custom-made by a master craftsman, it is a meaningful gift for yourself or a loved one who wishes to carry a seal full of meaning.",
+        [
+          "• Material: 925 sterling silver",
+          "• Stone: Red agate",
+          "• Weight: approx. 34 g",
+          "• Craftsmanship: Hand-carved, custom-made",
+          "• Shipping: Free shipping within 1–3 business days; we ship worldwide",
+        ].join("\n"),
+        "The stone and inscription can be personalised; contact us for details.\nAs it bears a sacred inscription, we kindly ask that you remove the piece before entering the restroom.",
+      ].join("\n\n"),
+      es: [
+        "Anillo de hombre en plata de ley 925 tallado a mano con ágata roja: en la piedra está grabado el sello talismánico del profeta David (la paz sea con él), el Sello de David. Dentro del sello figuran los nombres de los profetas David, Salomón, Job, Salih, Elías, Shuayb, Jesús, Moisés, Abraham, Lot, Noé y Hud, junto con la aleya 30 de la sura An-Naml: «Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim», «Es de Salomón, y dice: En el nombre de Dios, el Clemente, el Misericordioso».",
+        "A ambos lados del anillo están tallados a mano dos espadas cruzadas y la puerta de Jerusalén. Hecho por encargo en manos de un maestro artesano, es un regalo valioso para usted o para un ser querido que desee llevar un sello lleno de significado.",
+        [
+          "• Material: Plata de ley 925",
+          "• Piedra: Ágata roja",
+          "• Peso: aprox. 34 g",
+          "• Elaboración: Tallado a mano, hecho por encargo",
+          "• Envío: Envío gratuito en 1–3 días hábiles; enviamos a todo el mundo",
+        ].join("\n"),
+        "La piedra y la inscripción pueden personalizarse; contáctenos para más detalles.\nAl llevar una inscripción sagrada, le rogamos que se quite la pieza antes de entrar al baño.",
+      ].join("\n\n"),
+      de: [
+        "Handgeschnitzter Herrenring aus 925er Sterlingsilber mit rotem Achat: Auf dem Stein ist das talismanische Siegel des Propheten David (Friede sei mit ihm), das Siegel Davids, eingraviert. Im Siegel stehen die Namen der Propheten David, Salomo, Hiob, Salih, Elias, Schuaib, Jesus, Moses, Abraham, Lot, Noah und Hud sowie Vers 30 der Sure An-Naml: „Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim“ – „Es ist von Salomo, und es lautet: Im Namen Allahs, des Allerbarmers, des Barmherzigen.“",
+        "Beide Seiten des Rings zeigen handgeschnitzte Doppelschwerter und das Tor von Jerusalem. Als Einzelanfertigung aus Meisterhand ist er ein wertvolles Geschenk für Sie selbst oder einen geliebten Menschen, der ein bedeutungsvolles Siegel tragen möchte.",
+        [
+          "• Material: 925er Sterlingsilber",
+          "• Stein: Roter Achat",
+          "• Gewicht: ca. 34 g",
+          "• Verarbeitung: Von Hand geschnitzt, Einzelanfertigung",
+          "• Versand: Kostenloser Versand in 1–3 Werktagen; wir liefern weltweit",
+        ].join("\n"),
+        "Stein und Inschrift können individuell gestaltet werden; sprechen Sie uns gerne an.\nDa das Schmuckstück eine heilige Inschrift trägt, bitten wir Sie, es vor dem Betreten der Toilette abzulegen.",
+      ].join("\n\n"),
+      ar: [
+        "خاتم رجالي من الفضة عيار 925 محفور يدويًا بحجر العقيق الأحمر: نُقش على الحجر خاتم نبي الله داود عليه السلام. وفي داخل الخاتم أسماء الأنبياء داود وسليمان وأيوب وصالح وإلياس وشعيب وعيسى وموسى وإبراهيم ولوط ونوح وهود، مع الآية 30 من سورة النمل: «إِنَّهُ مِن سُلَيْمَانَ وَإِنَّهُ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ».",
+        "يزيّن جانبي الخاتم سيفان متقابلان وباب القدس محفوران يدويًا. خاتم مصنوع حسب الطلب على يد حرفي ماهر، وهدية قيّمة لك أو لمن تحب ممن يرغب في حمل خاتم غني بالمعاني.",
+        [
+          "• الخامة: فضة عيار 925",
+          "• الحجر: عقيق أحمر",
+          "• الوزن: حوالي 34 غرام",
+          "• الصنعة: محفور يدويًا، صناعة خاصة حسب الطلب",
+          "• الشحن: شحن مجاني خلال 1–3 أيام عمل، ونشحن إلى جميع أنحاء العالم",
+        ].join("\n"),
+        "يمكن تخصيص الحجر والنقش حسب الطلب؛ تواصل معنا لمزيد من التفاصيل.\nلأن القطعة تحمل نقشًا مباركًا، نرجو خلعها قبل دخول دورة المياه.",
+      ].join("\n\n"),
+      ru: [
+        "Мужское кольцо из серебра 925 пробы с ручной резьбой и красным агатом: на камне выгравирована талисманная печать пророка Давуда (мир ему) — «Печать Давуда». Внутри печати — имена пророков Давуда, Сулеймана, Айюба, Салиха, Ильяса, Шуайба, Исы, Мусы, Ибрахима, Лута, Нуха и Худа, а также 30-й аят суры Ан-Намль: «Иннаху мин Сулеймана ва иннаху бисмилляхи-р-рахмани-р-рахим» — «Оно от Сулеймана, и оно гласит: Во имя Аллаха, Милостивого, Милосердного».",
+        "С обеих сторон кольца вручную вырезаны два скрещенных меча и врата Иерусалима. Кольцо изготовлено мастером на заказ и станет ценным подарком себе или близкому человеку, который хочет носить печать, полную смысла.",
+        [
+          "• Материал: Серебро 925 пробы",
+          "• Камень: Красный агат",
+          "• Вес: около 34 г",
+          "• Изготовление: Ручная резьба, изготовлено на заказ",
+          "• Доставка: Бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
+        ].join("\n"),
+        "Камень и надпись можно изготовить на заказ; свяжитесь с нами, чтобы обсудить детали.\nПоскольку на украшении священная надпись, просим снимать его перед посещением туалета.",
+      ].join("\n\n"),
+    },
+  },
 };
