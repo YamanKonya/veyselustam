@@ -97,7 +97,7 @@ const place = (v: { city: string; region: string; country: string }) =>
   [v.city, v.country ? regionName(v.country) : ""].filter(Boolean).join(", ") || "Konum yok";
 
 export default function AdminAnalyticsPage() {
-  const [days, setDays] = useState(7);
+  const [days, setDays] = useState(1); // opens on today: longer ranges read far more records
   const [views, setViews] = useState<PageView[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -111,11 +111,11 @@ export default function AdminAnalyticsPage() {
     return () => unsub();
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh = false) => {
     setLoading(true);
     setError("");
     try {
-      setViews(await fetchPageViews(days));
+      setViews(await fetchPageViews(days, fresh));
     } catch (err: any) {
       console.error(err);
       setError(
@@ -343,7 +343,7 @@ export default function AdminAnalyticsPage() {
           </div>
           <button
             type="button"
-            onClick={load}
+            onClick={() => load(true)}
             aria-label="Yenile"
             className="p-2.5 bg-panel-900 border border-panel-800 rounded-xl text-panel-300 hover:text-panel-100"
           >

@@ -39,15 +39,23 @@ export interface Visit {
 
 const MAX_VIEWS = 5000;
 
-/** Page views since `days` days ago, newest first (admin only, per firestore.rules). */
-export const fetchPageViews = async (days: number): Promise<PageView[]> => {
+// A loaded range is kept for 5 minutes, so switching ranges or coming back to the tab
+// doesn't read thousands of records from Firestore again
+const CACHE_MS = 5 * 60 * 1000;
+const cache = new Map<number, { at: number; views: PageView[] }>();
+
+/** Page views since `days` days ago, newest first (admin only, per firestore.rules).
+ *  `fresh` skips the 5 minute cache (the refresh button). */
+export const fetchPageViews = async (days: number, fresh = false): Promise<PageView[]> => {
+  const hit = cache.get(days);
+  if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return hit.views;
   const since = new Date();
   since.setHours(0, 0, 0, 0);
   since.setDate(since.getDate() - (days - 1));
   const snap = await getDocs(
     query(collection(db, "pageviews"), where("at", ">=", Timestamp.fromDate(since)), orderBy("at", "desc"), limit(MAX_VIEWS))
   );
-  return snap.docs.map((d) => {
+  const views = snap.docs.map((d) => {
     const x = d.data();
     return {
       id: d.id,
@@ -68,6 +76,8 @@ export const fetchPageViews = async (days: number): Promise<PageView[]> => {
       landing: !!x.landing,
     } as PageView;
   });
+  cache.set(days, { at: Date.now(), views });
+  return views;
 };
 
 export const sourceLabel = (v: Pick<PageView, "utmSource" | "ref">) => {

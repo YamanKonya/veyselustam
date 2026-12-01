@@ -7,6 +7,7 @@ import {
   getDoc,
   getDocs,
   onSnapshot,
+  QuerySnapshot,
   deleteField,
   FieldValue,
 } from "firebase/firestore";
@@ -206,10 +207,36 @@ export const uploadFileToStorage = async (file: File, _folderName: string = "pro
   return uploadImageToStorage(file);
 };
 
+// All stored products for the upkeep tasks run when the admin panel opens. The panel
+// already listens to this collection, and a second listener on it costs no extra reads
+// (getDocs would read every product again for each task). Waits for the server's
+// answer: acting on an empty cache could overwrite saved products.
+const allProductDocs = (): Promise<QuerySnapshot> =>
+  new Promise((resolve, reject) => {
+    let done = false;
+    let stop = () => {};
+    const finish = (settle: () => void) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      setTimeout(() => stop(), 0);
+      settle();
+    };
+    const timer = setTimeout(() => finish(() => reject(new Error("timeout"))), 20000);
+    stop = onSnapshot(
+      collection(db, PRODUCTS_COLLECTION),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        if (!snapshot.metadata.fromCache) finish(() => resolve(snapshot));
+      },
+      (error) => finish(() => reject(error))
+    );
+  });
+
 // Photos saved inside product documents by the old upload code ("data:" text):
 // move them to "media" so product data stays small and the site loads faster.
 export const migrateInlineImages = async (): Promise<number> => {
-  const snapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
+  const snapshot = await allProductDocs();
   let moved = 0;
   for (const d of snapshot.docs) {
     const images: string[] = Array.isArray(d.data().images) ? d.data().images : [];
@@ -337,6 +364,45 @@ export const subscribeProducts = (onUpdate: (products: Product[]) => void) => {
     try {
       unsubscribeFirebase();
     } catch (e) {}
+  };
+};
+
+// Shop visitors: the list comes from /api/products (cached on Vercel's CDN), so a visit
+// doesn't cost one Firestore read per product. Admins use subscribeProducts (live).
+// One request is shared for a minute: the home page can mount several times in a row
+let shopRequest: { at: number; products: Promise<Product[]> } | null = null;
+
+const fetchShopProducts = (): Promise<Product[]> => {
+  if (!shopRequest || Date.now() - shopRequest.at > 60_000) {
+    const products = fetch("/api/products").then(async (res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return ((await res.json()) as { products: Product[] }).products;
+    });
+    shopRequest = { at: Date.now(), products };
+    products.catch(() => (shopRequest = null));
+  }
+  return shopRequest.products;
+};
+
+export const subscribeShopProducts = (onUpdate: (products: Product[]) => void) => {
+  localProductsStore = loadProductsFromStorage();
+  onUpdate([...localProductsStore]);
+  subscribers.push(onUpdate);
+
+  fetchShopProducts()
+    .then((products) => {
+      if (!products.length) return;
+      localProductsStore = mergeWithInitialProducts(products);
+      notifySubscribers();
+    })
+    .catch((error) => {
+      console.warn("Cached product list unavailable, reading Firestore:", error);
+      getProducts();
+    });
+
+  return () => {
+    const idx = subscribers.indexOf(onUpdate);
+    if (idx > -1) subscribers.splice(idx, 1);
   };
 };
 
@@ -583,11 +649,12 @@ export const toggleActiveProduct = async (id: string): Promise<boolean> => {
  */
 export const syncCatalogImages = async (): Promise<number> => {
   let updated = 0;
+  const saved = new Map((await allProductDocs()).docs.map((d) => [d.id, d.data()] as const));
   for (const seed of INITIAL_VEYSELUSTAM_PRODUCTS) {
     if (!seed.id || !seed.imagesVersion) continue;
     const ref = doc(db, PRODUCTS_COLLECTION, seed.id);
-    const snap = await getDoc(ref);
-    if (!snap.exists() || (snap.data().imagesVersion || 0) >= seed.imagesVersion) continue;
+    const data = saved.get(seed.id);
+    if (!data || (data.imagesVersion || 0) >= seed.imagesVersion) continue;
     await setDoc(ref, { images: seed.images, imagesVersion: seed.imagesVersion }, { merge: true });
     localProductsStore = localProductsStore.map((p) =>
       p.id === seed.id ? { ...p, images: seed.images, imagesVersion: seed.imagesVersion } : p
@@ -607,10 +674,11 @@ export const syncCatalogImages = async (): Promise<number> => {
  */
 export const syncPolishedTexts = async (): Promise<number> => {
   let updated = 0;
+  const saved = new Map((await allProductDocs()).docs.map((d) => [d.id, d.data()] as const));
   for (const [id, text] of Object.entries(POLISHED_TEXTS)) {
     const ref = doc(db, PRODUCTS_COLLECTION, id);
-    const snap = await getDoc(ref);
-    if (!snap.exists() || (snap.data().textVersion || 0) >= text.version) continue;
+    const data = saved.get(id);
+    if (!data || (data.textVersion || 0) >= text.version) continue;
     const fields: Record<string, unknown> = {
       title: text.title.tr,
       description: text.description.tr,
@@ -639,7 +707,7 @@ const WORDED_FIELDS = ["title", "description", "category", "title_en", "title_es
   "description_en", "description_es", "description_de", "description_ar"] as const;
 
 export const migrateAgateWording = async (): Promise<number> => {
-  const snapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
+  const snapshot = await allProductDocs();
   let updated = 0;
   for (const d of snapshot.docs) {
     const data = d.data() as Partial<Product>;
@@ -666,7 +734,7 @@ export const migrateAgateWording = async (): Promise<number> => {
 // Pieces translated before Russian was added get their Russian text once (run from the
 // admin panel). Catalogue pieces are skipped: their Russian text is in the catalogue.
 export const fillMissingRussian = async (): Promise<number> => {
-  const snapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
+  const snapshot = await allProductDocs();
   let updated = 0;
   for (const d of snapshot.docs) {
     const data = { id: d.id, ...d.data() } as Product;
@@ -690,7 +758,7 @@ export const fillMissingRussian = async (): Promise<number> => {
 
 // Gives a product code to every saved product that has none yet, oldest first.
 export const assignProductCodes = async (): Promise<number> => {
-  const snapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
+  const snapshot = await allProductDocs();
   const all = snapshot.docs.map((d) => ({ ref: d.ref, id: d.id, code: d.data().code as number | undefined, createdAt: String(d.data().createdAt || "") }));
   const missing = all.filter((p) => !p.code).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
   let code = nextCode(all);
@@ -712,7 +780,7 @@ export const seedProductsToFirestore = async (): Promise<{ created: number; skip
     if (p.id && !INITIAL_VEYSELUSTAM_PRODUCTS.some((ip) => ip.id === p.id)) toSeed.push(p);
   });
 
-  const snapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
+  const snapshot = await allProductDocs();
   const complete = new Set(
     snapshot.docs.filter((d) => d.data().createdAt && d.data().title).map((d) => d.id)
   );

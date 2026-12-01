@@ -22,6 +22,7 @@ type FsValue = {
   booleanValue?: boolean;
   arrayValue?: { values?: FsValue[] };
   timestampValue?: string;
+  mapValue?: { fields?: Record<string, FsValue> };
 };
 
 const plain = (v: FsValue | undefined): any => {
@@ -32,6 +33,7 @@ const plain = (v: FsValue | undefined): any => {
   if (v.booleanValue !== undefined) return v.booleanValue;
   if (v.timestampValue !== undefined) return v.timestampValue;
   if (v.arrayValue) return (v.arrayValue.values || []).map(plain);
+  if (v.mapValue) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, plain(x)]));
   return undefined;
 };
 
@@ -39,9 +41,10 @@ const fromDoc = (doc: { name: string; fields?: Record<string, FsValue>; updateTi
   const f = doc.fields || {};
   const out: any = { id: doc.name.split("/").pop(), updatedAt: doc.updateTime };
   for (const k of Object.keys(f)) out[k] = plain(f[k]);
-  out.images = Array.isArray(out.images) ? out.images : [];
   return out;
 };
+
+const withImages = <T extends Product>(p: T): T => ({ ...p, images: Array.isArray(p.images) ? p.images : [] });
 
 const seedById = new Map(INITIAL_VEYSELUSTAM_PRODUCTS.map((p) => [p.id, p] as const));
 
@@ -51,28 +54,34 @@ export async function getSeoProduct(id: string): Promise<Product | null> {
     const res = await fetch(`${REST}/products/${encodeURIComponent(id)}?key=${firebaseConfig.apiKey}`, {
       next: { revalidate: 3600 },
     });
-    if (res.ok) return translateProduct(fromDoc(await res.json()), "tr");
+    if (res.ok) return translateProduct(withImages(fromDoc(await res.json())), "tr");
   } catch {}
   const seed = seedById.get(id);
   return seed ? translateProduct(seed, "tr") : null;
 }
 
+/** Every stored product, hidden ones too, as saved. Throws if Firestore can't be read. */
+export async function listStoredProducts(init: RequestInit): Promise<(Product & { updatedAt?: string })[]> {
+  const all: (Product & { updatedAt?: string })[] = [];
+  let pageToken = "";
+  for (let i = 0; i < 10; i++) {
+    const res = await fetch(
+      `${REST}/products?pageSize=300&key=${firebaseConfig.apiKey}${pageToken ? `&pageToken=${pageToken}` : ""}`,
+      init
+    );
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    all.push(...(data.documents || []).map(fromDoc));
+    if (!data.nextPageToken) break;
+    pageToken = data.nextPageToken;
+  }
+  return all;
+}
+
 /** All active products for the sitemap; falls back to the built-in catalogue. */
 export async function listSeoProducts(): Promise<(Product & { updatedAt?: string })[]> {
   try {
-    const all: (Product & { updatedAt?: string })[] = [];
-    let pageToken = "";
-    for (let i = 0; i < 10; i++) {
-      const res = await fetch(
-        `${REST}/products?pageSize=300&key=${firebaseConfig.apiKey}${pageToken ? `&pageToken=${pageToken}` : ""}`,
-        { next: { revalidate: 3600 } }
-      );
-      if (!res.ok) throw new Error(String(res.status));
-      const data = await res.json();
-      all.push(...(data.documents || []).map(fromDoc));
-      if (!data.nextPageToken) break;
-      pageToken = data.nextPageToken;
-    }
+    const all = (await listStoredProducts({ next: { revalidate: 3600 } })).map(withImages);
     if (all.length) return all.filter((p) => p.isActive !== false);
   } catch {}
   return INITIAL_VEYSELUSTAM_PRODUCTS.filter((p) => p.isActive !== false);

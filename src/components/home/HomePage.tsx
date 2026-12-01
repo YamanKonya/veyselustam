@@ -7,7 +7,7 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import ShowcaseSlider from "@/components/home/ShowcaseSlider";
 import ProductCard from "@/components/product/ProductCard";
 import { Product } from "@/types";
-import { subscribeProducts } from "@/services/productService";
+import { subscribeProducts, subscribeShopProducts } from "@/services/productService";
 import { useCartStore } from "@/store/useCartStore";
 import { useRecentStore } from "@/store/useRecentStore";
 import { useLanguage } from "@/context/LanguageContext";
@@ -44,7 +44,7 @@ export default function Home() {
   const tabs = ["tab_new", "tab_bestseller", "tab_collection"];
 
   const { addItem } = useCartStore();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { recentItems } = useRecentStore();
 
   const [mounted, setMounted] = useState(false);
@@ -103,13 +103,15 @@ export default function Home() {
   };
 
   useEffect(() => {
-    const unsubscribe = subscribeProducts((updatedProducts) => {
+    // an admin sees edits at once; visitors share the cached list
+    const subscribe = isAdmin ? subscribeProducts : subscribeShopProducts;
+    const unsubscribe = subscribe((updatedProducts) => {
       if (updatedProducts && updatedProducts.length > 0) {
         setProducts(updatedProducts);
       }
     });
     return () => unsubscribe();
-  }, []);
+  }, [isAdmin]);
 
   const localizedProducts = useMemo(() => {
     const activeOnly = products.filter((p) => p.isActive !== false);

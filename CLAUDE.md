@@ -41,6 +41,11 @@ açığı notu yazma.
   `/api/media/<id>` üzerinden sunulur.
 - Admin'den yüklenen videolar yalnızca yükleyen tarayıcıda durur. Kalıcı video için
   `public/videos/` kullanılır.
+- Firestore ücretsiz planında günlük okuma sınırı var; dolunca admin'den yüklenen görseller
+  de açılmaz. Ziyaretçi anasayfası ürünleri `/api/products` üzerinden alır (Vercel'de 10 dakika
+  önbellek; fiyat ve stok değişikliği ziyaretçiye gecikmeli yansır), yönetici canlı okur. Admin
+  bakım işleri tek okumayı paylaşır (`allProductDocs`). Bütün ürünleri okuyan yeni kod eklerken
+  okuma sayısını hesaba kat.
 - `firestore.rules` otomatik yayınlanmaz. Değişince Firebase konsolundan elle yayınlanmalı.
 - Online satış anahtarı: `src/lib/shop.ts` içindeki `SALES_OPEN`. Şu an açık. Online
   ödeme yok, sipariş sonrası müşteriyle iletişime geçilir (kapıda ödeme veya havale).
