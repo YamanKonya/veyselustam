@@ -65,7 +65,9 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.userId == (signedIn() ? request.auth.uid : 'guest_user')
-        && !('restocked' in request.resource.data);
+        && !('restocked' in request.resource.data)
+        // "Ödendi" yalnızca yönetici panelinden, iyzico doğruladıktan sonra yazılır
+        && !('payment' in request.resource.data);
       allow update, delete: if isAdmin();
     }
 

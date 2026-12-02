@@ -987,3 +987,45 @@ export const collectOrder = (order: { id?: string; totalAmount: number; customer
     source: "siparis",
     refId: order.id,
   });
+
+/** A card order iyzico confirmed as paid: the order is marked paid and, once, its
+ *  money goes into the cash book as bank income (like "Tahsil edildi"). Runs in the
+ *  admin's browser after /api/payment/status said the payment went through. */
+export const recordCardPayment = async (order: Order, info: { paymentId: string; paidPrice: number }) => {
+  if (!order.id || order.payment?.status === "paid") return;
+  const at = new Date().toISOString();
+  await setDoc(
+    doc(db, "orders", order.id),
+    {
+      payment: {
+        status: "paid",
+        provider: "iyzico",
+        paymentId: info.paymentId,
+        paidPrice: info.paidPrice || order.totalAmount,
+        at,
+      },
+    },
+    { merge: true }
+  );
+  // Cash book is best effort (needs the workshop rules); skip if already collected
+  try {
+    const existing = await getDocs(query(collection(db, CASH), where("refId", "==", order.id), limit(5)));
+    if (existing.docs.some((d) => d.data().source === "siparis")) return;
+    await setDoc(
+      doc(db, CASH, `siparis-${order.id}`),
+      clean({
+        type: "gelir",
+        account: "banka",
+        category: "Site siparişi",
+        amount: round(info.paidPrice || order.totalAmount),
+        note: `Kartla ödendi (iyzico) · Sipariş ${order.id.slice(0, 6)}`,
+        source: "siparis",
+        refId: order.id,
+        at,
+        by: auth?.currentUser?.email || undefined,
+      })
+    );
+  } catch (err) {
+    console.warn("cash book entry for card payment skipped", err);
+  }
+};

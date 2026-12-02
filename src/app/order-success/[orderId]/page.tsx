@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import { Order } from "@/types";
 import { getOrderById } from "@/services/orderService";
 import { useLanguage } from "@/context/LanguageContext";
+import { cardPaymentStatus, startCardPayment } from "@/lib/cardPayment";
 import Link from "next/link";
 import { 
   CheckCircle2, 
@@ -15,16 +16,46 @@ import {
   ArrowRight,
   Clock,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  CreditCard
 } from "lucide-react";
 
 export default function OrderSuccessPage() {
   const params = useParams();
   const orderId = params?.orderId as string;
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  // Card orders: did the payment go through? (asked from iyzico through our server)
+  const [pay, setPay] = useState<"checking" | "paid" | "unpaid" | null>(null);
+  const [payBusy, setPayBusy] = useState(false);
+  const [payError, setPayError] = useState("");
+
+  useEffect(() => {
+    if (!order || order.paymentMethod !== "kart") return;
+    if (order.payment?.status === "paid") {
+      setPay("paid");
+      return;
+    }
+    setPay("checking");
+    const said = new URLSearchParams(window.location.search).get("odeme");
+    cardPaymentStatus(order.id!).then((r) => setPay(r ? (r.paid ? "paid" : "unpaid") : said === "ok" ? "paid" : "unpaid"));
+  }, [order]);
+
+  const retryCard = async () => {
+    if (!order?.id) return;
+    setPayBusy(true);
+    setPayError("");
+    const started = await startCardPayment(order.id, language);
+    if ("url" in started) {
+      window.location.href = started.url;
+      return;
+    }
+    setPayBusy(false);
+    if ("paid" in started) setPay("paid");
+    else setPayError(started.error === "price_changed" ? t("pay_price_changed") : t("pay_error"));
+  };
 
   useEffect(() => {
     if (orderId) {
@@ -165,8 +196,36 @@ export default function OrderSuccessPage() {
 
           <p className="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
             <span className="font-bold text-slate-900">{t("payment_method")}: </span>
-            {t("payment_cod")}
+            {order.paymentMethod === "kart" ? t("pay_card") : t("payment_cod")}
           </p>
+
+          {pay === "checking" && (
+            <p className="text-xs text-slate-500 flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-amber-600" /> {t("pay_checking")}
+            </p>
+          )}
+          {pay === "paid" && (
+            <p className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> {t("pay_paid")}
+            </p>
+          )}
+          {pay === "unpaid" && order.status !== "cancelled" && (
+            <div className="text-sm text-slate-700 bg-white border border-amber-300 rounded-xl p-3 space-y-3">
+              <p className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 text-amber-600 flex-shrink-0" /> {t("pay_unpaid")}
+              </p>
+              {payError && <p className="text-xs text-red-700">{payError}</p>}
+              <button
+                type="button"
+                onClick={retryCard}
+                disabled={payBusy}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-xl text-xs disabled:opacity-60"
+              >
+                {payBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+                {t("pay_retry")} • ₺{order.totalAmount.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}
+              </button>
+            </div>
+          )}
 
           <div className="pt-4 text-center">
             <Link

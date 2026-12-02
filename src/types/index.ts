@@ -108,6 +108,21 @@ export interface Order {
   /** stock taken by this order, so it can be returned if the order is cancelled */
   stockDeductions?: StockDeductions;
   restocked?: boolean;
+  /** how the customer chose to pay; missing = kapida (old orders) */
+  paymentMethod?: OrderPaymentMethod;
+  /** written by the admin panel after the server confirmed the card payment with iyzico */
+  payment?: OrderPayment;
+}
+
+export type OrderPaymentMethod = "kapida" | "kart";
+
+export interface OrderPayment {
+  status: "paid";
+  provider: "iyzico";
+  paymentId: string;
+  /** amount the card was charged, TL */
+  paidPrice: number;
+  at: string;
 }
 
 export interface StockDeductions {

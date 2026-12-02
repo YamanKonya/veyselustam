@@ -47,8 +47,18 @@ açığı notu yazma.
   bakım işleri tek okumayı paylaşır (`allProductDocs`). Bütün ürünleri okuyan yeni kod eklerken
   okuma sayısını hesaba kat.
 - `firestore.rules` otomatik yayınlanmaz. Değişince Firebase konsolundan elle yayınlanmalı.
-- Online satış anahtarı: `src/lib/shop.ts` içindeki `SALES_OPEN`. Şu an açık. Online
-  ödeme yok, sipariş sonrası müşteriyle iletişime geçilir (kapıda ödeme veya havale).
+- Online satış anahtarı: `src/lib/shop.ts` içindeki `SALES_OPEN`. Şu an açık. Kapıda ödeme
+  veya havalede sipariş sonrası müşteriyle iletişime geçilir.
+- Kartla ödeme (karar: iyzico, 2 Aralık 2026): iyzico'nun 3D Secure ödeme sayfası
+  (`src/lib/iyzico.ts`, `/api/payment/start|callback|status`). Kart bilgisi bizim siteye girmez.
+  Sipariş önce `paymentMethod: "kart"` ile yazılır (stok o an düşer), sunucu tutarı
+  Firestore'daki güncel fiyatlarla kontrol edip ödeme sayfasını açar. Ödendi bilgisi iyzico'ya
+  sorularak öğrenilir; admin Siparişler sayfası açılınca ödenen kart siparişine `payment`
+  yazılır ve para defterine banka geliri girilir (`recordCardPayment`). Servis hesabı anahtarı
+  gerekmez. Anahtarlar yalnızca Vercel ortam değişkenlerinde: `IYZICO_API_KEY`,
+  `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` (sandbox/canlı); "Kartla öde" seçeneği
+  `NEXT_PUBLIC_CARD_PAYMENT=1` olunca görünür. Ödenmemiş kart siparişi stoğu tutar; sahibi
+  iptal edince stok geri gelir.
 
 ## Ürünler ve dil
 
@@ -148,6 +158,9 @@ Hareketler, Dökümcüler.
 ## Bekleyen işler
 
 Sahibin elle yapacakları:
+- iyzico başvurusu (vergi levhası, IBAN, ETBİS kaydı gerekir). Onaydan önce sandbox hesabı
+  (sandbox-merchant.iyzipay.com) açıp deneme anahtarlarını `.env.local`'a koymak; sonra
+  canlı anahtarları Vercel'e eklemek.
 - `firestore.rules` dosyasının güncel hâlini Firebase konsolundan yayınlamak (Atölye sayfası
   ve yeni "İşler" sekmesi bunsuz çalışmaz; `workshopJobs` kuralı 22 Kasım 2026'da eklendi).
   Sonra Atölye'de "Kod ver" ile kasalara K-kodlarını vermek.

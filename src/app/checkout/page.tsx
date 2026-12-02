@@ -14,7 +14,8 @@ import { translateProduct } from "@/i18n/productTranslations";
 import { placeOrderWithStock, OutOfStockError } from "@/services/stockService";
 import { createOrder } from "@/services/orderService";
 import { SALES_OPEN } from "@/lib/shop";
-import { ShippingAddress, OrderItem } from "@/types";
+import { CARD_PAYMENT_ON, startCardPayment } from "@/lib/cardPayment";
+import { ShippingAddress, OrderItem, OrderPaymentMethod } from "@/types";
 import Link from "next/link";
 import { 
   ShoppingBag, 
@@ -44,6 +45,8 @@ export default function CheckoutPage() {
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [payMethod, setPayMethod] = useState<OrderPaymentMethod>(CARD_PAYMENT_ON ? "kart" : "kapida");
+  const [redirecting, setRedirecting] = useState(false);
 
   // Record once which pieces were in the cart when the checkout page opened
   const cartTracked = useRef(false);
@@ -152,6 +155,7 @@ export default function CheckoutPage() {
         items: orderItems,
         totalAmount: totalAmount,
         status: "pending" as const,
+        paymentMethod: payMethod,
       };
       // Order and stock are written together; a sold-out case stops the order.
       // If the stock rules aren't published yet (permission-denied), still take
@@ -169,6 +173,17 @@ export default function CheckoutPage() {
       }
 
       clearCart();
+      if (payMethod === "kart") {
+        // The order is saved; now the card is charged on iyzico's secure page
+        const started = await startCardPayment(newOrderId, language);
+        if ("url" in started) {
+          setRedirecting(true);
+          window.location.href = started.url;
+          return;
+        }
+        router.push(`/order-success/${newOrderId}?odeme=${"paid" in started ? "ok" : "hata"}`);
+        return;
+      }
       router.push(`/order-success/${newOrderId}`);
     } catch (err: any) {
       console.error(err);
@@ -383,30 +398,65 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* No online payment yet: the shop calls the customer after the order */}
-              <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-slate-700">
-                <CreditCard className="w-4 h-4 mt-0.5 text-amber-700 flex-shrink-0" />
-                <p>
-                  <span className="font-bold text-slate-900">{t("payment_method")}: </span>
-                  {t("payment_cod")}
-                </p>
-              </div>
+              {CARD_PAYMENT_ON ? (
+                <fieldset className="space-y-2">
+                  <legend className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    {t("payment_method")}
+                  </legend>
+                  {(
+                    [
+                      { value: "kart", title: t("pay_card"), desc: t("pay_card_desc"), icon: CreditCard },
+                      { value: "kapida", title: t("pay_cod_short"), desc: t("pay_cod_desc"), icon: Truck },
+                    ] as const
+                  ).map((opt) => (
+                    <label
+                      key={opt.value}
+                      className={`relative flex items-start gap-3 rounded-xl border p-4 text-sm cursor-pointer transition ${
+                        payMethod === opt.value ? "bg-amber-50 border-amber-400 ring-1 ring-amber-400" : "bg-white border-slate-200 hover:border-amber-300"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="payMethod"
+                        value={opt.value}
+                        checked={payMethod === opt.value}
+                        onChange={() => setPayMethod(opt.value)}
+                        className="mt-1 accent-amber-600"
+                      />
+                      <opt.icon className="w-4 h-4 mt-0.5 text-amber-700 flex-shrink-0" />
+                      <span>
+                        <span className="block font-bold text-slate-900">{opt.title}</span>
+                        <span className="block text-xs text-slate-600 mt-0.5">{opt.desc}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                /* Card payment not switched on: the shop calls the customer after the order */
+                <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-slate-700">
+                  <CreditCard className="w-4 h-4 mt-0.5 text-amber-700 flex-shrink-0" />
+                  <p>
+                    <span className="font-bold text-slate-900">{t("payment_method")}: </span>
+                    {t("payment_cod")}
+                  </p>
+                </div>
+              )}
 
               <div className="pt-4 border-t border-slate-100">
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || redirecting}
                   className="w-full py-4 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-extrabold rounded-2xl shadow-xl shadow-amber-600/20 flex items-center justify-center gap-2.5 transition-all text-sm sm:text-base disabled:opacity-50"
                 >
-                  {loading ? (
+                  {loading || redirecting ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>{t("submitting")}</span>
+                      <span>{redirecting ? t("pay_redirecting") : t("submitting")}</span>
                     </>
                   ) : (
                     <>
                       <Lock className="w-4 h-4" />
-                      <span>{t("complete_order")} • {tl(totalAmount)}</span>
+                      <span>{payMethod === "kart" ? t("pay_go") : t("complete_order")} • {tl(totalAmount)}</span>
                     </>
                   )}
                 </button>

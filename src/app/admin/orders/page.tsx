@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Order, OrderStatus } from "@/types";
 import { subscribeOrders, updateOrderStatus } from "@/services/orderService";
 import { restockOrder, useStockGroups } from "@/services/stockService";
-import { createJobsFromOrder, useJobs, useWorkshopCases } from "@/services/workshopService";
+import { createJobsFromOrder, recordCardPayment, useJobs, useWorkshopCases } from "@/services/workshopService";
+import { cardPaymentStatus } from "@/lib/cardPayment";
 import { subscribeProducts } from "@/services/productService";
 import { Product } from "@/types";
 import { 
@@ -89,6 +90,58 @@ export default function AdminOrdersPage() {
         Atölyeye iş ekle
       </button>
     );
+  };
+
+  // Card orders not yet marked paid: ask iyzico (through our server) once per visit;
+  // a paid one is marked "Ödendi" and its money goes into the cash book (bank).
+  const payChecked = useRef(new Set<string>());
+  const [payState, setPayState] = useState<Record<string, "checking" | "unpaid" | "error">>({});
+  useEffect(() => {
+    const since = Date.now() - 14 * 86400000;
+    const todo = orders.filter(
+      (o) =>
+        o.id &&
+        o.paymentMethod === "kart" &&
+        o.payment?.status !== "paid" &&
+        o.status !== "cancelled" &&
+        new Date(o.createdAt).getTime() > since &&
+        !payChecked.current.has(o.id)
+    );
+    if (!todo.length) return;
+    todo.forEach((o) => payChecked.current.add(o.id!));
+    (async () => {
+      for (const o of todo) {
+        setPayState((s) => ({ ...s, [o.id!]: "checking" }));
+        const r = await cardPaymentStatus(o.id!);
+        if (r?.paid) {
+          try {
+            await recordCardPayment(o, { paymentId: r.paymentId || "", paidPrice: r.paidPrice || o.totalAmount });
+            setPayState((s) => {
+              const n = { ...s };
+              delete n[o.id!];
+              return n;
+            });
+          } catch (err) {
+            console.error(err);
+            setPayState((s) => ({ ...s, [o.id!]: "error" }));
+          }
+        } else {
+          setPayState((s) => ({ ...s, [o.id!]: r ? "unpaid" : "error" }));
+        }
+      }
+    })();
+  }, [orders]);
+
+  const payBadge = (order: Order) => {
+    if (order.paymentMethod !== "kart") {
+      return <span className="block text-[10px] font-medium text-panel-500 mt-0.5">Kapıda / havale</span>;
+    }
+    if (order.payment?.status === "paid") {
+      return <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-300">Kartla ödendi</span>;
+    }
+    const st = order.id ? payState[order.id] : undefined;
+    const label = st === "checking" ? "Kart: kontrol ediliyor" : st === "error" ? "Kart: kontrol edilemedi" : "Kart: ödenmedi";
+    return <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-950 border border-amber-800 text-amber-300">{label}</span>;
   };
 
   useEffect(() => {
@@ -236,6 +289,7 @@ export default function AdminOrdersPage() {
 
                       <td className="py-4 px-6 font-extrabold text-emerald-400">
                         ₺{order.totalAmount.toLocaleString("tr-TR", { minimumFractionDigits: 2 })}
+                        {payBadge(order)}
                       </td>
 
                       <td className="py-4 px-6">
@@ -334,7 +388,10 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <div className="flex justify-end">{jobButton(selectedOrderDetails)}</div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs">{payBadge(selectedOrderDetails)}</div>
+              {jobButton(selectedOrderDetails)}
+            </div>
 
             {/* Total */}
             <div className="flex justify-between items-center border-t border-panel-800 pt-4 text-sm font-bold">

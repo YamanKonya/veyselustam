@@ -60,6 +60,23 @@ export async function getSeoProduct(id: string): Promise<Product | null> {
   return seed ? translateProduct(seed, "tr") : null;
 }
 
+/** A publicly readable document (e.g. one order by its id), read fresh; null if missing. */
+export async function readPublicDoc<T>(collectionName: string, id: string): Promise<(T & { id: string }) | null> {
+  const res = await fetch(`${REST}/${collectionName}/${encodeURIComponent(id)}?key=${firebaseConfig.apiKey}`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(String(res.status));
+  return fromDoc(await res.json()) as unknown as T & { id: string };
+}
+
+/** One stored product as saved, read fresh (no cache), or null if it isn't in Firestore.
+ *  Used where the real price matters (card payment). Throws if Firestore can't be read. */
+export async function getStoredProductFresh(id: string): Promise<Product | null> {
+  const res = await fetch(`${REST}/products/${encodeURIComponent(id)}?key=${firebaseConfig.apiKey}`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(String(res.status));
+  return withImages(fromDoc(await res.json()));
+}
+
 /** Every stored product, hidden ones too, as saved. Throws if Firestore can't be read. */
 export async function listStoredProducts(init: RequestInit): Promise<(Product & { updatedAt?: string })[]> {
   const all: (Product & { updatedAt?: string })[] = [];
