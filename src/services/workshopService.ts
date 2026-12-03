@@ -33,6 +33,9 @@ import {
   SaleChannel,
   StockGroup,
   StockMovement,
+  Supplier,
+  SupplierLedgerLine,
+  SupplierLedgerType,
   WorkshopCase,
   WorkshopJob,
   WorkshopSettings,
@@ -53,10 +56,13 @@ const CAST_ORDERS = "castOrders";
 const LEDGER = "casterLedger";
 const CASH = "cashbook";
 const JOBS = "workshopJobs";
+const SUPPLIERS = "suppliers";
+const SUPPLIER_LEDGER = "supplierLedger";
 const SETTINGS_DOC = ["settings", "workshop"] as const;
 
 export const MOVEMENT_LABELS: Record<MovementType, string> = {
   dokum: "Döküm geldi",
+  alim: "Tedarikçiden geldi",
   uretim: "Yüzük yapıldı",
   satis: "Elden satış",
   fire: "Fire / bozuk",
@@ -218,12 +224,15 @@ export interface MovementInput {
   channel?: SaleChannel;
   payment?: PaymentMethod;
   note?: string;
+  /** alim: who it was bought from; amount = total price. payFrom pays it at once */
+  supplier?: Supplier;
+  payFrom?: CashAccount;
   /** a sale that delivers a job: the job is marked delivered in the same transaction */
   job?: { id: string; customer?: string };
 }
 
 const OUT: MovementType[] = ["satis", "fire"];
-const IN: MovementType[] = ["dokum", "iade"];
+const IN: MovementType[] = ["dokum", "alim", "iade"];
 
 export class NotEnoughStockError extends Error {
   constructor(public available: number) {
@@ -278,8 +287,58 @@ export const recordMovement = async (input: MovementInput) => {
       ledgerId = writeDelivery(tx, input.caster, input.grams, { movementId: ref.id, note: input.note });
     }
 
-    // An in-person sale with an amount goes into the cash book too
+    // A purchase from a supplier goes on their account (and is paid at once if asked)
     let cashId: string | undefined;
+    let supplierLineIds: string[] | undefined;
+    if (input.type === "alim" && input.supplier) {
+      const s = input.supplier;
+      const at = new Date().toISOString();
+      const by = auth?.currentUser?.email || undefined;
+      const base = {
+        supplierId: s.id,
+        supplierName: s.name,
+        qty,
+        groupId: input.groupId,
+        groupName: groupSnap.data().name ?? input.groupId,
+        caseCode: caseSnap.exists() ? caseSnap.data().code : undefined,
+        movementId: ref.id,
+        note: input.note?.trim(),
+        by,
+      };
+      const amount = round(Math.max(0, input.amount || 0));
+      const buyRef = doc(collection(db, SUPPLIER_LEDGER));
+      supplierLineIds = [buyRef.id];
+      tx.set(buyRef, clean({ ...base, type: "alim", tl: amount, at }));
+      if (amount > 0 && input.payFrom) {
+        const payRef = doc(collection(db, SUPPLIER_LEDGER));
+        const cashRef = doc(collection(db, CASH));
+        supplierLineIds.push(payRef.id);
+        cashId = cashRef.id;
+        tx.set(payRef, clean({ ...base, type: "odeme", tl: -amount, cashId, at }));
+        tx.set(
+          cashRef,
+          clean({
+            type: "gider",
+            account: input.payFrom,
+            category: "Hazır ürün alımı",
+            amount,
+            note: [s.name, `${qty} × ${groupSnap.data().name ?? ""}`, input.note?.trim()].filter(Boolean).join(" · "),
+            source: "tedarikci",
+            refId: payRef.id,
+            at,
+            by,
+          })
+        );
+      }
+      // The case remembers where it comes from and its last price (for cost and profit)
+      tx.set(
+        caseRef,
+        clean({ supplierId: s.id, buyPrice: amount > 0 ? round(amount / qty) : undefined }),
+        { merge: true }
+      );
+    }
+
+    // An in-person sale with an amount goes into the cash book too
     if (input.type === "satis" && input.amount && input.amount > 0) {
       const cashRef = doc(collection(db, CASH));
       cashId = cashRef.id;
@@ -317,6 +376,9 @@ export const recordMovement = async (input: MovementInput) => {
       productCode: input.product?.code,
       casterId: input.caster?.id,
       casterName: input.caster?.name,
+      supplierId: input.supplier?.id,
+      supplierName: input.supplier?.name,
+      supplierLineIds,
       grams: input.grams,
       amount: input.amount,
       channel: input.channel,
@@ -363,6 +425,7 @@ export const undoMovement = async (m: StockMovement) => {
     // The sale delivered a job: the job goes back to "made, not handed over"
     if (jobRef && jobSnap?.exists()) tx.update(jobRef, UNDELIVERED);
     if (m.ledgerId) tx.delete(doc(db, LEDGER, m.ledgerId));
+    for (const id of m.supplierLineIds || []) tx.delete(doc(db, SUPPLIER_LEDGER, id));
     if (m.cashId) tx.delete(doc(db, CASH, m.cashId));
     if (groupSnap.exists() && m.delta !== 0) {
       const stock = Number(groupSnap.data().stock) || 0;
@@ -872,6 +935,8 @@ export const pendingByCase = (orders: CastOrder[]) => {
 /* ---------- cost ---------- */
 
 export interface VariantCost {
+  /** bought ready from a supplier: the purchase price of one piece */
+  buy: number;
   silver: number;
   labor: number;
   stone: number;
@@ -889,6 +954,14 @@ export const variantCost = (
   productId?: string
 ): VariantCost => {
   const missing: string[] = [];
+  const stoneCost = (productId && wc?.stoneCosts?.[productId]) || 0;
+  // Bought ready: its cost is the purchase price, no silver or casting
+  if (wc?.supplierId) {
+    const buy = wc.buyPrice || 0;
+    if (!buy) missing.push("alış fiyatı");
+    const extra = wc.extraCost || 0;
+    return { buy, silver: 0, labor: 0, stone: stoneCost, extra, total: round(buy + stoneCost + extra), missing };
+  }
   const gram = wc?.gram || 0;
   if (!gram) missing.push("gram");
   if (!settings.hasPrice) missing.push("gümüş fiyatı");
@@ -899,7 +972,7 @@ export const variantCost = (
   const labor = usage.labor;
   const stone = (productId && wc?.stoneCosts?.[productId]) || 0;
   const extra = wc?.extraCost || 0;
-  return { silver, labor, stone, extra, total: round(silver + labor + stone + extra), missing };
+  return { buy: 0, silver, labor, stone, extra, total: round(silver + labor + stone + extra), missing };
 };
 
 /* ---------- cash book ---------- */
@@ -909,6 +982,7 @@ export const ACCOUNT_LABELS: Record<CashAccount, string> = { nakit: "Nakit kasa"
 export const INCOME_CATEGORIES = ["Elden satış", "Site siparişi", "Açılış bakiyesi", "Diğer gelir"];
 export const EXPENSE_CATEGORIES = [
   "Gümüş alımı",
+  "Hazır ürün alımı",
   "Döküm işçiliği",
   "Taş",
   "Kargo",
@@ -1028,4 +1102,114 @@ export const recordCardPayment = async (order: Order, info: { paymentId: string;
   } catch (err) {
     console.warn("cash book entry for card payment skipped", err);
   }
+};
+
+/* ---------- suppliers (Tedarikçiler): ready models bought from other masters ---------- */
+
+export const useSuppliers = () =>
+  useCollection<Supplier[]>(
+    (ok, fail) =>
+      onSnapshot(
+        collection(db, SUPPLIERS),
+        (snap) =>
+          ok(
+            snap.docs
+              .map((d) => ({ id: d.id, name: "", ...d.data() }) as Supplier)
+              .sort((a, b) => a.name.localeCompare(b.name, "tr"))
+          ),
+        fail
+      ),
+    []
+  );
+
+export const useSupplierLedger = () =>
+  useCollection<SupplierLedgerLine[]>(
+    (ok, fail) =>
+      onSnapshot(
+        query(collection(db, SUPPLIER_LEDGER), orderBy("at", "desc"), limit(3000)),
+        (snap) => ok(snap.docs.map((d) => ({ ...(d.data() as SupplierLedgerLine), id: d.id }))),
+        fail
+      ),
+    []
+  );
+
+export const saveSupplier = async (s: Omit<Supplier, "id"> & { id?: string }) => {
+  const ref = s.id ? doc(db, SUPPLIERS, s.id) : doc(collection(db, SUPPLIERS));
+  const { id: _, ...fields } = s;
+  await setDoc(ref, clean(fields as Record<string, unknown>), { merge: true });
+  return ref.id;
+};
+
+export const deleteSupplier = (id: string) => deleteDoc(doc(db, SUPPLIERS, id));
+
+/** What we owe a supplier (TL) and how many pieces came from them */
+export const supplierBalance = (ledger: SupplierLedgerLine[], supplierId: string) => {
+  let owed = 0;
+  let pieces = 0;
+  for (const l of ledger)
+    if (l.supplierId === supplierId) {
+      owed += l.tl || 0;
+      if (l.type === "alim") pieces += l.qty || 0;
+    }
+  return { owed: round(owed), pieces };
+};
+
+export const SUPPLIER_LEDGER_LABELS: Record<SupplierLedgerType, string> = {
+  acilis: "Eski bakiye (açılış)",
+  alim: "Mal geldi",
+  odeme: "Ödeme yapıldı",
+  iade: "İade / indirim",
+  duzeltme: "Düzeltme",
+};
+
+/** A manual supplier account line; a payment from an account also writes the cash book */
+export const addSupplierLine = async (
+  supplier: Supplier,
+  type: Exclude<SupplierLedgerType, "alim">,
+  values: { tl: number; note?: string; payFrom?: CashAccount }
+) => {
+  const batch = writeBatch(db);
+  const ref = doc(collection(db, SUPPLIER_LEDGER));
+  const at = new Date().toISOString();
+  const by = auth?.currentUser?.email || undefined;
+  let cashId: string | undefined;
+  if (type === "odeme" && values.payFrom && values.tl) {
+    const cashRef = doc(collection(db, CASH));
+    cashId = cashRef.id;
+    batch.set(
+      cashRef,
+      clean({
+        type: "gider",
+        account: values.payFrom,
+        category: "Hazır ürün alımı",
+        amount: round(Math.abs(values.tl)),
+        note: [supplier.name, values.note?.trim()].filter(Boolean).join(" · "),
+        source: "tedarikci",
+        refId: ref.id,
+        at,
+        by,
+      })
+    );
+  }
+  batch.set(
+    ref,
+    clean({
+      supplierId: supplier.id,
+      supplierName: supplier.name,
+      type,
+      tl: round(values.tl || 0),
+      note: values.note?.trim(),
+      cashId,
+      at,
+      by,
+    })
+  );
+  await batch.commit();
+};
+
+export const deleteSupplierLine = async (line: SupplierLedgerLine) => {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, SUPPLIER_LEDGER, line.id));
+  if (line.cashId) batch.delete(doc(db, CASH, line.cashId));
+  await batch.commit();
 };

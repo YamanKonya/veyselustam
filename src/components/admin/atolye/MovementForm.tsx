@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Loader2, X, Check } from "lucide-react";
 import { productCode } from "@/lib/productCode";
-import { MovementType, PaymentMethod, SaleChannel } from "@/types";
+import { CashAccount, MovementType, PaymentMethod, SaleChannel } from "@/types";
 import {
+  ACCOUNT_LABELS,
   CHANNEL_LABELS,
   MOVEMENT_LABELS,
   NotEnoughStockError,
@@ -13,11 +14,12 @@ import {
 } from "@/services/workshopService";
 import { btnPrimary, caseLabel, inputCls, labelCls, MovementPreset, sortedGroups, WorkshopData } from "./shared";
 
-const TYPES: MovementType[] = ["satis", "dokum", "uretim", "fire", "iade", "sayim"];
+const TYPES: MovementType[] = ["satis", "dokum", "alim", "uretim", "fire", "iade", "sayim"];
 
 const HELP: Record<MovementType, string> = {
   satis: "Dükkân, Instagram veya WhatsApp'tan satılan yüzük. Kasa stoğundan düşer. Siteden gelen siparişler zaten kendiliğinden düşüyor.",
   dokum: "Dökümcüden gelen kasalar. Kasa stoğuna eklenir.",
+  alim: "Başka usta veya atölyeden hazır alınan model. Kasa stoğuna eklenir, tutarı tedarikçinin carisine yazılır.",
   uretim: "Taşı takılıp hazırlanan yüzük. Stok değişmez, ustam ne yapıldığını görür.",
   fire: "Bozulan, kırılan, kaybolan kasa. Stoktan düşer.",
   iade: "Geri gelen yüzük. Stoğa eklenir.",
@@ -38,6 +40,10 @@ export default function MovementForm({
   const [productId, setProductId] = useState(preset.productId || "");
   const [qty, setQty] = useState<number | "">(1);
   const [casterId, setCasterId] = useState("");
+  const [supplierId, setSupplierId] = useState(preset.supplierId || "");
+  const [buyTotal, setBuyTotal] = useState<number | "">("");
+  const [buyTouched, setBuyTouched] = useState(false);
+  const [payFrom, setPayFrom] = useState<CashAccount | "">("");
   const [grams, setGrams] = useState<number | "">("");
   const [amount, setAmount] = useState<number | "">("");
   const [amountTouched, setAmountTouched] = useState(false);
@@ -68,6 +74,7 @@ export default function MovementForm({
     if (productId && !variants.some((p) => p.id === productId)) setProductId("");
     if (type === "sayim" && group) setQty(group.stock);
     if (type === "dokum" && !casterId && preferredCasters.length === 1) setCasterId(preferredCasters[0].id);
+    if (type === "alim" && !supplierId && wc?.supplierId) setSupplierId(wc.supplierId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupId, type]);
 
@@ -76,6 +83,12 @@ export default function MovementForm({
     const price = product?.price;
     setAmount(price && qty ? price * Number(qty) : "");
   }, [type, product, qty, amountTouched]);
+
+  // Purchase total from the case's last unit price, until typed by hand
+  useEffect(() => {
+    if (type !== "alim" || buyTouched) return;
+    setBuyTotal(wc?.buyPrice && qty ? Math.round(wc.buyPrice * Number(qty) * 100) / 100 : "");
+  }, [type, wc?.buyPrice, qty, buyTouched]);
 
   useEffect(() => {
     if (type === "dokum" && wc?.gram && qty && !grams) setGrams(Math.round(wc.gram * Number(qty) * 100) / 100);
@@ -88,6 +101,7 @@ export default function MovementForm({
     if (!groupId) return setError("Kasa seçin.");
     const n = Number(qty);
     if (qty === "" || n < 0 || (type !== "sayim" && n <= 0)) return setError("Adet girin.");
+    if (type === "alim" && !supplierId) return setError("Tedarikçi seçin.");
     setBusy(true);
     try {
       await recordMovement({
@@ -97,7 +111,14 @@ export default function MovementForm({
         product,
         caster: type === "dokum" ? casters.find((c) => c.id === casterId) : undefined,
         grams: type === "dokum" && grams !== "" ? Number(grams) : undefined,
-        amount: type === "satis" && amount !== "" ? Number(amount) : undefined,
+        amount:
+          type === "satis" && amount !== ""
+            ? Number(amount)
+            : type === "alim" && buyTotal !== ""
+            ? Number(buyTotal)
+            : undefined,
+        supplier: type === "alim" ? data.suppliers.find((s) => s.id === supplierId) : undefined,
+        payFrom: type === "alim" && payFrom ? payFrom : undefined,
         channel: type === "satis" ? channel : undefined,
         payment: type === "satis" ? payment : undefined,
         note,
@@ -107,6 +128,7 @@ export default function MovementForm({
       setNote("");
       setAmountTouched(false);
       setGrams("");
+      setBuyTouched(false);
     } catch (err) {
       console.error(err);
       if (err instanceof NotEnoughStockError) setError(`Stok yetmiyor: bu kasadan elde ${err.available} adet var.`);
@@ -239,6 +261,55 @@ export default function MovementForm({
               />
             </label>
           </div>
+        )}
+
+        {type === "alim" && (
+          <>
+            {data.suppliers.length === 0 ? (
+              <p className="text-xs text-amber-300 bg-amber-950 border border-amber-800 rounded-xl p-2.5">
+                Önce Tedarikçiler sekmesinden tedarikçi ekleyin.
+              </p>
+            ) : (
+              <label className="block">
+                <span className={labelCls}>Tedarikçi</span>
+                <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className={inputCls}>
+                  <option value="">Seçin</option>
+                  {data.suppliers.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <label>
+                <span className={labelCls}>Toplam alış tutarı (TL)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={buyTotal}
+                  onChange={(e) => {
+                    setBuyTouched(true);
+                    setBuyTotal(e.target.value === "" ? "" : Number(e.target.value));
+                  }}
+                  className={inputCls}
+                />
+                {buyTotal !== "" && Number(qty) > 0 && (
+                  <span className="text-[11px] text-panel-500">Tanesi {Math.round((Number(buyTotal) / Number(qty)) * 100) / 100} TL</span>
+                )}
+              </label>
+              <label>
+                <span className={labelCls}>Ödeme</span>
+                <select value={payFrom} onChange={(e) => setPayFrom(e.target.value as CashAccount | "")} className={inputCls}>
+                  <option value="">Veresiye (cariye borç)</option>
+                  <option value="nakit">Hemen ödendi: {ACCOUNT_LABELS.nakit}</option>
+                  <option value="banka">Hemen ödendi: {ACCOUNT_LABELS.banka}</option>
+                </select>
+              </label>
+            </div>
+          </>
         )}
 
         {type === "satis" && (

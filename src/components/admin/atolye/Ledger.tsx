@@ -28,6 +28,10 @@ export const buildFeed = (data: WorkshopData): FeedLine[] => {
       if (m.channel) parts.push(CHANNEL_LABELS[m.channel]);
       if (m.payment) parts.push(PAYMENT_LABELS[m.payment]);
     }
+    if (m.type === "alim") {
+      if (m.supplierName) parts.push(m.supplierName);
+      if (m.amount) parts.push(tl(m.amount));
+    }
     if (m.type === "dokum") {
       if (m.casterName) parts.push(m.casterName);
       if (m.grams) parts.push(`${m.grams} gr`);

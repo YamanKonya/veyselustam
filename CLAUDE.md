@@ -95,8 +95,8 @@ açığı notu yazma.
 
 ## Atölye (stok ve satış takibi)
 
-Ustam Medine'den atölyeyi `/admin/atolye` sayfasından izler. Sekmeler: Özet, Kasalar,
-Hareketler, Dökümcüler.
+Ustam Medine'den atölyeyi `/admin/atolye` sayfasından izler. Sekmeler: Özet, İşler, Kasalar,
+Hareketler, Döküm, Dökümcüler, Tedarikçiler, Para, Maliyet, Rapor, QR Etiket.
 - Kasa = yüzük kasa modeli (`stockGroups`, satılabilir adet burada). Atölyeye özel bilgiler
   (K-001 kodu, gram, uyarı sınırı, dökümcüler) yalnızca yöneticinin okuduğu
   `workshopCases` koleksiyonunda, aynı kimlikle. `stockGroups` herkese açık olduğu için
@@ -114,6 +114,11 @@ Hareketler, Dökümcüler.
 - Dökümcü carisi (`casterLedger`): `hasGram` dökümcüdeki has gümüş değişimi, `tl` ödenecek
   işçilik değişimi. Teslimde has düşümü = gram × ayar/1000 × (1 + fire%), işçilik = gram ×
   gram işçiliği. Siparişsiz "Döküm geldi" hareketi de dökümcü ve gram girilirse cariye yazar.
+- Tedarikçiler (`suppliers`, `supplierLedger`, yalnızca yönetici): bazı modeller döküm değil, başka
+  usta/atölyeden hazır alınır. "Mal geldi" = `alim` hareketi (`recordMovement`): kasa stoğu artar,
+  tutar tedarikçi carisine borç yazılır, "hemen ödendi" seçilirse para defterine gider de girer.
+  Kasaya `supplierId` ve tane başı `buyPrice` yazılır; maliyeti gümüş/döküm yerine alış fiyatıdır.
+  Yanlış girişi Hareketler sekmesinden geri almak stok, cari ve parayı birlikte geri çevirir.
 - Gümüş fiyatı elle girilir (`settings/workshop`, yalnızca yönetici). Taş maliyeti ve diğer
   maliyetler `workshopCases` içinde; ürün belgelerine maliyet yazılmaz (ürünler herkese açık).
 - Para defteri (`cashbook`): nakit kasa ve banka. Elden satış (tutar girildiyse) ve
@@ -162,7 +167,8 @@ Sahibin elle yapacakları:
   (sandbox-merchant.iyzipay.com) açıp deneme anahtarlarını `.env.local`'a koymak; sonra
   canlı anahtarları Vercel'e eklemek.
 - `firestore.rules` dosyasının güncel hâlini Firebase konsolundan yayınlamak (Atölye sayfası
-  ve yeni "İşler" sekmesi bunsuz çalışmaz; `workshopJobs` kuralı 22 Kasım 2026'da eklendi).
+  ve yeni "İşler" sekmesi bunsuz çalışmaz; `workshopJobs` kuralı 22 Kasım 2026'da,
+  Tedarikçiler kuralları 3 Aralık 2026'da eklendi).
   Sonra Atölye'de "Kod ver" ile kasalara K-kodlarını vermek.
 - `/admin` panelini bir kez açıp kayıt ve ürün kodu işlemlerinin bitmesini beklemek.
 - Küçük bir deneme siparişiyle siparişin admin'e düştüğünü kontrol edip iptal etmek.

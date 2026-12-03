@@ -156,6 +156,42 @@ export interface WorkshopCase {
   extraCost?: number;
   /** stone cost per variant (product id → TL) */
   stoneCosts?: Record<string, number>;
+  /** the model is bought ready from this supplier (another master or workshop), not cast */
+  supplierId?: string;
+  /** last purchase price of one piece from the supplier, TL */
+  buyPrice?: number;
+}
+
+/** A master or workshop we buy ready models from (Atölye → Tedarikçiler) */
+export interface Supplier {
+  id: string;
+  name: string;
+  phone?: string;
+  note?: string;
+}
+
+/** Supplier account, TL; + we owe more.
+ *  alim: goods came (stock +), odeme: we paid, iade: goods sent back (we owe less),
+ *  acilis: balance from before the system, duzeltme: manual correction */
+export type SupplierLedgerType = "acilis" | "alim" | "odeme" | "iade" | "duzeltme";
+
+export interface SupplierLedgerLine {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  type: SupplierLedgerType;
+  tl: number;
+  qty?: number;
+  groupId?: string;
+  groupName?: string;
+  caseCode?: string;
+  /** the stock movement this purchase wrote */
+  movementId?: string;
+  /** cash book line written with a payment */
+  cashId?: string;
+  note?: string;
+  at: string;
+  by?: string;
 }
 
 /** A caster (dökümcü) the workshop sends silver to */
@@ -172,7 +208,7 @@ export interface Caster {
   note?: string;
 }
 
-export type MovementType = "dokum" | "uretim" | "satis" | "fire" | "iade" | "sayim";
+export type MovementType = "dokum" | "alim" | "uretim" | "satis" | "fire" | "iade" | "sayim";
 
 export type SaleChannel = "dukkan" | "web" | "instagram" | "facebook" | "whatsapp" | "etsy" | "amazon" | "diger";
 export type PaymentMethod = "nakit" | "kart" | "havale" | "diger";
@@ -202,6 +238,10 @@ export interface StockMovement {
   channel?: SaleChannel;
   payment?: PaymentMethod;
   note?: string;
+  supplierId?: string;
+  supplierName?: string;
+  /** supplier account lines written with a purchase (the purchase, and its payment if paid at once) */
+  supplierLineIds?: string[];
   /** casting order this delivery belongs to */
   castOrderId?: string;
   /** caster account line written with this delivery */
@@ -335,7 +375,7 @@ export interface CashEntry {
   /** always positive, TL */
   amount: number;
   note?: string;
-  source?: "manual" | "satis" | "siparis" | "dokumcu" | "is";
+  source?: "manual" | "satis" | "siparis" | "dokumcu" | "tedarikci" | "is";
   /** movement id, order id, caster ledger id or job id */
   refId?: string;
   at: string;

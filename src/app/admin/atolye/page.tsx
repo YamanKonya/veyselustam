@@ -14,6 +14,8 @@ import {
   useCastOrders,
   useJobs,
   useMovements,
+  useSupplierLedger,
+  useSuppliers,
   useWorkshopCases,
   useWorkshopSettings,
 } from "@/services/workshopService";
@@ -26,13 +28,14 @@ import Cases from "@/components/admin/atolye/Cases";
 import Ledger from "@/components/admin/atolye/Ledger";
 import Casters from "@/components/admin/atolye/Casters";
 import Casting from "@/components/admin/atolye/Casting";
+import Suppliers from "@/components/admin/atolye/Suppliers";
 import Costs from "@/components/admin/atolye/Costs";
 import Money from "@/components/admin/atolye/Money";
 import Reports from "@/components/admin/atolye/Reports";
 import Labels from "@/components/admin/atolye/Labels";
 import MovementForm from "@/components/admin/atolye/MovementForm";
 
-type Tab = "summary" | "jobs" | "cases" | "ledger" | "casting" | "casters" | "money" | "costs" | "reports" | "labels";
+type Tab = "summary" | "jobs" | "cases" | "ledger" | "casting" | "casters" | "suppliers" | "money" | "costs" | "reports" | "labels";
 const TABS: [Tab, string][] = [
   ["summary", "Özet"],
   ["jobs", "İşler"],
@@ -40,6 +43,7 @@ const TABS: [Tab, string][] = [
   ["ledger", "Hareketler"],
   ["casting", "Döküm"],
   ["casters", "Dökümcüler"],
+  ["suppliers", "Tedarikçiler"],
   ["money", "Para"],
   ["costs", "Maliyet"],
   ["reports", "Rapor"],
@@ -60,6 +64,8 @@ export default function AtolyePage() {
   const settings = useWorkshopSettings();
   const cash = useCashbook();
   const jobs = useJobs();
+  const suppliers = useSuppliers();
+  const supplierLedger = useSupplierLedger();
   // A QR label opens /admin/atolye?k=<case id>: show that case
   const [focusId, setFocusId] = useState<string | null>(null);
   useEffect(() => {
@@ -101,11 +107,13 @@ export default function AtolyePage() {
       settings: settings.data,
       cash: cash.data,
       jobs: jobs.data,
+      suppliers: suppliers.data,
+      supplierLedger: supplierLedger.data,
       caseById,
       groupById,
       variants,
     };
-  }, [groups, cases.data, casters.data, movements.data, products, orders, castOrders.data, ledger.data, settings.data, cash.data, jobs.data]);
+  }, [groups, cases.data, casters.data, movements.data, products, orders, castOrders.data, ledger.data, settings.data, cash.data, jobs.data, suppliers.data, supplierLedger.data]);
 
   // Open jobs, shown on the tab so nothing waiting is forgotten
   const openJobs = jobs.data.filter((j) => j.status === "bekliyor" || j.status === "yapildi").length;
@@ -212,6 +220,13 @@ export default function AtolyePage() {
           <Casting data={data} onError={setError} />
         ) : tab === "casters" ? (
           <Casters data={data} onError={setError} />
+        ) : tab === "suppliers" ? (
+          <Suppliers
+            data={data}
+            onError={setError}
+            onMove={setPreset}
+            denied={suppliers.error === "permission-denied" || supplierLedger.error === "permission-denied"}
+          />
         ) : tab === "money" ? (
           <Money data={data} onError={setError} />
         ) : tab === "costs" ? (

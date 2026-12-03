@@ -149,8 +149,14 @@ export default function Costs({ data, onError }: { data: WorkshopData; onError: 
                   </div>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-panel-400">
-                  <span>Gümüş {tl(cost.silver)}</span>
-                  <span>İşçilik {tl(cost.labor)}</span>
+                  {wc?.supplierId ? (
+                    <span>Alış {tl(cost.buy)} ({data.suppliers.find((s) => s.id === wc.supplierId)?.name || "tedarikçi"})</span>
+                  ) : (
+                    <>
+                      <span>Gümüş {tl(cost.silver)}</span>
+                      <span>İşçilik {tl(cost.labor)}</span>
+                    </>
+                  )}
                   <label className="flex items-center gap-1">
                     Taş
                     <input

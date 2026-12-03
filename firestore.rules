@@ -172,6 +172,13 @@ service cloud.firestore {
     match /casterLedger/{lineId} {
       allow read, write: if isAdmin();
     }
+    // Tedarikçiler (hazır model alınan usta/atölyeler) ve cari hesapları: yalnızca yönetici.
+    match /suppliers/{supplierId} {
+      allow read, write: if isAdmin();
+    }
+    match /supplierLedger/{lineId} {
+      allow read, write: if isAdmin();
+    }
     // Yapılacak işler (Atölye → İşler): müşteri adı ve telefonu içerir, yalnızca yönetici.
     match /workshopJobs/{jobId} {
       allow read, write: if isAdmin();

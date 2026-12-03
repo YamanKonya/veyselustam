@@ -12,6 +12,8 @@ import {
   Product,
   StockGroup,
   StockMovement,
+  Supplier,
+  SupplierLedgerLine,
   WorkshopCase,
   WorkshopJob,
   WorkshopSettings,
@@ -39,6 +41,8 @@ export interface WorkshopData {
   settings: WorkshopSettings;
   cash: CashEntry[];
   jobs: WorkshopJob[];
+  suppliers: Supplier[];
+  supplierLedger: SupplierLedgerLine[];
   caseById: Record<string, WorkshopCase>;
   groupById: Record<string, StockGroup>;
   /** products linked to each case */
@@ -50,6 +54,7 @@ export interface MovementPreset {
   type?: MovementType;
   groupId?: string;
   productId?: string;
+  supplierId?: string;
 }
 
 export const caseLabel = (g: StockGroup, wc?: WorkshopCase) => (wc?.code ? `${wc.code} · ${g.name}` : g.name);
@@ -70,6 +75,7 @@ export const dateTime = (iso: string) =>
 
 export const MOVEMENT_COLORS: Record<MovementType | "online", string> = {
   dokum: "bg-sky-950 text-sky-300 border-sky-800",
+  alim: "bg-teal-950 text-teal-300 border-teal-800",
   uretim: "bg-violet-950 text-violet-300 border-violet-800",
   satis: "bg-emerald-950 text-emerald-300 border-emerald-800",
   online: "bg-emerald-950 text-emerald-300 border-emerald-800",
