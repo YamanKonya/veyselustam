@@ -40,7 +40,6 @@ import {
   Heart,
   Share2,
   Star,
-  Gem,
   Package,
   ArrowLeft,
   ZoomIn,
@@ -375,9 +374,6 @@ export default function ProductDetailPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-versace-gold-700 bg-versace-gold-50 px-2.5 py-1 rounded-lg">
                       {product.category}
-                    </span>
-                    <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1">
-                      <Gem className="w-3 h-3" /> {t("pd_handmade_guarantee")}
                     </span>
                   </div>
                   <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-medium text-versace-green-900 leading-[1.1]">
