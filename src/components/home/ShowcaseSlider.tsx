@@ -17,9 +17,11 @@ const AUTOPLAY_MS = 5000;
 
 interface ShowcaseSliderProps {
   products: Product[];
+  /** the real product list hasn't arrived yet: keep the showcase's place, empty */
+  loading?: boolean;
 }
 
-export default function ShowcaseSlider({ products }: ShowcaseSliderProps) {
+export default function ShowcaseSlider({ products, loading }: ShowcaseSliderProps) {
   const { t, dir, localizedHref } = useLanguage();
   const { price } = usePrice();
   const { addItem } = useCartStore();
@@ -70,6 +72,27 @@ export default function ShowcaseSlider({ products }: ShowcaseSliderProps) {
       });
     }
   }, [index, reducedMotion]);
+
+  if (loading) {
+    return (
+      <section aria-hidden="true" className="showcase relative w-full overflow-hidden">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 lg:pt-16 lg:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-14 items-center">
+            <div className="relative lg:order-2">
+              <div className="relative mx-auto aspect-square w-full max-w-[560px]">
+                <div className="showcase-frame absolute inset-0 overflow-hidden animate-pulse opacity-40" />
+              </div>
+            </div>
+            <div className="lg:order-1 space-y-4">
+              <div className="h-3 w-24 rounded bg-versace-gold-50/10" />
+              <div className="h-10 w-4/5 rounded bg-versace-gold-50/10" />
+              <div className="h-6 w-32 rounded bg-versace-gold-50/10" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (count === 0) return null;
 

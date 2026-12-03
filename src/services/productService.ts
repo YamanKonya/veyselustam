@@ -117,7 +117,8 @@ const syncProductInBackground = (action: string, id: string, fields: Record<stri
 };
 
 // Helper to load catalog from localStorage (persists discounts & custom products)
-const loadProductsFromStorage = (): Product[] => {
+/** The shop list this browser saved on its last visit, or null */
+const storedCatalog = (): Product[] | null => {
   if (typeof window !== "undefined") {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -131,8 +132,16 @@ const loadProductsFromStorage = (): Product[] => {
       console.warn("Failed to load products from localStorage:", e);
     }
   }
-  return [...INITIAL_VEYSELUSTAM_PRODUCTS];
+  return null;
 };
+
+const loadProductsFromStorage = (): Product[] => storedCatalog() || [...INITIAL_VEYSELUSTAM_PRODUCTS];
+
+/** Where a product list came from: "seed" = only the list built into the code (its
+ *  showcase flags and hidden pieces may be out of date), "cache" = this browser's
+ *  copy from the last visit, undefined = fresh from the server */
+export type ProductListSource = "seed" | "cache" | undefined;
+type ProductListener = (products: Product[], source?: ProductListSource) => void;
 
 // Helper to save catalog to localStorage
 const saveProductsToStorage = (products: Product[]) => {
@@ -331,9 +340,10 @@ export const getProductById = async (id: string): Promise<Product | null> => {
 };
 
 // Real-time listener that guarantees INSTANT initial data delivery from localStorage
-export const subscribeProducts = (onUpdate: (products: Product[]) => void) => {
-  localProductsStore = loadProductsFromStorage();
-  onUpdate([...localProductsStore]);
+export const subscribeProducts = (onUpdate: ProductListener) => {
+  const cached = storedCatalog();
+  localProductsStore = cached || [...INITIAL_VEYSELUSTAM_PRODUCTS];
+  onUpdate([...localProductsStore], cached ? "cache" : "seed");
   subscribers.push(onUpdate);
 
   let unsubscribeFirebase = () => {};
@@ -384,9 +394,10 @@ const fetchShopProducts = (): Promise<Product[]> => {
   return shopRequest.products;
 };
 
-export const subscribeShopProducts = (onUpdate: (products: Product[]) => void) => {
-  localProductsStore = loadProductsFromStorage();
-  onUpdate([...localProductsStore]);
+export const subscribeShopProducts = (onUpdate: ProductListener) => {
+  const cached = storedCatalog();
+  localProductsStore = cached || [...INITIAL_VEYSELUSTAM_PRODUCTS];
+  onUpdate([...localProductsStore], cached ? "cache" : "seed");
   subscribers.push(onUpdate);
 
   fetchShopProducts()

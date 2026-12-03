@@ -4114,7 +4114,7 @@ export const INITIAL_VEYSELUSTAM_PRODUCTS: Product[] = [
     "originalPrice": 12000,
     "discountPercent": 17,
     "memberPrice": 9000,
-    "isFeatured": true,
+    "isFeatured": false,
     "images": [
       "/images/products/allah-lafzi-inci-kolye/allah-lafzi-inci-kolye-1.jpg",
       "/images/products/allah-lafzi-inci-kolye/allah-lafzi-inci-kolye-2.jpg",

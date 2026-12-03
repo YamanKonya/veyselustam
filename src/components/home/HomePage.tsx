@@ -34,6 +34,10 @@ const BANNERS = [
 
 export default function Home() {
   const [products, setProducts] = useState<Product[]>(INITIAL_VEYSELUSTAM_PRODUCTS);
+  // The showcase waits for the real list (this browser's saved copy or the server's):
+  // the list built into the code has out-of-date showcase picks, which used to flash
+  // for a moment before the real ones replaced them.
+  const [catalogReady, setCatalogReady] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<{ label: string; match: string[] } | null>(null);
   const [menuFilter, setMenuFilter] = useState<FilterId | null>(null);
@@ -105,12 +109,18 @@ export default function Home() {
   useEffect(() => {
     // an admin sees edits at once; visitors share the cached list
     const subscribe = isAdmin ? subscribeProducts : subscribeShopProducts;
-    const unsubscribe = subscribe((updatedProducts) => {
+    const unsubscribe = subscribe((updatedProducts, source) => {
       if (updatedProducts && updatedProducts.length > 0) {
         setProducts(updatedProducts);
+        if (source !== "seed") setCatalogReady(true);
       }
     });
-    return () => unsubscribe();
+    // If the server can't be reached, show what we have rather than nothing
+    const fallback = setTimeout(() => setCatalogReady(true), 5000);
+    return () => {
+      clearTimeout(fallback);
+      unsubscribe();
+    };
   }, [isAdmin]);
 
   const localizedProducts = useMemo(() => {
@@ -206,7 +216,7 @@ export default function Home() {
         <h1 className="sr-only">{t("brand_name")}: {t("hero_badge")}</h1>
 
         {/* 1. VİTRİN */}
-        <ShowcaseSlider products={showcaseProducts} />
+        <ShowcaseSlider products={catalogReady ? showcaseProducts : []} loading={!catalogReady} />
 
         {/* 2. CATEGORY BANNERS */}
         <section className="grid grid-cols-1 md:grid-cols-3">
