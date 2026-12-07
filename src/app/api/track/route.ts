@@ -57,6 +57,22 @@ const header = (req: Request, name: string) => {
   }
 };
 
+// A short trace of the connection, so the same person in two browsers (Instagram's
+// own browser and Safari, say) is counted once. The address itself is never stored:
+// it is mixed with the day, a salt and the device family, hashed and cut short, so
+// the trace changes every day and cannot be turned back into an address.
+const connectionTrace = async (req: Request) => {
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "";
+  if (!ip) return "";
+  const ua = req.headers.get("user-agent") || "";
+  const family = /iphone|ipad|ipod/i.test(ua) ? "ios" : /android/i.test(ua) ? "android" : /mac os/i.test(ua) ? "mac" : /windows/i.test(ua) ? "win" : "other";
+  const day = new Date().toISOString().slice(0, 10);
+  const salt = process.env.TRACK_SALT || firebaseConfig.projectId;
+  const data = new TextEncoder().encode(`${day}|${salt}|${ip}|${family}`);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  return Array.from(hash.slice(0, 5), (b) => b.toString(16).padStart(2, "0")).join("");
+};
+
 export async function POST(request: Request) {
   if (notAPerson(request)) return new NextResponse(null, { status: 204 });
 
@@ -82,8 +98,11 @@ export async function POST(request: Request) {
 
   if (body?.t !== "view") return NextResponse.json({ error: "bad type" }, { status: 400 });
 
-  const sid = str(body.sid, 40);
-  if (!/^[A-Za-z0-9.]{8,40}$/.test(sid)) return NextResponse.json({ error: "bad sid" }, { status: 400 });
+  // "<visitor>.<visit>" from the browser; the server adds the connection trace
+  const fromBrowser = str(body.sid, 40).split(".").slice(0, 2).join(".");
+  if (!/^[A-Za-z0-9.]{8,28}$/.test(fromBrowser)) return NextResponse.json({ error: "bad sid" }, { status: 400 });
+  const trace = fromBrowser.includes(".") ? await connectionTrace(request).catch(() => "") : "";
+  const sid = trace ? `${fromBrowser}.${trace}` : fromBrowser;
   const device = ["mobile", "tablet", "desktop"].includes(body.device) ? body.device : "desktop";
   const fields = {
     sid: { stringValue: sid },

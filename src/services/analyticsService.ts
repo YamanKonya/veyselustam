@@ -22,6 +22,7 @@ export interface PageView {
 }
 
 export interface Visit {
+  /** Unique key of this visit (not the stored id: one visit can span several tabs and browsers) */
   sid: string;
   /** Same person across visits (records before 7 Dec 2026 have one id per browser tab) */
   visitor: string;
@@ -89,7 +90,7 @@ export const fetchPageViews = async (days: number, fresh = false): Promise<PageV
 export const sourceLabel = (v: Pick<PageView, "utmSource" | "ref">) => {
   const s = (v.utmSource || v.ref || "").toLowerCase();
   if (!s) return "Doğrudan";
-  if (s.includes("instagram")) return "Instagram";
+  if (s.includes("instagram") || s === "ig") return "Instagram";
   if (s.includes("google")) return "Google";
   if (s.includes("facebook") || s === "fb") return "Facebook";
   if (s.includes("whatsapp") || s === "wa") return "WhatsApp";
@@ -100,50 +101,85 @@ export const sourceLabel = (v: Pick<PageView, "utmSource" | "ref">) => {
   return v.utmSource || v.ref;
 };
 
-/** The visitor part of a visit id ("<visitor>.<visit>"); old records have no visitor part. */
-export const visitorOf = (sid: string) => (sid.includes(".") ? sid.split(".")[0] : sid);
+const IDLE_MS = 30 * 60 * 1000;
 
-/** Groups views into visits (30 minutes without activity ends one), newest visit first. */
+/**
+ * Groups views into visits, newest visit first.
+ *
+ * A visit id is "<visitor>.<visit>.<connection>": the visitor id lives in the browser,
+ * the connection trace is a daily hash made on the server. Records that share either
+ * belong to one person, so the same phone in Instagram's browser and in Safari, or in
+ * several tabs, is one person. A person's records are one visit until 30 minutes pass
+ * without activity. Records before 7 Dec 2026 only have one id per browser tab.
+ */
 export const groupVisits = (views: PageView[]): Visit[] => {
-  const bySid = new Map<string, PageView[]>();
+  // Union of the ids that belong together
+  const parent = new Map<string, string>();
+  const find = (k: string): string => {
+    let root = k;
+    while (parent.get(root) !== undefined && parent.get(root) !== root) root = parent.get(root)!;
+    parent.set(k, root);
+    return root;
+  };
+  const keyOf = (sid: string) => {
+    const [vid, , trace] = sid.split(".");
+    return { v: "v:" + vid, t: trace ? "t:" + trace : "" }; // the trace already differs per day
+  };
   for (const v of views) {
-    const list = bySid.get(v.sid);
-    if (list) list.push(v);
-    else bySid.set(v.sid, [v]);
+    const { v: a, t } = keyOf(v.sid);
+    if (!parent.has(a)) parent.set(a, a);
+    if (t) {
+      if (!parent.has(t)) parent.set(t, t);
+      const ra = find(a);
+      const rt = find(t);
+      if (ra !== rt) parent.set(ra, rt);
+    }
   }
+
+  const byPerson = new Map<string, PageView[]>();
+  for (const v of views) {
+    const person = find(keyOf(v.sid).v);
+    const list = byPerson.get(person);
+    if (list) list.push(v);
+    else byPerson.set(person, [v]);
+  }
+
   const visits: Visit[] = [];
-  bySid.forEach((list, sid) => {
-    list.sort((a, b) => a.at.getTime() - b.at.getTime());
-    const first = list.find((v) => v.landing) || list.find((v) => !isEventPath(v.path)) || list[0];
-    const seconds = list.reduce((n, v) => n + v.seconds, 0);
-    const pages = list.filter((v) => !isEventPath(v.path)).length;
-    visits.push({
-      sid,
-      visitor: visitorOf(sid),
-      visitNo: 1,
-      suspect: pages <= 1 && pages === list.length && seconds < 3,
-      start: list[0].at,
-      end: list[list.length - 1].at,
-      views: list.filter((v) => !isEventPath(v.path)),
-      events: list.filter((v) => isEventPath(v.path)),
-      seconds,
-      country: first.country,
-      region: first.region,
-      city: first.city,
-      device: first.device,
-      source: sourceLabel(first),
-      campaign: first.utmCampaign,
-      lang: first.lang,
+  byPerson.forEach((all, person) => {
+    all.sort((a, b) => a.at.getTime() - b.at.getTime());
+    // Split where the person was away for 30 minutes
+    const chunks: PageView[][] = [];
+    for (const v of all) {
+      const last = chunks[chunks.length - 1];
+      const prev = last?.[last.length - 1];
+      if (prev && v.at.getTime() - (prev.at.getTime() + prev.seconds * 1000) < IDLE_MS) last.push(v);
+      else chunks.push([v]);
+    }
+    chunks.forEach((list, i) => {
+      const first = list.find((v) => v.landing) || list.find((v) => !isEventPath(v.path)) || list[0];
+      const seconds = list.reduce((n, v) => n + v.seconds, 0);
+      const pages = list.filter((v) => !isEventPath(v.path)).length;
+      visits.push({
+        sid: `${person}@${list[0].at.getTime()}`,
+        visitor: person,
+        visitNo: i + 1,
+        suspect: pages <= 1 && pages === list.length && seconds < 3,
+        start: list[0].at,
+        end: list[list.length - 1].at,
+        views: list.filter((v) => !isEventPath(v.path)),
+        events: list.filter((v) => isEventPath(v.path)),
+        seconds,
+        country: first.country,
+        region: first.region,
+        city: first.city,
+        device: first.device,
+        source: sourceLabel(first),
+        campaign: first.utmCampaign,
+        lang: first.lang,
+      });
     });
   });
-  visits.sort((a, b) => b.start.getTime() - a.start.getTime());
-  const seen = new Map<string, number>();
-  for (let i = visits.length - 1; i >= 0; i--) {
-    const n = (seen.get(visits[i].visitor) || 0) + 1;
-    seen.set(visits[i].visitor, n);
-    visits[i].visitNo = n;
-  }
-  return visits;
+  return visits.sort((a, b) => b.start.getTime() - a.start.getTime());
 };
 
 /** Tracked link for sharing a product, so visits from it show up as a campaign. */

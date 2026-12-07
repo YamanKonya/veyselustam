@@ -89,8 +89,10 @@ açığı notu yazma.
 - Ziyaret takibi (`VisitTracker`, `/api/track`, admin "Ziyaretler"): kayıt ancak ziyaretçi bir şey
   yapınca (fare, dokunma, tuş) ya da sayfa 5 sn görünür kalınca yazılır; otomatik tarayıcılar,
   bot adları ve veri merkezi ağları (`x-vercel-ip-as-number`) sunucuda elenir. Kimlik
-  `localStorage`'da: `sid` = `<kalıcı ziyaretçi>.<ziyaret>` (30 dk hareketsizlikte yeni ziyaret,
-  `src/lib/visitId.ts`); kural değişikliği gerekmedi. Süre sayfa açıkken de kaydedilir. Tek sayfalık,
+  `localStorage`'da: `sid` = `<kalıcı ziyaretçi>.<ziyaret>.<bağlantı izi>` (`src/lib/visitId.ts`). Bağlantı
+  izini sunucu ekler: IP + gün + cihaz ailesinin kısaltılmış özeti; IP saklanmaz, iz her gün değişir.
+  Aynı ziyaretçi kimliğini ya da aynı izi paylaşan kayıtlar tek kişidir (`groupVisits`), 30 dk
+  hareketsizlik yeni ziyaret sayılır. Kural değişikliği gerekmedi. Süre sayfa açıkken de kaydedilir. Tek sayfalık,
   3 sn altı ziyaretler "anlık" sayılır ve Ziyaretler'de varsayılan olarak sayılmaz. Bu davranış
   değişirse gizlilik sayfasındaki cümle (6 dil) de güncellenmeli.
 - "Parmağımda Gör" (yüzük deneme): müşteri elinin fotoğrafını çeker, yüzük parmağına

@@ -26,7 +26,7 @@ import { subscribeProducts, toggleFeaturedProduct } from "@/services/productServ
 import { translateProduct } from "@/i18n/productTranslations";
 import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
 import CampaignLinkBuilder from "@/components/admin/CampaignLinkBuilder";
-import { fetchPageViews, groupVisits, sourceLabel, campaignLink, visitorOf, PageView } from "@/services/analyticsService";
+import { fetchPageViews, groupVisits, sourceLabel, campaignLink, PageView } from "@/services/analyticsService";
 
 const RANGES = [
   { days: 1, label: "Bugün" },
@@ -148,8 +148,8 @@ export default function AdminAnalyticsPage() {
   const visits = useMemo(() => (showSuspect ? allVisits : allVisits.filter((v) => !v.suspect)), [allVisits, showSuspect]);
   // Page views without the shopping events (those are stored alongside them)
   const pageViews = useMemo(() => {
-    const kept = new Set(visits.map((v) => v.sid));
-    return views.filter((v) => !isEventPath(v.path) && kept.has(v.sid));
+    const kept = new Set(visits.flatMap((v) => v.views.map((p) => p.id)));
+    return views.filter((v) => kept.has(v.id));
   }, [views, visits]);
 
   // Visits that added to cart or opened checkout but never reached the order-success page
@@ -248,13 +248,15 @@ export default function AdminAnalyticsPage() {
   // Products by interest: unique visitors, then total viewing time
   const topProducts = useMemo(() => {
     const stats = new Map<string, { views: number; visitors: Set<string>; seconds: number }>();
-    for (const v of pageViews) {
-      if (!v.productId) continue;
-      const s = stats.get(v.productId) || { views: 0, visitors: new Set<string>(), seconds: 0 };
-      s.views++;
-      s.visitors.add(visitorOf(v.sid));
-      s.seconds += v.seconds;
-      stats.set(v.productId, s);
+    for (const visit of visits) {
+      for (const v of visit.views) {
+        if (!v.productId) continue;
+        const s = stats.get(v.productId) || { views: 0, visitors: new Set<string>(), seconds: 0 };
+        s.views++;
+        s.visitors.add(visit.visitor);
+        s.seconds += v.seconds;
+        stats.set(v.productId, s);
+      }
     }
     return Array.from(stats.entries())
       .map(([id, s]) => ({ id, views: s.views, visitors: s.visitors.size, seconds: s.seconds, avg: Math.round(s.seconds / s.views) }))
