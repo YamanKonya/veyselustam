@@ -26,7 +26,7 @@ import { subscribeProducts, toggleFeaturedProduct } from "@/services/productServ
 import { translateProduct } from "@/i18n/productTranslations";
 import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
 import CampaignLinkBuilder from "@/components/admin/CampaignLinkBuilder";
-import { fetchPageViews, groupVisits, sourceLabel, campaignLink, PageView } from "@/services/analyticsService";
+import { fetchPageViews, groupVisits, sourceLabel, campaignLink, visitorOf, PageView } from "@/services/analyticsService";
 
 const RANGES = [
   { days: 1, label: "Bugün" },
@@ -140,9 +140,17 @@ export default function AdminAnalyticsPage() {
   }, [products]);
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p] as const)), [products]);
 
-  const visits = useMemo(() => groupVisits(views), [views]);
+  // Instant visits (one page, under 3 seconds, nothing done) are bots or accidental
+  // taps: left out of every number unless the owner asks to see them
+  const [showSuspect, setShowSuspect] = useState(false);
+  const allVisits = useMemo(() => groupVisits(views), [views]);
+  const suspectCount = useMemo(() => allVisits.filter((v) => v.suspect).length, [allVisits]);
+  const visits = useMemo(() => (showSuspect ? allVisits : allVisits.filter((v) => !v.suspect)), [allVisits, showSuspect]);
   // Page views without the shopping events (those are stored alongside them)
-  const pageViews = useMemo(() => views.filter((v) => !isEventPath(v.path)), [views]);
+  const pageViews = useMemo(() => {
+    const kept = new Set(visits.map((v) => v.sid));
+    return views.filter((v) => !isEventPath(v.path) && kept.has(v.sid));
+  }, [views, visits]);
 
   // Visits that added to cart or opened checkout but never reached the order-success page
   const funnel = useMemo(() => {
@@ -209,6 +217,7 @@ export default function AdminAnalyticsPage() {
     const totalSec = visits.reduce((s, v) => s + v.seconds, 0);
     const bounces = visits.filter((v) => v.views.length === 1).length;
     return {
+      visitors: new Set(visits.map((v) => v.visitor)).size,
       visits: n,
       views: pageViews.length,
       avgTime: n ? Math.round(totalSec / n) : 0,
@@ -243,7 +252,7 @@ export default function AdminAnalyticsPage() {
       if (!v.productId) continue;
       const s = stats.get(v.productId) || { views: 0, visitors: new Set<string>(), seconds: 0 };
       s.views++;
-      s.visitors.add(v.sid);
+      s.visitors.add(visitorOf(v.sid));
       s.seconds += v.seconds;
       stats.set(v.productId, s);
     }
@@ -358,9 +367,29 @@ export default function AdminAnalyticsPage() {
         </div>
       )}
 
+      {suspectCount > 0 && (
+        <div className="p-3 rounded-xl text-sm flex flex-wrap items-center gap-x-3 gap-y-2 border bg-panel-900 border-panel-800 text-panel-300">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-400" />
+          <span className="flex-1 min-w-[220px]">
+            {showSuspect
+              ? `${suspectCount} anlık ziyaret sayılara dahil (tek sayfa, 3 saniyeden kısa; çoğu bot).`
+              : `${suspectCount} anlık ziyaret sayılmadı (tek sayfa, 3 saniyeden kısa; çoğu bot).`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowSuspect((v) => !v)}
+            aria-pressed={showSuspect}
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-panel-800 text-panel-100 hover:bg-panel-700"
+          >
+            {showSuspect ? "Gizle" : "Göster"}
+          </button>
+        </div>
+      )}
+
       {/* Headline numbers */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
         {[
+          { icon: Users, label: "Kişi", value: kpis.visitors.toLocaleString("tr-TR") },
           { icon: Users, label: "Ziyaret", value: kpis.visits.toLocaleString("tr-TR") },
           { icon: Eye, label: "Sayfa görüntüleme", value: kpis.views.toLocaleString("tr-TR") },
           { icon: Clock, label: "Ort. sitede kalma", value: fmtDuration(kpis.avgTime) },
@@ -675,6 +704,14 @@ export default function AdminAnalyticsPage() {
                           <span className="inline-flex items-center gap-1.5">
                             {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                             {fmtTime(v.start)}
+                            {v.visitNo > 1 && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-brass-600/20 text-brass-300 text-[11px] font-semibold">
+                                {v.visitNo}. geliş
+                              </span>
+                            )}
+                            {v.suspect && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-amber-950 text-amber-300 text-[11px] font-semibold">anlık</span>
+                            )}
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-panel-200">

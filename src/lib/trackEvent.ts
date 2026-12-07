@@ -4,9 +4,11 @@
  * after a "#" (e.g. "/checkout#hata:stok"), so firestore.rules need no change.
  * Only the event and a product id are sent: nothing the customer types.
  *
- * Uses the visit id VisitTracker keeps in sessionStorage; when there is none
+ * Uses the visit VisitTracker started (src/lib/visitId.ts); when there is none
  * (admin browsing, storage blocked) nothing is sent.
  */
+import { runningVisit } from "@/lib/visitId";
+
 export type ShopEvent =
   | "sepet#ekle" // added to cart
   | "checkout#sepet" // opened the checkout page with this item in the cart
@@ -19,9 +21,9 @@ export const isEventPath = (path: string) => path.includes("#");
 
 export function trackEvent(event: ShopEvent, productId = "") {
   try {
-    const sid = sessionStorage.getItem("vu_sid"); // same key as VisitTracker
-    if (!sid) return;
-    const src = JSON.parse(sessionStorage.getItem("vu_src") || "{}");
+    const visit = runningVisit();
+    if (!visit) return;
+    const { sid, src } = visit;
     const w = Math.min(window.screen?.width || window.innerWidth, window.innerWidth);
     const body = JSON.stringify({
       t: "view",

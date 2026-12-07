@@ -23,6 +23,12 @@ export interface PageView {
 
 export interface Visit {
   sid: string;
+  /** Same person across visits (records before 7 Dec 2026 have one id per browser tab) */
+  visitor: string;
+  /** How many visits this person made in the loaded range, this one included, counted from the oldest */
+  visitNo: number;
+  /** One page, under 3 seconds, nothing done: a bot or an accidental tap */
+  suspect: boolean;
   start: Date;
   end: Date;
   views: PageView[]; // real page views, oldest first
@@ -94,7 +100,10 @@ export const sourceLabel = (v: Pick<PageView, "utmSource" | "ref">) => {
   return v.utmSource || v.ref;
 };
 
-/** Groups views into visits (one browser tab session), newest visit first. */
+/** The visitor part of a visit id ("<visitor>.<visit>"); old records have no visitor part. */
+export const visitorOf = (sid: string) => (sid.includes(".") ? sid.split(".")[0] : sid);
+
+/** Groups views into visits (30 minutes without activity ends one), newest visit first. */
 export const groupVisits = (views: PageView[]): Visit[] => {
   const bySid = new Map<string, PageView[]>();
   for (const v of views) {
@@ -106,13 +115,18 @@ export const groupVisits = (views: PageView[]): Visit[] => {
   bySid.forEach((list, sid) => {
     list.sort((a, b) => a.at.getTime() - b.at.getTime());
     const first = list.find((v) => v.landing) || list.find((v) => !isEventPath(v.path)) || list[0];
+    const seconds = list.reduce((n, v) => n + v.seconds, 0);
+    const pages = list.filter((v) => !isEventPath(v.path)).length;
     visits.push({
       sid,
+      visitor: visitorOf(sid),
+      visitNo: 1,
+      suspect: pages <= 1 && pages === list.length && seconds < 3,
       start: list[0].at,
       end: list[list.length - 1].at,
       views: list.filter((v) => !isEventPath(v.path)),
       events: list.filter((v) => isEventPath(v.path)),
-      seconds: list.reduce((n, v) => n + v.seconds, 0),
+      seconds,
       country: first.country,
       region: first.region,
       city: first.city,
@@ -122,7 +136,14 @@ export const groupVisits = (views: PageView[]): Visit[] => {
       lang: first.lang,
     });
   });
-  return visits.sort((a, b) => b.start.getTime() - a.start.getTime());
+  visits.sort((a, b) => b.start.getTime() - a.start.getTime());
+  const seen = new Map<string, number>();
+  for (let i = visits.length - 1; i >= 0; i--) {
+    const n = (seen.get(visits[i].visitor) || 0) + 1;
+    seen.set(visits[i].visitor, n);
+    visits[i].visitNo = n;
+  }
+  return visits;
 };
 
 /** Tracked link for sharing a product, so visits from it show up as a campaign. */

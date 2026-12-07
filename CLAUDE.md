@@ -86,6 +86,13 @@ açığı notu yazma.
   admin, sepet, giriş ve yasal sayfalar Türkçe kalır. Yeni dil adresi gereken bir
   sayfa eklenirse `isLocalizablePath` ve `src/app/[lang]` altına eklenmeli.
 - Pinterest ve Meta katalogları `/feed/meta.csv` üzerinden beslenir.
+- Ziyaret takibi (`VisitTracker`, `/api/track`, admin "Ziyaretler"): kayıt ancak ziyaretçi bir şey
+  yapınca (fare, dokunma, tuş) ya da sayfa 5 sn görünür kalınca yazılır; otomatik tarayıcılar,
+  bot adları ve veri merkezi ağları (`x-vercel-ip-as-number`) sunucuda elenir. Kimlik
+  `localStorage`'da: `sid` = `<kalıcı ziyaretçi>.<ziyaret>` (30 dk hareketsizlikte yeni ziyaret,
+  `src/lib/visitId.ts`); kural değişikliği gerekmedi. Süre sayfa açıkken de kaydedilir. Tek sayfalık,
+  3 sn altı ziyaretler "anlık" sayılır ve Ziyaretler'de varsayılan olarak sayılmaz. Bu davranış
+  değişirse gizlilik sayfasındaki cümle (6 dil) de güncellenmeli.
 - "Parmağımda Gör" (yüzük deneme): müşteri elinin fotoğrafını çeker, yüzük parmağına
   yerleştirilir (`src/components/product/RingTryOn.tsx`). El tanıma tarayıcıda çalışır
   (MediaPipe, ücretsiz); fotoğraf sunucuya gönderilmez. Buton yalnızca

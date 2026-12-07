@@ -8,7 +8,44 @@ import { firebaseConfig } from "@/lib/firebaseConfig";
 const BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 const KEY = `key=${firebaseConfig.apiKey}`;
 
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|lighthouse|headless|pingdom|uptime/i;
+// Programs that say what they are in the browser name
+const BOT =
+  /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|lighthouse|headless|pingdom|uptime|python|curl|wget|httpclient|okhttp|axios|node-fetch|go-http|java\/|scrapy|phantom|selenium|puppeteer|playwright|bytespider|petal|semrush|ahrefs|mj12|dotbot|gptbot|claude|perplexity|ccbot|dataforseo|scanner|monitor/i;
+
+// Networks of data centres and cloud providers (Vercel's x-vercel-ip-as-number).
+// People browse from home and mobile networks; visits from these are servers.
+const SERVER_NETWORKS = new Set([
+  "16509", "14618", "8987", // Amazon
+  "15169", "396982", "19527", // Google
+  "8075", "8068", // Microsoft
+  "45102", "37963", // Alibaba
+  "45090", "132203", "133478", // Tencent
+  "136907", "55990", "63727", // Huawei Cloud
+  "38365", "55967", // Baidu
+  "396986", "138699", // ByteDance
+  "14061", // DigitalOcean
+  "16276", // OVH
+  "24940", "213230", // Hetzner
+  "63949", // Linode / Akamai cloud
+  "20473", // Vultr
+  "31898", // Oracle Cloud
+  "51167", // Contabo
+  "12876", // Scaleway
+  "9009", "60068", "212238", // M247, CDN77/Datacamp (VPN and proxy hosts)
+  "53667", "36352", "62240", // FranTech, ColoCrossing, Clouvider
+]);
+
+/** Requests that cannot be a person looking at the site in a browser */
+const notAPerson = (req: Request) => {
+  const ua = req.headers.get("user-agent") || "";
+  if (ua.length < 20 || BOT.test(ua)) return true;
+  // Every browser sends its languages; scripts usually do not
+  if (!req.headers.get("accept-language")) return true;
+  // Sent by browsers: the call must come from our own pages
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return true;
+  return SERVER_NETWORKS.has(req.headers.get("x-vercel-ip-as-number") || "");
+};
 
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
 const header = (req: Request, name: string) => {
@@ -21,7 +58,7 @@ const header = (req: Request, name: string) => {
 };
 
 export async function POST(request: Request) {
-  if (BOT.test(request.headers.get("user-agent") || "")) return new NextResponse(null, { status: 204 });
+  if (notAPerson(request)) return new NextResponse(null, { status: 204 });
 
   let body: any;
   try {
@@ -46,7 +83,7 @@ export async function POST(request: Request) {
   if (body?.t !== "view") return NextResponse.json({ error: "bad type" }, { status: 400 });
 
   const sid = str(body.sid, 40);
-  if (sid.length < 8) return NextResponse.json({ error: "bad sid" }, { status: 400 });
+  if (!/^[A-Za-z0-9.]{8,40}$/.test(sid)) return NextResponse.json({ error: "bad sid" }, { status: 400 });
   const device = ["mobile", "tablet", "desktop"].includes(body.device) ? body.device : "desktop";
   const fields = {
     sid: { stringValue: sid },

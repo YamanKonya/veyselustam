@@ -26,7 +26,7 @@ const DOCS: Record<Language, Doc> = {
         h: "Ziyaret istatistikleri",
         p: [
           "Sitemizi nasıl kullandığınızı anlamak ve hizmetimizi geliştirmek için şu bilgileri anonim olarak kaydediyoruz: ziyaret ettiğiniz sayfalar ve ürünler, sayfada kalma süresi, ziyaret zamanı, cihaz türü (telefon, tablet, bilgisayar), dil seçimi, sizi yönlendiren site ve kampanya bağlantısı ile şehir düzeyinde yaklaşık konum.",
-          "IP adresinizi saklamıyoruz, çerez kullanmıyoruz ve bu bilgileri adınız ya da iletişim bilgilerinizle eşleştirmiyoruz. Bir ziyareti gruplamak için tarayıcı sekmesi kapanınca silinen rastgele bir kimlik kullanılır.",
+          "IP adresinizi saklamıyoruz, çerez kullanmıyoruz ve bu bilgileri adınız ya da iletişim bilgilerinizle eşleştirmiyoruz. Aynı ziyaretçiyi yeniden saymamak için tarayıcınızda rastgele bir kimlik saklanır; bu kimlik sizi tanıtmaz ve tarayıcınızın site verilerini temizleyince silinir.",
         ],
       },
       {
@@ -60,7 +60,7 @@ const DOCS: Record<Language, Doc> = {
         h: "Visit statistics",
         p: [
           "To understand how our site is used and improve it, we anonymously record: the pages and products you view, time spent on each page, the time of your visit, device type (phone, tablet, computer), language, the referring site or campaign link, and your approximate city-level location.",
-          "We do not store your IP address, we do not use cookies, and we never link this information to your name or contact details. A random ID, deleted when you close the browser tab, groups the pages of one visit.",
+          "We do not store your IP address, we do not use cookies, and we never link this information to your name or contact details. A random ID is kept in your browser so that the same visitor is not counted again; it does not identify you and is removed when you clear the site data in your browser.",
         ],
       },
       {
@@ -94,7 +94,7 @@ const DOCS: Record<Language, Doc> = {
         h: "Estadísticas de visitas",
         p: [
           "Para entender cómo se usa nuestro sitio y mejorarlo, registramos de forma anónima: las páginas y productos que visita, el tiempo en cada página, la hora de la visita, el tipo de dispositivo (teléfono, tableta, ordenador), el idioma, el sitio o enlace de campaña de procedencia y su ubicación aproximada a nivel de ciudad.",
-          "No guardamos su dirección IP, no usamos cookies y nunca vinculamos estos datos con su nombre o sus datos de contacto. Un identificador aleatorio, que se borra al cerrar la pestaña, agrupa las páginas de una visita.",
+          "No guardamos su dirección IP, no usamos cookies y nunca vinculamos estos datos con su nombre o sus datos de contacto. En su navegador se guarda un identificador aleatorio para no contar dos veces al mismo visitante; no le identifica y se elimina al borrar los datos del sitio en su navegador.",
         ],
       },
       {
@@ -128,7 +128,7 @@ const DOCS: Record<Language, Doc> = {
         h: "Besuchsstatistik",
         p: [
           "Um zu verstehen, wie unsere Website genutzt wird, und sie zu verbessern, erfassen wir anonym: die besuchten Seiten und Produkte, die Verweildauer, den Zeitpunkt des Besuchs, den Gerätetyp (Telefon, Tablet, Computer), die Sprache, die verweisende Website bzw. den Kampagnenlink sowie Ihren ungefähren Standort auf Stadtebene.",
-          "Wir speichern keine IP-Adressen, verwenden keine Cookies und verknüpfen diese Angaben nie mit Ihrem Namen oder Ihren Kontaktdaten. Eine zufällige Kennung, die beim Schließen des Browser-Tabs gelöscht wird, fasst die Seiten eines Besuchs zusammen.",
+          "Wir speichern keine IP-Adressen, verwenden keine Cookies und verknüpfen diese Angaben nie mit Ihrem Namen oder Ihren Kontaktdaten. In Ihrem Browser wird eine zufällige Kennung gespeichert, damit derselbe Besucher nicht mehrfach gezählt wird; sie identifiziert Sie nicht und wird entfernt, wenn Sie die Websitedaten in Ihrem Browser löschen.",
         ],
       },
       {
@@ -162,7 +162,7 @@ const DOCS: Record<Language, Doc> = {
         h: "إحصاءات الزيارات",
         p: [
           "لفهم طريقة استخدام موقعنا وتحسينه، نسجّل بشكل مجهول الهوية: الصفحات والمنتجات التي تزورها، ومدة البقاء في كل صفحة، ووقت الزيارة، ونوع الجهاز (هاتف، جهاز لوحي، حاسوب)، واللغة، والموقع أو رابط الحملة الذي جئت منه، وموقعك التقريبي على مستوى المدينة.",
-          "لا نحتفظ بعنوان IP الخاص بك، ولا نستخدم ملفات تعريف الارتباط، ولا نربط هذه المعلومات باسمك أو بيانات الاتصال الخاصة بك. يُستخدم معرّف عشوائي يُحذف عند إغلاق علامة التبويب لتجميع صفحات الزيارة الواحدة.",
+          "لا نحتفظ بعنوان IP الخاص بك، ولا نستخدم ملفات تعريف الارتباط، ولا نربط هذه المعلومات باسمك أو بيانات الاتصال الخاصة بك. يُحفظ في متصفحك معرّف عشوائي حتى لا يُحسب الزائر نفسه أكثر من مرة؛ هذا المعرّف لا يكشف هويتك ويُحذف عند مسح بيانات الموقع من متصفحك.",
         ],
       },
       {
@@ -196,7 +196,7 @@ const DOCS: Record<Language, Doc> = {
         h: "Статистика посещений",
         p: [
           "Чтобы понять, как используется наш сайт, и улучшить его, мы анонимно записываем: страницы и продукты, которые вы просматриваете, время, проведенное на каждой странице, время вашего посещения, тип устройства (телефон, планшет, компьютер), язык, ссылающийся сайт или ссылку на кампанию, а также ваше приблизительное местоположение на уровне города.",
-          "Мы не храним ваш IP-адрес, не используем файлы cookie и никогда не связываем эту информацию с вашим именем или контактными данными. Случайный идентификатор, удаляемый при закрытии вкладки браузера, группирует страницы одного посещения.",
+          "Мы не храним ваш IP-адрес, не используем файлы cookie и никогда не связываем эту информацию с вашим именем или контактными данными. В вашем браузере хранится случайный идентификатор, чтобы один и тот же посетитель не учитывался повторно; он не раскрывает вашу личность и удаляется при очистке данных сайта в браузере.",
         ],
       },
       {
