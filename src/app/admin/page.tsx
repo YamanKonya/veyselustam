@@ -8,6 +8,7 @@ import {
   seedProductsToFirestore,
   syncCatalogImages,
   syncPolishedTexts,
+  importEtsyProducts,
   migrateAgateWording,
   migrateInlineImages,
   assignProductCodes,
@@ -73,12 +74,14 @@ export default function AdminDashboardPage() {
         const groups = await ensureStockGroups(INITIAL_VEYSELUSTAM_PRODUCTS);
         const imagesUpdated = await syncCatalogImages();
         const polished = await syncPolishedTexts();
+        const fromEtsy = await importEtsyProducts();
         const reworded = await migrateAgateWording();
         const movedImages = await migrateInlineImages().catch(() => 0);
         const coded = await assignProductCodes();
         const russian = await fillMissingRussian();
         const parts: string[] = [];
         if (created) parts.push(`${created} ürün Firebase'e kaydedildi`);
+        if (fromEtsy) parts.push(`Etsy'deki eski mağazadan ${fromEtsy} ürün gizli olarak eklendi`);
         if (polished) parts.push(`${polished} ürünün metni Claude'un düzenlediği hâliyle kaydedildi`);
         if (imagesUpdated) parts.push(`${imagesUpdated} ürünün görselleri güncellendi`);
         if (coded) parts.push(`${coded} ürüne ürün kodu verildi`);

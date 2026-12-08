@@ -711,6 +711,33 @@ export const syncPolishedTexts = async (): Promise<number> => {
   return updated;
 };
 
+/**
+ * Products from the old Etsy shop (src/data/etsyImport.ts) are saved once, hidden, when
+ * the admin opens the panel. A marker in settings/etsyImport keeps a product the owner
+ * deleted from coming back. The list is loaded on demand so visitors never download it.
+ * Returns how many products were created.
+ */
+export const importEtsyProducts = async (): Promise<number> => {
+  const { ETSY_PRODUCTS, ETSY_IMPORT_VERSION } = await import("@/data/etsyImport");
+  const marker = doc(db, "settings", "etsyImport");
+  const done = await getDoc(marker);
+  if ((done.data()?.version || 0) >= ETSY_IMPORT_VERSION) return 0;
+  const saved = new Set((await allProductDocs()).docs.map((d) => d.id));
+  const created: Product[] = [];
+  for (const product of ETSY_PRODUCTS) {
+    if (!product.id || saved.has(product.id)) continue;
+    await setDoc(doc(db, PRODUCTS_COLLECTION, product.id), sanitizeForFirestore(product));
+    created.push(product);
+  }
+  await setDoc(marker, { version: ETSY_IMPORT_VERSION, at: new Date().toISOString() });
+  if (created.length) {
+    const known = new Set(localProductsStore.map((p) => p.id));
+    localProductsStore = [...localProductsStore, ...created.filter((p) => !known.has(p.id))];
+    notifySubscribers();
+  }
+  return created.length;
+};
+
 // Saved products still worded "Horasan ve Yemen" / "Yemen akik": rewrite them as
 // Khorasan agate in every language. Translations made from the old Turkish text
 // were rewritten too, so they stay marked as current.

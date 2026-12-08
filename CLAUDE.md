@@ -85,6 +85,10 @@ açığı notu yazma.
   adrese yönlendirilir. Yalnızca anasayfa ve ürün sayfaları dil adresine sahip;
   admin, sepet, giriş ve yasal sayfalar Türkçe kalır. Yeni dil adresi gereken bir
   sayfa eklenirse `isLocalizablePath` ve `src/app/[lang]` altına eklenmeli.
+- Eski Etsy mağazasının ilanları (`../../etsy/eski-magaza`, 110 ürün) `src/data/etsyImport.ts` içinde.
+  `/admin` açılınca bir kez gizli ürün olarak yazılır (`importEtsyProducts`); `settings/etsyImport`
+  işareti silinen ürünün geri gelmesini önler. Görseller Etsy'nin sunucusunda, metinler kısa Türkçe
+  taslak, fiyat Etsy USD fiyatı × 51. Usta kontrol edip kendisi yayına alır.
 - Pinterest ve Meta katalogları `/feed/meta.csv` üzerinden beslenir.
 - Ziyaret takibi (`VisitTracker`, `/api/track`, admin "Ziyaretler"): kayıt ancak ziyaretçi bir şey
   yapınca (fare, dokunma, tuş) ya da sayfa 5 sn görünür kalınca yazılır; otomatik tarayıcılar,
