@@ -305,9 +305,9 @@ export default function ProductListTable({
   return (
     <div className="space-y-4">
       {/* Search & Campaign Action Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-panel-900 border border-panel-800 p-4 rounded-2xl shadow-lg">
-        {/* Search */}
-        <div className="relative flex-1">
+      <div className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-x-4 gap-y-3 bg-panel-900 border border-panel-800 p-4 rounded-2xl shadow-lg">
+        {/* Search: a row of its own, so the filters never squeeze it */}
+        <div className="relative w-full md:basis-full">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-panel-400" />
           <input
             type="text"
@@ -317,7 +317,7 @@ export default function ProductListTable({
               setCurrentPage(1);
             }}
             placeholder={t("admin_tbl_search_ph")}
-            className="w-full pl-10 pr-4 py-2.5 bg-panel-950 border border-panel-800 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-brass-500 transition"
+            className="w-full pl-10 pr-4 py-3 bg-panel-950 border border-panel-800 rounded-xl text-sm text-white placeholder:text-panel-500 focus:outline-none focus:ring-2 focus:ring-brass-500 transition"
           />
         </div>
 
