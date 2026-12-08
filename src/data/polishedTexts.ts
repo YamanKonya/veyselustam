@@ -18,6 +18,98 @@ export interface PolishedText {
 }
 
 export const POLISHED_TEXTS: Record<string, PolishedText> = {
+  // Es-Selam model (vu-prod-38): red agate, Ya-Sin 36:58 in thuluth calligraphy, handwork, 14 g
+  "vu-prod-38": {
+    version: 1,
+    title: {
+      tr: "Es-Selam Model Yâsîn Suresi 58. Ayet Sülüs Hat Yazılı Kızıl Akik Taşlı El İşçiliği 925 Ayar Gümüş Erkek Yüzüğü",
+      en: "Es-Selam Red Agate Men's Ring in 925 Silver, Surah Ya-Sin 36:58 in Thuluth Calligraphy, Handcrafted",
+      es: "Anillo de hombre Es-Selam en plata 925 con ágata roja y la aleya 36:58 (Ya-Sin) en caligrafía thuluth, hecho a mano",
+      de: "Herrenring Es-Selam aus 925er Silber mit rotem Achat und Vers 36:58 (Ya-Sin) in Thuluth-Kalligrafie, Handarbeit",
+      ar: "خاتم رجالي «السلام» من الفضة عيار 925 بحجر العقيق الأحمر منقوش عليه الآية 58 من سورة يس بخط الثلث، صناعة يدوية",
+      ru: "Мужское кольцо «Эс-Селям» из серебра 925 пробы с красным агатом и 58-м аятом суры Йа-Син почерком сульс, ручная работа",
+    },
+    description: {
+      tr: [
+        "Kızıl akik taşlı, el işçiliği 925 ayar gümüş erkek yüzüğü: Es-Selam modelinin taşına Yâsîn Suresi'nin 58. ayet-i kerimesi sülüs hat sanatıyla kazınmıştır: “Selâmün kavlen min rabbin rahîm” — Çok merhametli bir Rab'den, söz olarak selam.",
+        "Kızıl akiğin sıcak rengi ve ustanın elinden çıkan özel işçilik, bu yüzüğü anlamlı bir ayeti elinde taşımak isteyenler için kendine ya da sevdiğine değerli bir hediye yapar.",
+        [
+          "• Malzeme: 925 ayar gümüş",
+          "• Taş: Kızıl akik",
+          "• Yazı: Yâsîn Suresi 58. ayet, sülüs hat",
+          "• Ağırlık: yaklaşık 14 g",
+          "• İşçilik: El işçiliği, özel yapım",
+          "• Gönderim: 1–3 iş gününde ücretsiz kargo; yurt dışına gönderim yapılır",
+        ].join("\n"),
+        "Üzerinde mübarek yazı bulunduğundan, tuvalet gibi yerlere girerken takıyı çıkarmanızı rica ederiz.",
+      ].join("\n\n"),
+      en: [
+        "A handcrafted 925 sterling silver men's ring set with red agate: on the stone of the Es-Selam model, verse 58 of Surah Ya-Sin is engraved in thuluth calligraphy: “Salamun qawlan min rabbin rahim” — “Peace,” a word from a Merciful Lord.",
+        "The warm colour of red agate and the master's careful handwork make this ring a meaningful gift for yourself or a loved one who wishes to carry a blessed verse.",
+        [
+          "• Material: 925 sterling silver",
+          "• Stone: Red agate",
+          "• Inscription: Surah Ya-Sin, verse 58, in thuluth calligraphy",
+          "• Weight: approx. 14 g",
+          "• Craftsmanship: Handcrafted, custom-made",
+          "• Shipping: Free shipping within 1–3 business days; we ship worldwide",
+        ].join("\n"),
+        "As it bears a sacred inscription, we kindly ask that you remove the piece before entering the restroom.",
+      ].join("\n\n"),
+      es: [
+        "Anillo de hombre en plata de ley 925 hecho a mano con ágata roja: en la piedra del modelo Es-Selam está grabada en caligrafía thuluth la aleya 58 de la sura Ya-Sin: «Salamun qawlan min rabbin rahim», «Paz», palabra de un Señor Misericordioso.",
+        "El cálido color del ágata roja y el cuidadoso trabajo artesanal del maestro hacen de este anillo un regalo valioso para usted o para un ser querido que desee llevar una aleya bendita.",
+        [
+          "• Material: Plata de ley 925",
+          "• Piedra: Ágata roja",
+          "• Inscripción: Sura Ya-Sin, aleya 58, en caligrafía thuluth",
+          "• Peso: aprox. 14 g",
+          "• Elaboración: Hecho a mano, por encargo",
+          "• Envío: Envío gratuito en 1–3 días hábiles; enviamos a todo el mundo",
+        ].join("\n"),
+        "Al llevar una inscripción sagrada, le rogamos que se quite la pieza antes de entrar al baño.",
+      ].join("\n\n"),
+      de: [
+        "Handgefertigter Herrenring aus 925er Sterlingsilber mit rotem Achat: In den Stein des Modells Es-Selam ist Vers 58 der Sure Ya-Sin in Thuluth-Kalligrafie graviert: „Salamun qawlan min rabbin rahim“ – „Friede!“, als Wort von einem barmherzigen Herrn.",
+        "Die warme Farbe des roten Achats und die sorgfältige Handarbeit des Meisters machen diesen Ring zu einem wertvollen Geschenk für Sie selbst oder einen geliebten Menschen, der einen gesegneten Vers bei sich tragen möchte.",
+        [
+          "• Material: 925er Sterlingsilber",
+          "• Stein: Roter Achat",
+          "• Inschrift: Sure Ya-Sin, Vers 58, in Thuluth-Kalligrafie",
+          "• Gewicht: ca. 14 g",
+          "• Verarbeitung: Handarbeit, Einzelanfertigung",
+          "• Versand: Kostenloser Versand in 1–3 Werktagen; wir liefern weltweit",
+        ].join("\n"),
+        "Da das Schmuckstück eine heilige Inschrift trägt, bitten wir Sie, es vor dem Betreten der Toilette abzulegen.",
+      ].join("\n\n"),
+      ar: [
+        "خاتم رجالي من الفضة عيار 925 مصنوع يدويًا بحجر العقيق الأحمر: نُقشت على حجر موديل «السلام» الآية 58 من سورة يس بخط الثلث: «سَلَامٌ قَوْلًا مِّن رَّبٍّ رَّحِيمٍ».",
+        "اللون الدافئ للعقيق الأحمر والصنعة اليدوية المتقنة على يد الحرفي يجعلان هذا الخاتم هدية قيّمة لك أو لمن تحب ممن يرغب في حمل آية مباركة.",
+        [
+          "• الخامة: فضة عيار 925",
+          "• الحجر: عقيق أحمر",
+          "• النقش: الآية 58 من سورة يس بخط الثلث",
+          "• الوزن: حوالي 14 غرام",
+          "• الصنعة: صناعة يدوية خاصة حسب الطلب",
+          "• الشحن: شحن مجاني خلال 1–3 أيام عمل، ونشحن إلى جميع أنحاء العالم",
+        ].join("\n"),
+        "لأن القطعة تحمل نقشًا مباركًا، نرجو خلعها قبل دخول دورة المياه.",
+      ].join("\n\n"),
+      ru: [
+        "Мужское кольцо ручной работы из серебра 925 пробы с красным агатом: на камне модели «Эс-Селям» каллиграфическим почерком сульс выгравирован 58-й аят суры Йа-Син: «Саламун кавлан мин раббин рахим» — «Мир», слово Милосердного Господа.",
+        "Тёплый цвет красного агата и тщательная ручная работа мастера делают это кольцо ценным подарком себе или близкому человеку, который хочет носить с собой благословенный аят.",
+        [
+          "• Материал: Серебро 925 пробы",
+          "• Камень: Красный агат",
+          "• Надпись: Сура Йа-Син, 58-й аят, почерк сульс",
+          "• Вес: около 14 г",
+          "• Изготовление: Ручная работа, на заказ",
+          "• Доставка: Бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
+        ].join("\n"),
+        "Так как на изделии есть священная надпись, просим снимать его перед посещением туалета.",
+      ].join("\n\n"),
+    },
+  },
   // Ajurlu Erkek Yüzük (VU-1098): red agate, Ya-Sin 58 hand-engraved, openwork body, 22 g
   "vu-prod-1796064484606": {
     version: 1,
