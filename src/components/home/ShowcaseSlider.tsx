@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ShoppingBag, Check, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShoppingBag, MessageCircle, Check, Pause, Play } from "lucide-react";
 import { Product } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCartStore } from "@/store/useCartStore";
@@ -12,6 +12,7 @@ import { imageAt, imageSrcSet } from "@/lib/image";
 import { useStockGroups, availableStock } from "@/services/stockService";
 import { AdminEditButton } from "@/components/admin/AdminEditProvider";
 import { SALES_OPEN } from "@/lib/shop";
+import { orderRequestLink } from "@/lib/orderRequest";
 
 const AUTOPLAY_MS = 5000;
 
@@ -249,15 +250,25 @@ export default function ShowcaseSlider({ products, loading }: ShowcaseSliderProp
               >
                 {t("showcase_view")}
               </Link>
-              {SALES_OPEN && (
+              {SALES_OPEN && soldOut && (
+                <a
+                  href={orderRequestLink(product, { greeting: t("order_request"), path: localizedHref(`/product/${product.id}`) })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-versace-gold-500/50 text-versace-gold-50 text-sm font-semibold hover:border-versace-gold-500 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-versace-gold-100"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  {t("order_now")}
+                </a>
+              )}
+              {SALES_OPEN && !soldOut && (
               <button
                 type="button"
                 onClick={handleAdd}
-                disabled={soldOut}
-                className="disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-versace-gold-500/50 text-versace-gold-50 text-sm font-semibold hover:border-versace-gold-500 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-versace-gold-100"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-versace-gold-500/50 text-versace-gold-50 text-sm font-semibold hover:border-versace-gold-500 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-versace-gold-100"
               >
                 {added ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
-                {soldOut ? t("sold_out") : added ? t("added") : t("btn_add_to_cart")}
+                {added ? t("added") : t("btn_add_to_cart")}
               </button>
               )}
             </div>

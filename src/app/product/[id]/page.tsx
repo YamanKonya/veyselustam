@@ -10,6 +10,7 @@ import { imageAt } from "@/lib/image";
 import { useStockGroups, availableStock } from "@/services/stockService";
 import { AdminEditButton } from "@/components/admin/AdminEditProvider";
 import { SALES_OPEN } from "@/lib/shop";
+import { orderRequestLink } from "@/lib/orderRequest";
 import { Product } from "@/types";
 import { getProductById, getLocalProductById } from "@/services/productService";
 import { useCartStore } from "@/store/useCartStore";
@@ -204,6 +205,12 @@ export default function ProductDetailPage() {
   const currentMainImage = images[selectedImageIndex] || null;
   // Linked to a shared case (e.g. Sidre)? Then the case stock is what can be sold
   const left = availableStock(product, groups);
+  const orderLink = orderRequestLink(product, {
+    greeting: t("order_request"),
+    path: localizedHref(`/product/${product.id}`),
+    sizeLabel: t("order_request_size"),
+    size: selectedRingSize,
+  });
 
   return (
     <div className="min-h-screen text-slate-900 flex flex-col">
@@ -424,17 +431,20 @@ export default function ProductDetailPage() {
                     <MemberPrice product={product} size="lg" />
                   </div>
 
-                  {SALES_OPEN && (
-                  <span
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-lg ${
-                      left > 0
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                        : "bg-red-50 text-red-700 border border-red-200"
-                    }`}
-                  >
-                    {left > 0 ? `${t("pd_in_stock")} (${left})` : t("pd_out_of_stock")}
+                  {SALES_OPEN && (left > 0 ? (
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {`${t("pd_in_stock")} (${left})`}
                   </span>
-                  )}
+                  ) : (
+                  <a
+                    href={orderLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-versace-gold-50 text-versace-green-900 border border-versace-gold-500/50 hover:border-versace-gold-500 transition-colors"
+                  >
+                    {t("order_now")}
+                  </a>
+                  ))}
                 </div>
 
                 {/* Description */}
@@ -489,7 +499,7 @@ export default function ProductDetailPage() {
                 )}
 
                 {/* Quantity Selector */}
-                {SALES_OPEN && (
+                {SALES_OPEN && left > 0 && (
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     {t("quantity_label")}
@@ -516,11 +526,20 @@ export default function ProductDetailPage() {
               {/* Action Buttons & Guarantees */}
               <div className="space-y-4 pt-6 mt-4 border-t border-slate-100">
                 {/* Add to Cart Button */}
-                {SALES_OPEN ? (
+                {SALES_OPEN && left <= 0 ? (
+                  <a
+                    href={orderLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-4 font-extrabold shadow-xl flex items-center justify-center gap-2.5 transition-all duration-300 text-sm sm:text-base bg-versace-green-900 hover:bg-versace-green-700 text-versace-gold-50 shadow-versace-green-900/20"
+                  >
+                    <MessageCircle className="w-5 h-5" />
+                    <span>{`${t("order_now")} • ${price(product.price)}`}</span>
+                  </a>
+                ) : SALES_OPEN ? (
                 <button
                   onClick={handleAddToCart}
-                  disabled={left <= 0}
-                  className={`w-full py-4 font-extrabold shadow-xl flex items-center justify-center gap-2.5 transition-all duration-300 text-sm sm:text-base disabled:opacity-50 ${
+                  className={`w-full py-4 font-extrabold shadow-xl flex items-center justify-center gap-2.5 transition-all duration-300 text-sm sm:text-base ${
                     addedToCart
                       ? "bg-versace-gold-500 text-versace-green-900 shadow-versace-gold-500/25"
                       : "bg-versace-green-900 hover:bg-versace-green-700 text-versace-gold-50 shadow-versace-green-900/20"
@@ -534,7 +553,7 @@ export default function ProductDetailPage() {
                   ) : (
                     <>
                       <ShoppingBag className="w-5 h-5" />
-                      <span>{left <= 0 ? t("sold_out") : `${t("add_to_cart")} • ${price(product.price * quantity)}`}</span>
+                      <span>{`${t("add_to_cart")} • ${price(product.price * quantity)}`}</span>
                     </>
                   )}
                 </button>

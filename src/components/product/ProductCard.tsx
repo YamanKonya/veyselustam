@@ -11,6 +11,7 @@ import { imageAt, imageSrcSet } from "@/lib/image";
 import { useStockGroups, availableStock } from "@/services/stockService";
 import { AdminEditButton } from "@/components/admin/AdminEditProvider";
 import { SALES_OPEN } from "@/lib/shop";
+import { orderRequestLink } from "@/lib/orderRequest";
 
 interface ProductCardProps {
   product: Product;
@@ -143,20 +144,26 @@ export default function ProductCard({ product, isAdded, onAddToCart }: ProductCa
           >
             {t("sales_soon")}
           </Link>
+        ) : soldOut ? (
+          <a
+            href={orderRequestLink(product, { greeting: t("order_request"), path: href })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-auto w-full py-3 text-sm font-semibold text-center bg-versace-green-900 text-versace-gold-50 hover:bg-versace-green-700 transition-colors"
+          >
+            {t("order_now")}
+          </a>
         ) : (
         <button
           type="button"
-          disabled={soldOut}
           onClick={() => onAddToCart(product, product.ringSize?.[0] || "")}
           className={`mt-auto w-full py-3 text-sm font-semibold transition-colors ${
-            soldOut
-              ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-              : isAdded
+            isAdded
               ? "bg-versace-gold-500 text-versace-green-900"
               : "bg-versace-green-900 text-versace-gold-50 hover:bg-versace-green-700"
           }`}
         >
-          {soldOut ? t("sold_out") : isAdded ? t("added") : t("btn_add_to_cart")}
+          {isAdded ? t("added") : t("btn_add_to_cart")}
         </button>
         )}
       </div>

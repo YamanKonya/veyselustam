@@ -49,6 +49,8 @@ açığı notu yazma.
 - `firestore.rules` otomatik yayınlanmaz. Değişince Firebase konsolundan elle yayınlanmalı.
 - Online satış anahtarı: `src/lib/shop.ts` içindeki `SALES_OPEN`. Şu an açık. Kapıda ödeme
   veya havalede sipariş sonrası müşteriyle iletişime geçilir.
+- Stoğu biten ürün "Tükendi" yazmaz: düğme "Sipariş Ver" olur ve ürün bilgisi hazır WhatsApp mesajı
+  açar (`src/lib/orderRequest.ts`). Sepete girmez, çünkü stoksuz ürünü ödeme adımı kabul etmez.
 - Kartla ödeme (karar: iyzico, 2 Aralık 2026): iyzico'nun 3D Secure ödeme sayfası
   (`src/lib/iyzico.ts`, `/api/payment/start|callback|status`). Kart bilgisi bizim siteye girmez.
   Sipariş önce `paymentMethod: "kart"` ile yazılır (stok o an düşer), sunucu tutarı
