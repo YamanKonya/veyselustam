@@ -432,7 +432,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   },
   // Red agate, Seal of David with 12 prophets' names and An-Naml 30, twin swords and Jerusalem gate on the sides, 34 g
   "vu-prod-1796076939642": {
-    version: 1,
+    version: 2,
     title: {
       tr: "Mühr-ü Davud Yazılı Kızıl Akik Taşlı Kudüs Kapısı El Oyması 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Seal of David Engraved Red Agate Men's Ring in 925 Silver, Hand-Carved Jerusalem Gate",
@@ -513,6 +513,92 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
           "• Доставка: Бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
         ].join("\n"),
         "Камень и надпись можно изготовить на заказ; свяжитесь с нами, чтобы обсудить детали.\nПоскольку на украшении священная надпись, просим снимать его перед посещением туалета.",
+      ].join("\n\n"),
+    },
+  },
+  // Double-headed Seljuk eagle (Etsy import vu-etsy-011): octagonal red agate, hand-carved, 23.5 g
+  "vu-etsy-011": {
+    version: 1,
+    title: {
+      tr: "Çift Başlı Selçuklu Kartalı El Oyması Kızıl Akik Taşlı Sekizgen 925 Ayar Gümüş Erkek Yüzüğü",
+      en: "Double-Headed Seljuk Eagle Carved Red Agate Octagonal Men's Ring in 925 Silver, Hand-Engraved",
+      es: "Anillo de hombre octogonal en plata 925 con ágata roja y águila bicéfala selyúcida tallada a mano",
+      de: "Achteckiger Herrenring aus 925er Silber mit rotem Achat und handgeschnittenem seldschukischem Doppeladler",
+      ar: "خاتم رجالي مثمّن من الفضة عيار 925 بحجر العقيق الأحمر منقوش عليه النسر السلجوقي ذو الرأسين، نقش يدوي",
+      ru: "Восьмиугольное мужское кольцо из серебра 925 пробы с красным агатом и резным сельджукским двуглавым орлом, ручная гравировка",
+    },
+    description: {
+      tr: [
+        "El oyması 925 ayar gümüş erkek yüzüğü: sekizgen kızıl akik taşın üzerine çift başlı Selçuklu kartalı işlenmiştir. Yüzüğün gövdesi usta elinden gravür oymayla, taş ise yine mikroskop altında elle oyulmuştur.",
+        "Osman Bey dizisinde oynayan oyuncunun parmağındaki yüzük modelidir. Selçuklu kartalının gücünü elinde taşımak isteyenler için kendine ya da sevdiğine değerli bir hediye.",
+        [
+          "• Malzeme: 925 ayar gümüş",
+          "• Taş: Kızıl akik, sekizgen",
+          "• Motif: Çift başlı Selçuklu kartalı",
+          "• Ağırlık: yaklaşık 23,5 g",
+          "• İşçilik: El oyması gravür, mikroskop altında taş oyması",
+          "• Gönderim: 1–3 iş gününde ücretsiz kargo; yurt dışına gönderim yapılır",
+        ].join("\n"),
+      ].join("\n\n"),
+      en: [
+        "A hand-carved 925 sterling silver men's ring: a double-headed Seljuk eagle is carved on an octagonal red agate. The ring is engraved by the master's hand, and the stone is also hand-carved under a microscope.",
+        "This is the ring model worn by the actor in the Osman Bey series. A meaningful gift for yourself or a loved one who wishes to carry the strength of the Seljuk eagle.",
+        [
+          "• Material: 925 sterling silver",
+          "• Stone: Red agate, octagonal",
+          "• Motif: Double-headed Seljuk eagle",
+          "• Weight: approx. 23.5 g",
+          "• Craftsmanship: Hand engraving; stone carved under a microscope",
+          "• Shipping: Free shipping within 1–3 business days; we ship worldwide",
+        ].join("\n"),
+      ].join("\n\n"),
+      es: [
+        "Anillo de hombre en plata de ley 925 tallado a mano: sobre un ágata roja octogonal está tallada el águila bicéfala selyúcida. El anillo está grabado a mano por el maestro y la piedra se talla también a mano bajo microscopio.",
+        "Es el modelo de anillo que lleva el actor de la serie Osman Bey. Un regalo valioso para usted o para un ser querido que desee llevar la fuerza del águila selyúcida.",
+        [
+          "• Material: Plata de ley 925",
+          "• Piedra: Ágata roja, octogonal",
+          "• Motivo: Águila bicéfala selyúcida",
+          "• Peso: aprox. 23,5 g",
+          "• Elaboración: Grabado a mano; piedra tallada bajo microscopio",
+          "• Envío: Envío gratuito en 1–3 días hábiles; enviamos a todo el mundo",
+        ].join("\n"),
+      ].join("\n\n"),
+      de: [
+        "Handgravierter Herrenring aus 925er Sterlingsilber: In den achteckigen roten Achat ist der seldschukische Doppeladler geschnitten. Der Ring wird vom Meister von Hand graviert, der Stein ebenfalls von Hand unter dem Mikroskop geschnitten.",
+        "Es ist das Ringmodell, das der Schauspieler in der Serie Osman Bey trägt. Ein wertvolles Geschenk für Sie selbst oder einen geliebten Menschen, der die Stärke des seldschukischen Adlers bei sich tragen möchte.",
+        [
+          "• Material: 925er Sterlingsilber",
+          "• Stein: Roter Achat, achteckig",
+          "• Motiv: Seldschukischer Doppeladler",
+          "• Gewicht: ca. 23,5 g",
+          "• Verarbeitung: Handgravur; Stein unter dem Mikroskop geschnitten",
+          "• Versand: Kostenloser Versand in 1–3 Werktagen; weltweite Lieferung",
+        ].join("\n"),
+      ].join("\n\n"),
+      ar: [
+        "خاتم رجالي من الفضة الإسترلينية عيار 925 بنقش يدوي: نُقش على حجر العقيق الأحمر المثمّن النسر السلجوقي ذو الرأسين. نُقش الخاتم بيد المعلّم، ونُقش الحجر يدويًا أيضًا تحت المجهر.",
+        "إنه طراز الخاتم الذي يرتديه الممثل في مسلسل عثمان بك. هدية قيّمة لك أو لمن تحب ممن يرغب في حمل قوة النسر السلجوقي.",
+        [
+          "• المادة: فضة إسترلينية عيار 925",
+          "• الحجر: عقيق أحمر مثمّن",
+          "• الزخرفة: النسر السلجوقي ذو الرأسين",
+          "• الوزن: نحو 23.5 غ",
+          "• الصنعة: نقش يدوي، والحجر منقوش تحت المجهر",
+          "• الشحن: شحن مجاني خلال 1–3 أيام عمل؛ نشحن إلى جميع أنحاء العالم",
+        ].join("\n"),
+      ].join("\n\n"),
+      ru: [
+        "Мужское кольцо из серебра 925 пробы с ручной гравировкой: на восьмиугольном красном агате вырезан сельджукский двуглавый орёл. Кольцо гравирует мастер вручную, камень также вырезан вручную под микроскопом.",
+        "Это модель кольца, которое носит актёр в сериале «Осман Бей». Ценный подарок себе или близкому человеку, который хочет носить с собой силу сельджукского орла.",
+        [
+          "• Материал: серебро 925 пробы",
+          "• Камень: красный агат, восьмиугольный",
+          "• Мотив: сельджукский двуглавый орёл",
+          "• Вес: около 23,5 г",
+          "• Работа: ручная гравировка; камень вырезан под микроскопом",
+          "• Доставка: бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
+        ].join("\n"),
       ].join("\n\n"),
     },
   },
