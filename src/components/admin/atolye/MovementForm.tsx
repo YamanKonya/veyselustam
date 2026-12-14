@@ -134,7 +134,9 @@ export default function MovementForm({
       if (err instanceof NotEnoughStockError) setError(`Stok yetmiyor: bu kasadan elde ${err.available} adet var.`);
       else if ((err as { code?: string })?.code === "permission-denied")
         setError("Firebase izin vermedi. firestore.rules dosyasının güncel hâli Firebase konsolundan yayınlanmalı.");
-      else setError("Kaydedilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.");
+      else if ((err as { code?: string })?.code === "resource-exhausted")
+        setError("Firebase'in ücretsiz günlük sınırı doldu, internetinizde sorun yok. Sınır her gün saat 11:00 civarında yenilenir; sonra tekrar deneyin.");
+      else setError(`Kaydedilemedi. İnternet bağlantısını kontrol edip tekrar deneyin. (${(err as { code?: string })?.code || (err as Error)?.message || "bilinmeyen hata"})`);
     } finally {
       setBusy(false);
     }

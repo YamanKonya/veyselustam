@@ -61,7 +61,10 @@ export const describeFirestoreError = (err: unknown): string => {
   if (code === "unavailable") {
     return "Firebase'e ulaşılamadı (internet bağlantısını kontrol edin).";
   }
-  if (code === "invalid-argument" || code === "resource-exhausted") {
+  if (code === "resource-exhausted") {
+    return "Firebase'in ücretsiz günlük sınırı doldu. Sınır her gün saat 11:00 civarında yenilenir; sonra tekrar deneyin.";
+  }
+  if (code === "invalid-argument") {
     return "Ürün verisi çok büyük (fotoğraf/video). Daha küçük dosya deneyin.";
   }
   return (err as { message?: string })?.message || String(err);
