@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { Product, ProductBrief } from "@/types";
+import { auth } from "@/lib/firebase";
+import type { PolishedText } from "@/lib/polishTypes";
 import { createProduct, updateProduct, uploadFileToStorage } from "@/services/productService";
 import { translationSourceKey, usesCatalogText } from "@/i18n/productTranslations";
 import { getCatalogContent } from "@/i18n/catalogContent";
@@ -106,6 +108,7 @@ export default function ProductFormModal({
   // Fingerprint of the Turkish text the translation fields were made from
   const [i18nSource, setI18nSource] = useState<string | undefined>(undefined);
   const [translating, setTranslating] = useState(false);
+  const [writing, setWriting] = useState(false);
   const [translateFailed, setTranslateFailed] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -405,8 +408,49 @@ export default function ProductFormModal({
     setI18nSource(translationSourceKey(title, description));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Gemini writes the six languages from what is in the form, then the product is saved
+  const handleWriteNow = async () => {
+    const problem = missingField();
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setWriting(true);
+    setError("");
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      const res = await fetch("/api/polish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` },
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          category: category === "Diğer" ? customCategory : category,
+          brief,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.text) throw new Error(data.error || "Metin yazdırılamadı.");
+      await save(data.text as PolishedText);
+    } catch (err: any) {
+      setError(err.message || "Metin yazdırılamadı.");
+    } finally {
+      setWriting(false);
+    }
+  };
+
+  const missingField = () => {
+    if (!title.trim()) return "Ürün başlığı zorunludur.";
+    if (listPrice === "" || Number(listPrice) <= 0) return "Geçerli bir fiyat giriniz.";
+    return "";
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    save();
+  };
+
+  const save = async (written?: PolishedText) => {
     if (!title.trim()) {
       setError("Ürün başlığı zorunludur.");
       return;
@@ -440,10 +484,17 @@ export default function ProductFormModal({
         ru: { title: title_ru, description: description_ru },
       };
       let savedSource = i18nSource;
-      const stale = i18nSource !== sourceKey || !title_en.trim() || !title_ar.trim();
+      const stale = !written && (i18nSource !== sourceKey || !title_en.trim() || !title_ar.trim());
       // Pieces translated before Russian was added only need the Russian text
-      const missing: TargetLang[] = stale ? [] : (["en", "es", "de", "ar", "ru"] as const).filter((l) => !tr[l].title.trim());
-      if ((stale || missing.length) && !translateFailed) {
+      const missing: TargetLang[] = stale || written ? [] : (["en", "es", "de", "ar", "ru"] as const).filter((l) => !tr[l].title.trim());
+      const trTitle = written ? written.title.tr : title;
+      const trDescription = written ? written.description.tr : description;
+      if (written) {
+        (["en", "es", "de", "ar", "ru"] as const).forEach((l) => {
+          tr[l] = { title: written.title[l], description: written.description[l] };
+        });
+        savedSource = translationSourceKey(trTitle, trDescription);
+      } else if ((stale || missing.length) && !translateFailed) {
         try {
           const fresh = await fetchTranslations(stale ? undefined : missing);
           tr = { ...tr, ...fresh };
@@ -467,16 +518,16 @@ export default function ProductFormModal({
       // Original catalogue pieces keep showing the hand-written catalogue text (in every
       // language) until their Turkish text is changed here
       const catalogTr = productToEdit?.id ? getCatalogContent(productToEdit.id, "tr") : null;
-      const customText = catalogTr && !(sameText(title, catalogTr.title) && sameText(description, catalogTr.description)) ? true : undefined;
+      const customText = catalogTr && !(sameText(trTitle, catalogTr.title) && sameText(trDescription, catalogTr.description)) ? true : undefined;
       const productData = {
-        title: title.trim(),
+        title: trTitle.trim(),
         title_en: tr.en.title.trim() || undefined,
         title_es: tr.es.title.trim() || undefined,
         title_de: tr.de.title.trim() || undefined,
         title_ar: tr.ar.title.trim() || undefined,
         title_ru: tr.ru.title.trim() || undefined,
 
-        description: description.trim(),
+        description: trDescription.trim(),
         description_en: tr.en.description.trim() || undefined,
         description_es: tr.es.description.trim() || undefined,
         description_de: tr.de.description.trim() || undefined,
@@ -500,9 +551,10 @@ export default function ProductFormModal({
             : new Date().toISOString()
           : productToEdit?.featuredAt,
         // waiting for Claude: kept hidden until the polished text is in
-        isActive: askPolish ? false : isActive,
+        // a new piece written by Gemini also starts hidden, so the text is read first
+        isActive: written ? (productToEdit ? isActive : false) : askPolish ? false : isActive,
         brief: Object.values(brief).some((v) => v !== "" && v !== false && v !== undefined) ? brief : undefined,
-        needsPolish: askPolish || undefined,
+        needsPolish: (!written && askPolish) || undefined,
         videoUrl: finalVideoUrl.trim() || undefined,
         category: finalCategory,
         stock: Number(stock) || 0,
@@ -666,6 +718,21 @@ export default function ProductFormModal({
                   className="w-full px-3 py-2.5 bg-panel-950 border border-panel-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brass-500 text-sm text-white"
                 />
               </label>
+              <div className="p-3 rounded-xl bg-brass-500/10 border border-brass-500/30 space-y-1.5">
+                <button
+                  type="button"
+                  onClick={handleWriteNow}
+                  disabled={writing || loading}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brass-500 text-black text-sm font-bold disabled:opacity-60"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  {writing ? "Yazılıyor, bir dakika sürebilir…" : "Hemen düzenle ve kaydet"}
+                </button>
+                <span className="block text-[11px] text-panel-300">
+                  Google Gemini başlığı ve açıklamayı bu bilgilerden 6 dilde yazar, yazdığınız metnin yerine kaydeder.
+                  Yeni ürün gizli kaydedilir; kontrol edip siz yayına alırsınız.
+                </span>
+              </div>
               <label className="flex items-start gap-3 p-3 rounded-xl bg-brass-500/10 border border-brass-500/30 cursor-pointer select-none">
                 <input
                   type="checkbox"

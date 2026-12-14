@@ -70,6 +70,10 @@ açığı notu yazma.
   gizli kaydedilir (`needsPolish`); Claude `scripts/read_briefs.py` ile okur, metni
   `src/data/polishedTexts.ts` içine yazar; `/admin` açılınca metin ürüne yazılır. Ürün gizli kalır,
   sahibi kontrol edip kendisi yayına alır.
+- Aynı formdaki "Hemen düzenle ve kaydet" tuşu metni Google Gemini'ye (ücretsiz katman) o anda
+  6 dilde yazdırıp kaydeder (`/api/polish`, yalnızca yönetici). Anahtar yalnızca Vercel'de
+  `GEMINI_API_KEY`; faturalandırma açılmaz. Ücretsiz katmanda Google gönderilen metni
+  kullanabilir: bu rotaya yalnızca ürün bilgisi gönderilir, müşteri bilgisi asla.
 - Ürün metni süslü ve satışa dönük yazılır: müşterinin arayacağı kelimeler (taş, "925 ayar gümüş
   yüzük", "el yapımı", işçilik, yazı) başlıkta ve ilk cümlelerde doğal biçimde geçer. Verilmeyen
   özellik, köken, şifa ya da kampanya iddiası eklenmez.
