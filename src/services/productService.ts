@@ -342,16 +342,16 @@ export const getProductById = async (id: string): Promise<Product | null> => {
   return localProductsStore.find((p) => p.id === id) || null;
 };
 
-// Real-time listener that guarantees INSTANT initial data delivery from localStorage
-export const subscribeProducts = (onUpdate: ProductListener) => {
-  const cached = storedCatalog();
-  localProductsStore = cached || [...INITIAL_VEYSELUSTAM_PRODUCTS];
-  onUpdate([...localProductsStore], cached ? "cache" : "seed");
-  subscribers.push(onUpdate);
+// The admin's live product listener. It stays open for as long as the tab does: every
+// new listener reads all products again (200+ reads of the daily free quota), so moving
+// between admin pages must not close and reopen it. Only changes are billed after that.
+let liveListener: (() => void) | null = null;
+let hasLiveData = false;
 
-  let unsubscribeFirebase = () => {};
+const startLiveListener = () => {
+  if (liveListener) return;
   try {
-    unsubscribeFirebase = onSnapshot(
+    liveListener = onSnapshot(
       collection(db, PRODUCTS_COLLECTION),
       (snapshot) => {
         if (!snapshot.empty) {
@@ -360,23 +360,37 @@ export const subscribeProducts = (onUpdate: ProductListener) => {
             ...doc.data(),
           })) as Product[];
           localProductsStore = mergeWithInitialProducts(fetched);
+          hasLiveData = true;
           notifySubscribers();
         }
       },
       (error) => {
+        // Firestore closes a failed listener: the next subscriber opens a new one
+        liveListener = null;
+        hasLiveData = false;
         console.warn("Firestore subscription network fallback:", error);
       }
     );
   } catch (error) {
     console.warn("Firebase snapshot listener setup skipped:", error);
   }
+};
+
+// Real-time listener that guarantees INSTANT initial data delivery from localStorage
+export const subscribeProducts = (onUpdate: ProductListener) => {
+  if (hasLiveData) {
+    onUpdate([...localProductsStore]);
+  } else {
+    const cached = storedCatalog();
+    localProductsStore = cached || [...INITIAL_VEYSELUSTAM_PRODUCTS];
+    onUpdate([...localProductsStore], cached ? "cache" : "seed");
+  }
+  subscribers.push(onUpdate);
+  startLiveListener();
 
   return () => {
     const idx = subscribers.indexOf(onUpdate);
     if (idx > -1) subscribers.splice(idx, 1);
-    try {
-      unsubscribeFirebase();
-    } catch (e) {}
   };
 };
 

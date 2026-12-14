@@ -42,8 +42,8 @@ açığı notu yazma.
 - Admin'den yüklenen videolar yalnızca yükleyen tarayıcıda durur. Kalıcı video için
   `public/videos/` kullanılır.
 - Firestore ücretsiz planında günlük okuma sınırı var; dolunca admin'den yüklenen görseller
-  de açılmaz. Ziyaretçi anasayfası ürünleri `/api/products` üzerinden alır (Vercel'de 10 dakika
-  önbellek; fiyat ve stok değişikliği ziyaretçiye gecikmeli yansır), yönetici canlı okur. Admin
+  de açılmaz. Ziyaretçi anasayfası ürünleri `/api/products` üzerinden alır (Vercel'de 30 dakika
+  önbellek; fiyat ve stok değişikliği ziyaretçiye gecikmeli yansır), yönetici canlı okur (ürün dinleyicisi sekme açık kaldıkça kapanmaz, sayfa değişince baştan okunmaz). Admin
   bakım işleri tek okumayı paylaşır (`allProductDocs`). Bütün ürünleri okuyan yeni kod eklerken
   okuma sayısını hesaba kat.
 - `firestore.rules` otomatik yayınlanmaz. Değişince Firebase konsolundan elle yayınlanmalı.
