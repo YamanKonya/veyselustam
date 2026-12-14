@@ -82,7 +82,7 @@ export default function ProductListTable({
   const { groups: stockGroups } = useStockGroups();
   const [selectedCategory, setSelectedCategory] = useState("Hepsi");
   const [statusFilter, setStatusFilter] = useState<"all" | "featured" | "active" | "passive">("all");
-  const [sortKey, setSortKey] = useState<SortKey>("default");
+  const [sortKey, setSortKey] = useState<SortKey>("edited"); // the piece worked on last is at the top
   // views (last 90 days) and pieces sold, per product id
   const [stats, setStats] = useState<{ views: Map<string, number>; sold: Map<string, number> } | null>(null);
   useEffect(() => {
