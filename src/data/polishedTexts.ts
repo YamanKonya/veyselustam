@@ -782,7 +782,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   },
   // Hilye model: no inscription or symbol, 16.5 g (owner)
   "vu-prod-2": {
-    version: 1,
+    version: 2,
     title: {
       tr: "Hilye Model Kıvrık Dal Oymalı Koyu Kızıl Horasan Akik Taşlı 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Hilye Men's Ring in 925 Silver with Deep Red Horasan Agate and Scrolling Branch Engraving",
@@ -793,7 +793,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
     },
     description: {
       tr: [
-        "Koyu kızıl Horasan akiği, omuzlarda kıvrık dal oymaları ve sıcak sarı tonlu hatlarla çevrelenir; siyah zemin üzerinde gümüş desen öne çıkar. Taşında yazı ya da sembol yoktur.",
+        "Koyu kızıl Horasan akiği, omuzlarda kıvrık dal oymaları ve bronz hatlarla çevrelenir; siyah zemin üzerinde gümüş desen öne çıkar. Taşında yazı ya da sembol yoktur.",
         "Hem gösterişli hem kibar duruşuyla en çok sattığımız tarzlardan biridir. “Süs, zinet” anlamındaki Hilye, sade taş sevenler için kendine ya da sevdiğine güzel bir hediye.",
         [
           "• Malzeme: 925 ayar gümüş",
@@ -805,7 +805,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Taş ve yazı kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.",
       ].join("\n\n"),
       en: [
-        "A deep red Horasan agate is framed by scrolling branch engraving and warm yellow-toned lines on the shoulders, with the silver pattern standing out against a blackened ground. The stone carries no writing or symbol.",
+        "A deep red Horasan agate is framed by scrolling branch engraving and bronze lines on the shoulders, with the silver pattern standing out against a blackened ground. The stone carries no writing or symbol.",
         "Showy yet refined, it is one of our best-selling styles. Hilye means “ornament”: a lovely gift for yourself or a loved one who prefers a plain stone.",
         [
           "• Material: 925 sterling silver",
@@ -817,7 +817,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "The stone and inscription can be made to order; contact us for details.",
       ].join("\n\n"),
       es: [
-        "Un ágata Horasan rojo oscuro queda enmarcada por ramas grabadas y líneas de tono amarillo cálido en los hombros; el dibujo de plata destaca sobre fondo oscurecido. La piedra no lleva escritura ni símbolos.",
+        "Un ágata Horasan rojo oscuro queda enmarcada por ramas grabadas y líneas de bronce en los hombros; el dibujo de plata destaca sobre fondo oscurecido. La piedra no lleva escritura ni símbolos.",
         "Vistoso y a la vez delicado, es uno de nuestros estilos más vendidos. Hilye significa «adorno»: un bonito regalo para quien prefiere la piedra lisa.",
         [
           "• Material: Plata de ley 925",
@@ -829,7 +829,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "La piedra y la inscripción pueden hacerse por encargo; contáctenos para más detalles.",
       ].join("\n\n"),
       de: [
-        "Ein dunkelroter Horasan-Achat wird von Rankengravuren und warmgelben Linien an den Schultern gerahmt; das Silbermuster hebt sich vom geschwärzten Grund ab. Der Stein trägt weder Schrift noch Symbol.",
+        "Ein dunkelroter Horasan-Achat wird von Rankengravuren und Bronzelinien an den Schultern gerahmt; das Silbermuster hebt sich vom geschwärzten Grund ab. Der Stein trägt weder Schrift noch Symbol.",
         "Auffällig und zugleich fein, gehört er zu unseren meistverkauften Stilen. Hilye bedeutet „Schmuck, Zierde“: ein schönes Geschenk für Liebhaber eines schlichten Steins.",
         [
           "• Material: 925er Sterlingsilber",
@@ -841,7 +841,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Stein und Inschrift können nach Wunsch gefertigt werden; kontaktieren Sie uns für Details.",
       ].join("\n\n"),
       ar: [
-        "يحيط بالعقيق الخراساني الأحمر الداكن نقش الأغصان الملتفّة وخطوط بلون أصفر دافئ على الكتفين، ويبرز الزخرف الفضي على أرضية داكنة. الحجر خالٍ من الكتابة والرموز.",
+        "يحيط بالعقيق الخراساني الأحمر الداكن نقش الأغصان الملتفّة وخطوط من البرونز على الكتفين، ويبرز الزخرف الفضي على أرضية داكنة. الحجر خالٍ من الكتابة والرموز.",
         "خاتم لافت ورقيق معًا، وهو من أكثر طرزنا مبيعًا. «حلية» تعني الزينة: هدية جميلة لمن يفضّل الحجر السادة.",
         [
           "• المادة: فضة إسترلينية عيار 925",
@@ -853,7 +853,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "يمكن تنفيذ الحجر والكتابة حسب الطلب؛ تواصلوا معنا للتفاصيل.",
       ].join("\n\n"),
       ru: [
-        "Тёмно-красный хорасанский агат обрамлён растительной резьбой и тёплыми жёлтыми линиями на плечах; серебряный узор выделяется на чернёном фоне. На камне нет ни надписей, ни символов.",
+        "Тёмно-красный хорасанский агат обрамлён растительной резьбой и бронзовыми линиями на плечах; серебряный узор выделяется на чернёном фоне. На камне нет ни надписей, ни символов.",
         "Эффектное и вместе с тем изящное, это одна из самых продаваемых наших моделей. «Хилье» значит «украшение»: прекрасный подарок тем, кто любит гладкий камень.",
         [
           "• Материал: серебро 925 пробы",
