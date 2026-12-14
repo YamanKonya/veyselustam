@@ -13,6 +13,8 @@ import { Language } from "@/i18n/translations";
  */
 export interface PolishedText {
   version: number;
+  /** When the text was written: the admin list counts it as a change and marks the piece */
+  at?: string;
   title: Record<Language, string>;
   description: Record<Language, string>;
 }
@@ -519,6 +521,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Double-headed Seljuk eagle (Etsy import vu-etsy-011): octagonal red agate, hand-carved, 23.5 g
   "vu-etsy-011": {
     version: 2,
+    at: "2026-12-14T00:09:00+03:00",
     title: {
       tr: "Çift Başlı Selçuklu Kartalı El Oyması Kızıl Akik Taşlı Sekizgen 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Double-Headed Seljuk Eagle Carved Red Agate Octagonal Men's Ring in 925 Silver, Hand-Engraved",
@@ -605,6 +608,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Etsy import: black hematite, Kelime-i Tevhid; the stone is not hand-carved (owner)
   "vu-etsy-028": {
     version: 1,
+    at: "2026-12-14T10:18:00+03:00",
     title: {
       tr: "Kelime-i Tevhid Yazılı Hematit Taşlı 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Men's Silver Ring with Kalima Tawhid on Hematite, 925 Sterling Silver",
@@ -691,6 +695,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Ferîd model: the yellow crown is bronze, not gold plating (owner)
   "vu-prod-13": {
     version: 1,
+    at: "2026-12-14T10:18:00+03:00",
     title: {
       tr: "Ferîd Model Bronz Taçlı Koyu Kahve Horasan Akik Taşlı 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Ferid Men's Ring in 925 Silver with Dark Brown Horasan Agate and Bronze Crown",
@@ -783,6 +788,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Hilye model: no inscription or symbol, 16.5 g (owner)
   "vu-prod-2": {
     version: 2,
+    at: "2026-12-14T10:53:00+03:00",
     title: {
       tr: "Hilye Model Kıvrık Dal Oymalı Koyu Kızıl Horasan Akik Taşlı 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Hilye Men's Ring in 925 Silver with Deep Red Horasan Agate and Scrolling Branch Engraving",
@@ -869,6 +875,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Ahid model: kufi Kelime-i Tevhid, thin signet, 12.5 g (owner)
   "vu-prod-37": {
     version: 1,
+    at: "2026-12-14T10:18:00+03:00",
     title: {
       tr: "Ahid Model Kûfi Hatlı Kelime-i Tevhid Kabartmalı Kızıl Akik Taşlı İnce 925 Ayar Gümüş Signet Yüzük",
       en: "Ahid Slim Signet Ring in 925 Silver, Kufic Kalima Tawhid in Relief on Red Agate",
@@ -961,6 +968,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Tarik model, dark brown stone, bronze frame, signed, 18.5 g (owner)
   "vu-prod-52": {
     version: 1,
+    at: "2026-12-14T10:18:00+03:00",
     title: {
       tr: "Tarik Model Hûd Suresi Kazınmış Koyu Kahve Horasan Akik Taşlı Bronz Çerçeveli 925 Ayar Gümüş Yüzük",
       en: "Tarik Ring in 925 Silver, Surah Hud Carved on Dark Brown Horasan Agate, Bronze Frame",
@@ -1065,6 +1073,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Tarik model, red stone, the yellow frame is bronze, not gold plating (owner), 18.5 g
   "vu-prod-53": {
     version: 1,
+    at: "2026-12-14T10:18:00+03:00",
     title: {
       tr: "Tarik Model Hûd Suresi Kazınmış Kızıl Horasan Akik Taşlı Bronz Çerçeveli 925 Ayar Gümüş Yüzük",
       en: "Tarik Ring in 925 Silver, Surah Hud Carved on Red Horasan Agate, Bronze Frame",
@@ -1163,6 +1172,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Surah Al-Mu'min 40:44 on agate, the only one (owner); no weight or purity given
   "vu-prod-59": {
     version: 1,
+    at: "2026-12-14T10:18:00+03:00",
     title: {
       tr: "Mü'min Suresi 44. Ayet Yazılı Akik Taşlı El Yapımı Gümüş Yüzük, Tek Ürün",
       en: "Handmade Silver Agate Ring with Surah Al-Mu'min 40:44, One of a Kind",

@@ -39,6 +39,7 @@ import { useStockGroups, availableStock } from "@/services/stockService";
 import { fetchPageViews } from "@/services/analyticsService";
 import { getOrders } from "@/services/orderService";
 import { productCode } from "@/lib/productCode";
+import { POLISHED_TEXTS } from "@/data/polishedTexts";
 
 // Sort orders for the list. Views count the last 90 days of visits; sales count
 // every order that was not cancelled.
@@ -149,12 +150,15 @@ export default function ProductListTable({
   });
 
   const time = (s?: string) => (s ? Date.parse(s) || 0 : 0);
+  // a text Claude rewrote counts as a change too; marked until the piece is saved again
+  const textAt = (p: Product) => time(POLISHED_TEXTS[p.id || ""]?.at);
+  const lastChange = (p: Product) => Math.max(time(p.updatedAt || p.createdAt), textAt(p));
   const discountOf = (p: Product) => (p.originalPrice && p.originalPrice > p.price ? (p.originalPrice - p.price) / p.originalPrice : 0);
   const compare: Record<SortKey, ((a: Product, b: Product) => number) | null> = {
     default: null,
     newest: (a, b) => time(b.createdAt) - time(a.createdAt),
     oldest: (a, b) => time(a.createdAt) - time(b.createdAt),
-    edited: (a, b) => time(b.updatedAt || b.createdAt) - time(a.updatedAt || a.createdAt),
+    edited: (a, b) => lastChange(b) - lastChange(a),
     sold_desc: (a, b) => soldOf(b) - soldOf(a),
     sold_asc: (a, b) => soldOf(a) - soldOf(b),
     views_desc: (a, b) => viewsOf(b) - viewsOf(a),
@@ -681,9 +685,14 @@ export default function ProductListTable({
                               </span>
                             </>
                           )}
-                          {(product.updatedAt || product.createdAt) && (
+                          {lastChange(product) > 0 && (
                             <span title="Son düzenlenme" className="text-panel-500">
-                              {new Date(product.updatedAt || product.createdAt!).toLocaleDateString("tr-TR")}
+                              {new Date(lastChange(product)).toLocaleDateString("tr-TR")}
+                            </span>
+                          )}
+                          {textAt(product) > time(product.updatedAt) && (
+                            <span title="Metnini Claude yeniledi; kontrol edip kaydedince bu işaret kalkar" className="text-brass-300 bg-brass-500/15 px-1.5 py-0.5 rounded border border-brass-500/30 font-bold">
+                              Metni yenilendi
                             </span>
                           )}
                         </div>
