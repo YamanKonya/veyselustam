@@ -21,34 +21,36 @@ export const qrSvg = (text: string) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="#000" d="${d}"/></svg>`;
 };
 
-export type LabelSize = "small" | "large";
+/** One label, in millimetres; two columns and six rows fit on an A4 page */
+export const LABEL = { width: 90, height: 45, code: 37, cols: 2, rows: 6 };
 
 export interface QrLabel {
   url: string;
-  lines: string[]; // printed under the code; empty = code only
+  lines: string[]; // printed to the right of the code; empty = code only
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** The printed A4 sheet: 24 small (4×6) or 12 large (3×4) labels per page */
-export const labelSheetHtml = (labels: QrLabel[], size: LabelSize) => {
-  const [cols, rows, height, code] = size === "small" ? [4, 6, 46, 27] : [3, 4, 69, 48];
-  const cells = labels
-    .map((l) => {
-      const lines = l.lines.map((t) => `<p>${escapeHtml(t)}</p>`).join("");
-      return `<div class="l">${qrSvg(l.url)}${lines}</div>`;
-    });
+/** The printed A4 sheet: 12 labels of 90×45 mm per page, code on the left, text on the right */
+export const labelSheetHtml = (labels: QrLabel[]) => {
+  const { width, height, code, cols, rows } = LABEL;
+  const cells = labels.map((l) => {
+    const lines = l.lines.map((t) => `<p>${escapeHtml(t)}</p>`).join("");
+    return `<div class="l">${qrSvg(l.url)}${lines ? `<div class="t">${lines}</div>` : ""}</div>`;
+  });
   // one block per A4 page; the page margin is 0 so the browser cannot add its date and address lines
   const pages: string[] = [];
   for (let i = 0; i < cells.length; i += cols * rows) pages.push(`<div class="s">${cells.slice(i, i + cols * rows).join("")}</div>`);
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>QR etiketler</title><style>
 @page { size: A4; margin: 0; }
-body { margin: 0; color: #000; font: 8pt Arial, sans-serif; }
-.s { display: grid; grid-template-columns: repeat(${cols}, 1fr); grid-auto-rows: ${height}mm; padding: 8mm; break-after: page; }
+body { margin: 0; color: #000; font: 10pt Arial, sans-serif; }
+.s { display: grid; grid-template-columns: repeat(${cols}, ${width}mm); grid-auto-rows: ${height}mm; justify-content: center; padding-top: 13mm; break-after: page; }
 .s:last-child { break-after: auto; }
-.l { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.l { display: flex; align-items: center; justify-content: center; gap: 4mm; padding: 0 3mm; box-sizing: border-box; }
 svg { width: ${code}mm; height: ${code}mm; flex: none; overflow: visible; }
-p { margin: 1mm 2mm 0; line-height: 1.15; }
+.t { flex: 1; min-width: 0; overflow-wrap: break-word; }
+p { margin: 0 0 1.5mm; line-height: 1.2; }
+p:first-child { font-size: 15pt; font-weight: bold; }
 </style></head><body>${pages.join("")}</body></html>`;
 };
 

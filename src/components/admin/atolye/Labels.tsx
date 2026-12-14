@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Printer } from "lucide-react";
-import { labelSheetHtml, LabelSize, printHtml, qrSvg } from "@/lib/qrLabels";
+import { labelSheetHtml, printHtml, qrSvg } from "@/lib/qrLabels";
 import { btnGhost, btnPrimary, card, inputCls, sortedGroups, WorkshopData } from "./shared";
 
 /** Address a case's QR label opens: the Atölye page with that case open */
@@ -13,7 +13,6 @@ export default function Labels({ data }: { data: WorkshopData }) {
   const all = useMemo(() => sortedGroups(data.groups, data.caseById), [data.groups, data.caseById]);
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState("");
-  const [size, setSize] = useState<LabelSize>("small");
   const [withText, setWithText] = useState(true);
 
   const filtered = all.filter((g) =>
@@ -27,7 +26,7 @@ export default function Labels({ data }: { data: WorkshopData }) {
     const c = data.caseById[g.id];
     return withText ? [c?.code || "", g.name, c?.gram ? `${c.gram} gr` : ""].filter(Boolean) : [];
   };
-  const print = () => printHtml(labelSheetHtml(chosen.map((g) => ({ url: caseUrl(g.id), lines: linesOf(g) })), size));
+  const print = () => printHtml(labelSheetHtml(chosen.map((g) => ({ url: caseUrl(g.id), lines: linesOf(g) }))));
 
   return (
     <div className="space-y-5">
@@ -45,13 +44,10 @@ export default function Labels({ data }: { data: WorkshopData }) {
           <button type="button" onClick={() => setPicked([])} className={btnGhost}>
             Seçimi temizle
           </button>
-          <select value={size} onChange={(e) => setSize(e.target.value as LabelSize)} className="px-2 py-2 bg-panel-950 border border-panel-700 rounded-lg text-xs text-panel-100">
-            <option value="small">Küçük (A4'e 24)</option>
-            <option value="large">Büyük (A4'e 12)</option>
-          </select>
+          <span className="self-center text-xs text-panel-400">Etiket 90×45 mm, A4'e 12 tane</span>
           <label className="flex items-center gap-1.5 px-1 text-xs text-panel-200 cursor-pointer">
             <input type="checkbox" checked={withText} onChange={(e) => setWithText(e.target.checked)} />
-            Altına kod ve isim yaz
+            Yanına kod ve isim yaz
           </label>
           <button type="button" onClick={print} disabled={!chosen.length} className={btnPrimary}>
             <Printer className="w-4 h-4" /> Yazdır ({chosen.length})
@@ -69,16 +65,17 @@ export default function Labels({ data }: { data: WorkshopData }) {
       </div>
 
       {chosen.length > 0 && (
-        <div className={`grid ${size === "small" ? "grid-cols-4" : "grid-cols-3"} gap-4 bg-white p-4 rounded-xl`}>
+        <div className="grid sm:grid-cols-2 gap-4 bg-white p-4 rounded-xl">
           {chosen.map((g) => (
-            <div key={g.id} className="flex flex-col items-center text-center">
-              <div
-                className={`${size === "small" ? "w-24 h-24" : "w-36 h-36"} [&>svg]:w-full [&>svg]:h-full`}
-                dangerouslySetInnerHTML={{ __html: qrSvg(caseUrl(g.id)) }}
-              />
-              {linesOf(g).map((line, i) => (
-                <p key={i} className="text-black text-xs leading-tight mt-1">{line}</p>
-              ))}
+            <div key={g.id} className="w-full max-w-[340px] aspect-[2/1] mx-auto flex items-center justify-center gap-3 px-2">
+              <div className="h-[82%] aspect-square shrink-0 [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: qrSvg(caseUrl(g.id)) }} />
+              {withText && (
+                <div className="flex-1 min-w-0 break-words text-black">
+                  {linesOf(g).map((line, i) => (
+                    <p key={i} className={i === 0 ? "text-lg font-bold leading-tight" : "text-xs leading-tight mt-1"}>{line}</p>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
