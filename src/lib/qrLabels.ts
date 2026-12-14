@@ -32,7 +32,7 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "
 
 /** The printed A4 sheet: 24 small (4×6) or 12 large (3×4) labels per page */
 export const labelSheetHtml = (labels: QrLabel[], size: LabelSize) => {
-  const [cols, rows, height, code] = size === "small" ? [4, 6, 46, 30] : [3, 4, 69, 48];
+  const [cols, rows, height, code] = size === "small" ? [4, 6, 46, 27] : [3, 4, 69, 48];
   const cells = labels
     .map((l) => {
       const lines = l.lines.map((t) => `<p>${escapeHtml(t)}</p>`).join("");

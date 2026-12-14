@@ -14,7 +14,7 @@ export default function Labels({ data }: { data: WorkshopData }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState("");
   const [size, setSize] = useState<LabelSize>("small");
-  const [withText, setWithText] = useState(false);
+  const [withText, setWithText] = useState(true);
 
   const filtered = all.filter((g) =>
     `${data.caseById[g.id]?.code || ""} ${g.name}`.toLocaleLowerCase("tr").includes(q.trim().toLocaleLowerCase("tr"))
