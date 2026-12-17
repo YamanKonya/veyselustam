@@ -44,7 +44,7 @@ export default function Labels({ data }: { data: WorkshopData }) {
           <button type="button" onClick={() => setPicked([])} className={btnGhost}>
             Seçimi temizle
           </button>
-          <span className="self-center text-xs text-panel-400">Etiket 90×45 mm, A4'e 12 tane</span>
+          <span className="self-center text-xs text-panel-400">Etiket 90×32 mm (kutu kapağı), A4'e 18 tane</span>
           <label className="flex items-center gap-1.5 px-1 text-xs text-panel-200 cursor-pointer">
             <input type="checkbox" checked={withText} onChange={(e) => setWithText(e.target.checked)} />
             Yanına kod ve isim yaz

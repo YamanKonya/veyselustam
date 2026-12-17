@@ -21,8 +21,8 @@ export const qrSvg = (text: string) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="#000" d="${d}"/></svg>`;
 };
 
-/** One label, in millimetres; two columns and six rows fit on an A4 page */
-export const LABEL = { width: 90, height: 45, code: 37, cols: 2, rows: 6 };
+/** One label, in millimetres; the size of the box lid; two columns and nine rows fit on an A4 page */
+export const LABEL = { width: 90, height: 32, code: 28, cols: 2, rows: 9 };
 
 export interface QrLabel {
   url: string;
@@ -31,7 +31,7 @@ export interface QrLabel {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** The printed A4 sheet: 12 labels of 90×45 mm per page, code on the left, text on the right */
+/** The printed A4 sheet: 18 labels of 90×32 mm per page, code on the left, text on the right */
 export const labelSheetHtml = (labels: QrLabel[]) => {
   const { width, height, code, cols, rows } = LABEL;
   const cells = labels.map((l) => {
@@ -43,14 +43,14 @@ export const labelSheetHtml = (labels: QrLabel[]) => {
   for (let i = 0; i < cells.length; i += cols * rows) pages.push(`<div class="s">${cells.slice(i, i + cols * rows).join("")}</div>`);
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>QR etiketler</title><style>
 @page { size: A4; margin: 0; }
-body { margin: 0; color: #000; font: 10pt Arial, sans-serif; }
-.s { display: grid; grid-template-columns: repeat(${cols}, ${width}mm); grid-auto-rows: ${height}mm; justify-content: center; padding-top: 13mm; break-after: page; }
+body { margin: 0; color: #000; font: 9pt Arial, sans-serif; }
+.s { display: grid; grid-template-columns: repeat(${cols}, ${width}mm); grid-auto-rows: ${height}mm; justify-content: center; padding-top: 4mm; break-after: page; }
 .s:last-child { break-after: auto; }
-.l { display: flex; align-items: center; justify-content: center; gap: 4mm; padding: 0 3mm; box-sizing: border-box; }
+.l { display: flex; align-items: center; justify-content: center; gap: 4mm; padding: 0 3mm; box-sizing: border-box; overflow: hidden; }
 svg { width: ${code}mm; height: ${code}mm; flex: none; overflow: visible; }
 .t { flex: 1; min-width: 0; overflow-wrap: break-word; }
-p { margin: 0 0 1.5mm; line-height: 1.2; }
-p:first-child { font-size: 15pt; font-weight: bold; }
+p { margin: 0 0 1mm; line-height: 1.15; }
+p:first-child { font-size: 13pt; font-weight: bold; }
 </style></head><body>${pages.join("")}</body></html>`;
 };
 
