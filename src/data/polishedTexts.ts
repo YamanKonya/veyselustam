@@ -1354,4 +1354,91 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
     },
   },
+  // Etsy import vu-etsy-049: "Death is enough as an adviser" (Seal of Umar), thuluth, deep red Khorasan agate; no weight given
+  "vu-etsy-049": {
+    version: 1,
+    at: "2026-12-18T22:40:00+03:00",
+    title: {
+      tr: "Hz. Ömer Mührü “Ölüm Nasihat Olarak Yeter” Sülüs Hat Yazılı Horasan Akik Taşlı El Oyması 925 Ayar Gümüş Erkek Yüzüğü",
+      en: "Seal of Umar Men's Ring in 925 Silver, “Death Is Enough as an Adviser” in Thuluth on Khorasan Agate, Hand-Engraved",
+      es: "Anillo de hombre Sello de Omar en plata 925, «La muerte basta como consejera» en caligrafía thuluth sobre ágata de Jorasán, grabado a mano",
+      de: "Herrenring Siegel Umars aus 925er Silber, „Der Tod genügt als Mahner“ in Thuluth-Kalligrafie auf Chorasan-Achat, handgraviert",
+      ar: "خاتم رجالي من الفضة عيار 925 بعقيق خراساني منقوش عليه «كفى بالموت واعظًا» (خاتم سيدنا عمر) بخط الثلث، نقش يدوي",
+      ru: "Мужское кольцо «Печать Умара» из серебра 925 пробы с хорасанским агатом и надписью «Смерти достаточно как наставника» почерком сульс, ручная гравировка",
+    },
+    description: {
+      tr: [
+        "Horasan akik taşlı, el oyması 925 ayar gümüş erkek yüzüğü: bordo taşın üzerine sülüs hat ile “Kefâ bi'l-mevti vâizâ” (كفى بالموت واعظا) yazısı işlenmiştir — Kişiye nasihat olarak ölüm yeter.",
+        "Bu sözün, Hz. Ömer efendimizin parmağındaki yüzükte yazılı olduğu rivayet edilir. Taşın derin bordo rengi, gümüş gövdeyi saran kıvrımlı el oyması süslemelerle buluşur. Her bakışta hayatın kıymetini hatırlatan bu yüzük, derin bir sözü elinde taşımak isteyenler için kendine ya da sevdiğine anlamlı bir hediyedir.",
+        [
+          "• Malzeme: 925 ayar gümüş",
+          "• Taş: Horasan akik (bordo)",
+          "• Yazı: “Ölüm nasihat olarak yeter” (Hz. Ömer Mührü), sülüs hat",
+          "• İşçilik: El oyması",
+          "• Gönderim: 1–3 iş gününde ücretsiz kargo; yurt dışına gönderim yapılır",
+        ].join("\n"),
+        "Taş ve yazı kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.",
+      ].join("\n\n"),
+      en: [
+        "A hand-engraved 925 sterling silver men's ring set with Khorasan agate: the deep red stone bears the words “Kafa bil-mawti wa'iza” (كفى بالموت واعظا) in thuluth calligraphy — Death is enough as an adviser.",
+        "These words are said to have been written on the ring worn by Umar (may Allah be pleased with him). The deep red of the stone meets the flowing hand-engraved ornament that wraps the silver body. A reminder of the value of life at every glance, it is a meaningful gift for yourself or a loved one who wishes to carry profound words on the hand.",
+        [
+          "• Material: 925 sterling silver",
+          "• Stone: Khorasan agate (deep red)",
+          "• Inscription: “Death is enough as an adviser” (Seal of Umar), in thuluth calligraphy",
+          "• Craftsmanship: Hand-engraved",
+          "• Shipping: Free shipping within 1–3 business days; we ship worldwide",
+        ].join("\n"),
+        "The stone and inscription can be personalised; contact us for details.",
+      ].join("\n\n"),
+      es: [
+        "Anillo de hombre en plata de ley 925 grabado a mano con ágata de Jorasán: la piedra de color rojo oscuro lleva en caligrafía thuluth las palabras «Kafa bil-mawti wa'iza» (كفى بالموت واعظا): la muerte basta como consejera.",
+        "Se cuenta que estas palabras estaban escritas en el anillo que llevaba Omar (que Allah esté complacido con él). El rojo profundo de la piedra se une a los adornos ondulantes grabados a mano que envuelven el cuerpo de plata. Un recordatorio del valor de la vida en cada mirada y un regalo lleno de significado para usted o para un ser querido que desee llevar en la mano unas palabras profundas.",
+        [
+          "• Material: Plata de ley 925",
+          "• Piedra: Ágata de Jorasán (rojo oscuro)",
+          "• Inscripción: «La muerte basta como consejera» (Sello de Omar), en caligrafía thuluth",
+          "• Elaboración: Grabado a mano",
+          "• Envío: Envío gratuito en 1–3 días hábiles; enviamos a todo el mundo",
+        ].join("\n"),
+        "La piedra y la inscripción pueden personalizarse; contáctenos para más detalles.",
+      ].join("\n\n"),
+      de: [
+        "Handgravierter Herrenring aus 925er Sterlingsilber mit Chorasan-Achat: Der dunkelrote Stein trägt in Thuluth-Kalligrafie die Worte „Kafa bil-mawti wa'iza“ (كفى بالموت واعظا) – Der Tod genügt als Mahner.",
+        "Diese Worte sollen auf dem Ring gestanden haben, den Umar (möge Allah mit ihm zufrieden sein) trug. Das tiefe Rot des Steins trifft auf die geschwungenen, von Hand gravierten Ornamente des silbernen Ringkörpers. Der Ring erinnert bei jedem Blick an den Wert des Lebens und ist ein bedeutungsvolles Geschenk für Sie selbst oder einen geliebten Menschen, der tiefgründige Worte an der Hand tragen möchte.",
+        [
+          "• Material: 925er Sterlingsilber",
+          "• Stein: Chorasan-Achat (dunkelrot)",
+          "• Inschrift: „Der Tod genügt als Mahner“ (Siegel Umars), in Thuluth-Kalligrafie",
+          "• Verarbeitung: Handgraviert",
+          "• Versand: Kostenloser Versand in 1–3 Werktagen; wir liefern weltweit",
+        ].join("\n"),
+        "Stein und Inschrift können individuell gestaltet werden; sprechen Sie uns gerne an.",
+      ].join("\n\n"),
+      ar: [
+        "خاتم رجالي من الفضة عيار 925 بنقش يدوي وحجر عقيق خراساني: كُتبت على الحجر ذي اللون الأحمر الداكن بخط الثلث عبارة «كَفَى بِالْمَوْتِ وَاعِظًا».",
+        "يُروى أن هذه العبارة كانت مكتوبة على الخاتم الذي كان يلبسه سيدنا عمر رضي الله عنه. يلتقي لون الحجر الأحمر العميق بالزخارف المنحنية المنقوشة يدويًا على جسم الخاتم الفضي. خاتم يذكّر بقيمة الحياة مع كل نظرة، وهدية ذات معنى لك أو لمن تحب ممن يرغب في حمل كلمات عميقة في يده.",
+        [
+          "• الخامة: فضة عيار 925",
+          "• الحجر: عقيق خراساني (أحمر داكن)",
+          "• النقش: «كفى بالموت واعظًا» (خاتم سيدنا عمر) بخط الثلث",
+          "• الصنعة: نقش يدوي",
+          "• الشحن: شحن مجاني خلال 1–3 أيام عمل، ونشحن إلى جميع أنحاء العالم",
+        ].join("\n"),
+        "يمكن تخصيص الحجر والنقش حسب الطلب؛ تواصل معنا لمزيد من التفاصيل.",
+      ].join("\n\n"),
+      ru: [
+        "Мужское кольцо из серебра 925 пробы с ручной гравировкой и хорасанским агатом: на тёмно-красном камне почерком сульс начертаны слова «Кафа биль-маути ва'иза» (كفى بالموت واعظا) — «Смерти достаточно как наставника».",
+        "По преданию, эти слова были написаны на кольце, которое носил Умар (да будет доволен им Аллах). Глубокий красный цвет камня сочетается с плавными узорами, выгравированными вручную на серебряном корпусе. Кольцо напоминает о ценности жизни при каждом взгляде и станет значимым подарком себе или близкому человеку, который хочет носить на руке слова, полные глубокого смысла.",
+        [
+          "• Материал: Серебро 925 пробы",
+          "• Камень: Хорасанский агат (тёмно-красный)",
+          "• Надпись: «Смерти достаточно как наставника» (Печать Умара), почерк сульс",
+          "• Изготовление: Ручная гравировка",
+          "• Доставка: Бесплатная доставка за 1–3 рабочих дня; отправляем по всему миру",
+        ].join("\n"),
+        "Камень и надпись можно изготовить на заказ; свяжитесь с нами, чтобы обсудить детали.",
+      ].join("\n\n"),
+    },
+  },
 };
