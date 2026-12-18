@@ -82,7 +82,10 @@ export default function ProductListTable({
   const [searchTerm, setSearchTerm] = useState("");
   const { groups: stockGroups } = useStockGroups();
   const [selectedCategory, setSelectedCategory] = useState("Hepsi");
-  const [statusFilter, setStatusFilter] = useState<"all" | "featured" | "active" | "passive">("all");
+  // independent ticks that combine: showcase, live, hidden (both or neither of live/hidden = no limit)
+  const [onlyFeatured, setOnlyFeatured] = useState(false);
+  const [showActive, setShowActive] = useState(false);
+  const [showPassive, setShowPassive] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("edited"); // the piece worked on last is at the top
   // views (last 90 days) and pieces sold, per product id
   const [stats, setStats] = useState<{ views: Map<string, number>; sold: Map<string, number> } | null>(null);
@@ -141,10 +144,9 @@ export default function ProductListTable({
       (selectedCategory.startsWith("menu:") && selectedCategory !== "menu:none" && inFilter(product, selectedCategory.slice(5) as FilterId)) ||
       (selectedCategory.startsWith("cat:") && product.category === selectedCategory.slice(4));
 
-    let matchesStatus = true;
-    if (statusFilter === "featured") matchesStatus = !!product.isFeatured;
-    else if (statusFilter === "active") matchesStatus = product.isActive !== false;
-    else if (statusFilter === "passive") matchesStatus = product.isActive === false;
+    const isLive = product.isActive !== false;
+    const matchesStatus =
+      (!onlyFeatured || !!product.isFeatured) && (showActive === showPassive || (showActive ? isLive : !isLive));
 
     return matchesSearch && matchesCategory && matchesStatus;
   });
@@ -380,43 +382,28 @@ export default function ProductListTable({
           </select>
         </div>
 
-        {/* Status Filter (Tümü / Vitrin / Aktif / Pasif) */}
-        <div className="flex items-center gap-1 bg-panel-950 p-1 border border-panel-800 rounded-xl overflow-x-auto">
-          <button
-            onClick={() => { setStatusFilter("all"); setCurrentPage(1); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              statusFilter === "all" ? "bg-panel-800 text-white" : "text-panel-400 hover:text-white"
-            }`}
-          >
-            Tümü
-          </button>
-          <button
-            onClick={() => { setStatusFilter("featured"); setCurrentPage(1); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
-              statusFilter === "featured" ? "bg-brass-500/20 text-brass-300 border border-brass-500/30" : "text-panel-400 hover:text-brass-300"
-            }`}
-          >
-            <Star className="w-3.5 h-3.5 fill-brass-400 text-brass-400" />
-            Vitrindekiler
-          </button>
-          <button
-            onClick={() => { setStatusFilter("active"); setCurrentPage(1); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
-              statusFilter === "active" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "text-panel-400 hover:text-emerald-300"
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            Aktifler
-          </button>
-          <button
-            onClick={() => { setStatusFilter("passive"); setCurrentPage(1); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
-              statusFilter === "passive" ? "bg-red-500/20 text-red-300 border border-red-500/30" : "text-panel-400 hover:text-red-300"
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-red-400" />
-            Pasifler
-          </button>
+        {/* Ticks: Vitrin / Aktif / Pasif; they combine, none ticked = all pieces */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {([
+            ["Vitrinde", onlyFeatured, setOnlyFeatured, products.filter((p) => p.isFeatured).length, "accent-amber-400 border-brass-500/40 text-brass-300"],
+            ["Aktif", showActive, setShowActive, products.filter((p) => p.isActive !== false).length, "accent-emerald-500 border-emerald-500/40 text-emerald-300"],
+            ["Pasif", showPassive, setShowPassive, products.filter((p) => p.isActive === false).length, "accent-red-500 border-red-500/40 text-red-300"],
+          ] as const).map(([label, on, set, count, color]) => (
+            <label
+              key={label}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer select-none transition ${
+                on ? `bg-panel-800 ${color}` : "bg-panel-950 border-panel-800 text-panel-400 hover:text-white"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={on}
+                onChange={(e) => { set(e.target.checked); setCurrentPage(1); }}
+                className={`w-4 h-4 ${color.split(" ")[0]}`}
+              />
+              {label} <span className="opacity-60 tabular-nums">({count})</span>
+            </label>
+          ))}
         </div>
 
         {/* Bulk Campaign Trigger Button */}
