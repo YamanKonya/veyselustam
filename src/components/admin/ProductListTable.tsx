@@ -646,8 +646,14 @@ export default function ProductListTable({
                       {/* Title & Description */}
                       <td className="py-4 px-6 max-w-sm">
                         {productCode(product) && (
-                          <span className="inline-block mb-1 px-1.5 py-0.5 rounded bg-panel-800 border border-panel-700 text-[10px] font-bold text-brass-300 tabular-nums tracking-wider">
-                            <span className="text-panel-400 font-semibold">ID </span>{productCode(product)}
+                          // green = the piece is linked to a case, red = no case saved yet
+                          <span
+                            title={product.stockGroup ? "Kasası kaydedilmiş" : "Kasası kaydedilmemiş"}
+                            className={`inline-block mb-1 px-1.5 py-0.5 rounded border text-[10px] font-bold tabular-nums tracking-wider ${
+                              product.stockGroup ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" : "bg-red-500/15 border-red-500/40 text-red-400"
+                            }`}
+                          >
+                            <span className="opacity-70 font-semibold">ID </span>{productCode(product)}
                           </span>
                         )}
                         <Link
