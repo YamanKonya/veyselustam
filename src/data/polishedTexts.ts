@@ -434,7 +434,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   },
   // Red agate, Seal of David with 12 prophets' names and An-Naml 30, twin swords and Jerusalem gate on the sides, 34 g
   "vu-prod-1796076939642": {
-    version: 2,
+    version: 3,
+    at: "2026-12-20T05:20:00+03:00",
     title: {
       tr: "Mühr-ü Davud Yazılı Kızıl Akik Taşlı Kudüs Kapısı El Oyması 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Seal of David Engraved Red Agate Men's Ring in 925 Silver, Hand-Carved Jerusalem Gate",
@@ -445,8 +446,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
     },
     description: {
       tr: [
-        "Kızıl akik taşlı, el oyması 925 ayar gümüş erkek yüzüğü: taşın üzerine Hz. Davud'un (as) tılsımlı mührü, Mühr-ü Davud işlenmiştir. Mührün içinde Davud, Süleyman, Eyyüb, Salih, İlyas, Şuayb, İsa, Musa, İbrahim, Lût, Nuh ve Hud peygamberlerin isimleri ile Neml Suresi'nin 30. ayet-i kerimesi yazılıdır: “İnnehû min Süleymâne ve innehû bismillâhirrahmânirrahîm” — O, Süleyman'dandır ve o, Rahmân ve Rahîm olan Allah'ın adıyladır.",
-        "Yüzüğün iki yanında çift kılıç ve Kudüs kapısı el oymasıyla nakşedilmiştir. Usta elinden çıkan bu özel yapım yüzük, anlamlı bir mührü elinde taşımak isteyenler için kendine ya da sevdiğine değerli bir hediyedir.",
+        "Mühr-ü Davud yazılı kızıl akik taşıyla göz dolduran bu el oyması 925 ayar gümüş erkek yüzüğü, usta elinden çıkmış özel yapım bir parçadır. Kızıl akik taşın üzerine Hz. Davud'un (as) tılsımlı mührü işlenmiştir; mührün içinde Davud, Süleyman, Eyyüb, Salih, İlyas, Şuayb, İsa, Musa, İbrahim, Lût, Nuh ve Hud peygamberlerin isimleri ile Neml Suresi'nin 30. ayet-i kerimesi yazılıdır: “İnnehû min Süleymâne ve innehû bismillâhirrahmânirrahîm” — O, Süleyman'dandır ve o, Rahmân ve Rahîm olan Allah'ın adıyladır.",
+        "Yüzüğün iki yanında çift kılıç ile Kudüs'ün kapısı el oymasıyla nakşedilmiştir. Kudüs sevdasını ve bu anlamlı mührü elinde taşımak isteyenler için, kendinize ya da sevdiğinize verebileceğiniz değerli bir hediyedir.",
         [
           "• Malzeme: 925 ayar gümüş",
           "• Taş: Kızıl akik",
@@ -457,8 +458,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Taş ve yazı kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.\nÜzerinde mübarek yazı bulunduğundan, tuvalet gibi yerlere girerken takıyı çıkarmanızı rica ederiz.",
       ].join("\n\n"),
       en: [
-        "A hand-carved 925 sterling silver men's ring set with red agate: the stone bears the talismanic seal of the Prophet David (peace be upon him), the Seal of David. Within the seal are the names of the prophets David, Solomon, Job, Salih, Elijah, Shuayb, Jesus, Moses, Abraham, Lot, Noah and Hud, together with verse 30 of Surah An-Naml: “Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim” — It is from Solomon, and it is: In the name of Allah, the Most Gracious, the Most Merciful.",
-        "Both sides of the ring are hand-carved with twin swords and the gate of Jerusalem. Custom-made by a master craftsman, it is a meaningful gift for yourself or a loved one who wishes to carry a seal full of meaning.",
+        "This hand-carved 925 sterling silver men's ring catches the eye with its red agate engraved with the Seal of David, a custom-made piece from the master's hand. The red agate bears the talismanic seal of the Prophet David (peace be upon him); within the seal are the names of the prophets David, Solomon, Job, Salih, Elijah, Shuayb, Jesus, Moses, Abraham, Lot, Noah and Hud, together with verse 30 of Surah An-Naml: “Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim” — It is from Solomon, and it is: In the name of Allah, the Most Gracious, the Most Merciful.",
+        "Both sides of the ring are hand-carved with twin swords and the gate of Jerusalem. For those who carry a love of Jerusalem and wish to wear a seal full of meaning, it is a treasured gift for yourself or a loved one.",
         [
           "• Material: 925 sterling silver",
           "• Stone: Red agate",
@@ -469,8 +470,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "The stone and inscription can be personalised; contact us for details.\nAs it bears a sacred inscription, we kindly ask that you remove the piece before entering the restroom.",
       ].join("\n\n"),
       es: [
-        "Anillo de hombre en plata de ley 925 tallado a mano con ágata roja: en la piedra está grabado el sello talismánico del profeta David (la paz sea con él), el Sello de David. Dentro del sello figuran los nombres de los profetas David, Salomón, Job, Salih, Elías, Shuayb, Jesús, Moisés, Abraham, Lot, Noé y Hud, junto con la aleya 30 de la sura An-Naml: «Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim», «Es de Salomón, y dice: En el nombre de Dios, el Clemente, el Misericordioso».",
-        "A ambos lados del anillo están tallados a mano dos espadas cruzadas y la puerta de Jerusalén. Hecho por encargo en manos de un maestro artesano, es un regalo valioso para usted o para un ser querido que desee llevar un sello lleno de significado.",
+        "Este anillo de hombre en plata de ley 925 tallado a mano destaca por su ágata roja grabada con el Sello de David; es una pieza hecha por encargo en manos de un maestro artesano. En el ágata roja está grabado el sello talismánico del profeta David (la paz sea con él); dentro del sello figuran los nombres de los profetas David, Salomón, Job, Salih, Elías, Shuayb, Jesús, Moisés, Abraham, Lot, Noé y Hud, junto con la aleya 30 de la sura An-Naml: «Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim», «Es de Salomón, y dice: En el nombre de Dios, el Clemente, el Misericordioso».",
+        "A ambos lados del anillo están talladas a mano dos espadas y la puerta de Jerusalén. Para quien lleva a Jerusalén en el corazón y desea portar un sello lleno de significado, es un regalo valioso para usted o para un ser querido.",
         [
           "• Material: Plata de ley 925",
           "• Piedra: Ágata roja",
@@ -481,8 +482,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "La piedra y la inscripción pueden personalizarse; contáctenos para más detalles.\nAl llevar una inscripción sagrada, le rogamos que se quite la pieza antes de entrar al baño.",
       ].join("\n\n"),
       de: [
-        "Handgeschnitzter Herrenring aus 925er Sterlingsilber mit rotem Achat: Auf dem Stein ist das talismanische Siegel des Propheten David (Friede sei mit ihm), das Siegel Davids, eingraviert. Im Siegel stehen die Namen der Propheten David, Salomo, Hiob, Salih, Elias, Schuaib, Jesus, Moses, Abraham, Lot, Noah und Hud sowie Vers 30 der Sure An-Naml: „Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim“ – „Es ist von Salomo, und es lautet: Im Namen Allahs, des Allerbarmers, des Barmherzigen.“",
-        "Beide Seiten des Rings zeigen handgeschnitzte Doppelschwerter und das Tor von Jerusalem. Als Einzelanfertigung aus Meisterhand ist er ein wertvolles Geschenk für Sie selbst oder einen geliebten Menschen, der ein bedeutungsvolles Siegel tragen möchte.",
+        "Dieser handgeschnitzte Herrenring aus 925er Sterlingsilber besticht durch seinen roten Achat mit dem eingravierten Siegel Davids – eine Einzelanfertigung aus Meisterhand. Auf dem roten Achat ist das talismanische Siegel des Propheten David (Friede sei mit ihm) eingearbeitet; im Siegel stehen die Namen der Propheten David, Salomo, Hiob, Salih, Elias, Schuaib, Jesus, Moses, Abraham, Lot, Noah und Hud sowie Vers 30 der Sure An-Naml: „Innahu min Sulaymana wa innahu bismillahir-rahmanir-rahim“ – „Es ist von Salomo, und es lautet: Im Namen Allahs, des Allerbarmers, des Barmherzigen.“",
+        "Beide Seiten des Rings zeigen handgeschnitzte Doppelschwerter und das Tor von Jerusalem. Für alle, die Jerusalem im Herzen tragen und ein bedeutungsvolles Siegel bei sich haben möchten, ist er ein wertvolles Geschenk für Sie selbst oder einen geliebten Menschen.",
         [
           "• Material: 925er Sterlingsilber",
           "• Stein: Roter Achat",
@@ -493,8 +494,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Stein und Inschrift können individuell gestaltet werden; sprechen Sie uns gerne an.\nDa das Schmuckstück eine heilige Inschrift trägt, bitten wir Sie, es vor dem Betreten der Toilette abzulegen.",
       ].join("\n\n"),
       ar: [
-        "خاتم رجالي من الفضة عيار 925 محفور يدويًا بحجر العقيق الأحمر: نُقش على الحجر خاتم نبي الله داود عليه السلام. وفي داخل الخاتم أسماء الأنبياء داود وسليمان وأيوب وصالح وإلياس وشعيب وعيسى وموسى وإبراهيم ولوط ونوح وهود، مع الآية 30 من سورة النمل: «إِنَّهُ مِن سُلَيْمَانَ وَإِنَّهُ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ».",
-        "يزيّن جانبي الخاتم سيفان متقابلان وباب القدس محفوران يدويًا. خاتم مصنوع حسب الطلب على يد حرفي ماهر، وهدية قيّمة لك أو لمن تحب ممن يرغب في حمل خاتم غني بالمعاني.",
+        "خاتم رجالي من الفضة عيار 925 محفور يدويًا، يلفت الأنظار بحجر العقيق الأحمر المنقوش عليه خاتم داود، وهو قطعة خاصة من صنع يد حرفي ماهر. نُقش على حجر العقيق الأحمر خاتم نبي الله داود عليه السلام، وفي داخل الخاتم أسماء الأنبياء داود وسليمان وأيوب وصالح وإلياس وشعيب وعيسى وموسى وإبراهيم ولوط ونوح وهود، مع الآية 30 من سورة النمل: «إِنَّهُ مِن سُلَيْمَانَ وَإِنَّهُ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ».",
+        "يزيّن جانبي الخاتم سيفان وباب القدس محفوران يدويًا. هدية قيّمة لك أو لمن تحب، لكل من يحمل حبّ القدس في قلبه ويرغب في حمل خاتم غني بالمعاني.",
         [
           "• الخامة: فضة عيار 925",
           "• الحجر: عقيق أحمر",
@@ -505,8 +506,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "يمكن تخصيص الحجر والنقش حسب الطلب؛ تواصل معنا لمزيد من التفاصيل.\nلأن القطعة تحمل نقشًا مباركًا، نرجو خلعها قبل دخول دورة المياه.",
       ].join("\n\n"),
       ru: [
-        "Мужское кольцо из серебра 925 пробы с ручной резьбой и красным агатом: на камне выгравирована талисманная печать пророка Давуда (мир ему) — «Печать Давуда». Внутри печати — имена пророков Давуда, Сулеймана, Айюба, Салиха, Ильяса, Шуайба, Исы, Мусы, Ибрахима, Лута, Нуха и Худа, а также 30-й аят суры Ан-Намль: «Иннаху мин Сулеймана ва иннаху бисмилляхи-р-рахмани-р-рахим» — «Оно от Сулеймана, и оно гласит: Во имя Аллаха, Милостивого, Милосердного».",
-        "С обеих сторон кольца вручную вырезаны два скрещенных меча и врата Иерусалима. Кольцо изготовлено мастером на заказ и станет ценным подарком себе или близкому человеку, который хочет носить печать, полную смысла.",
+        "Это мужское кольцо из серебра 925 пробы с ручной резьбой привлекает взгляд красным агатом с гравировкой «Печать Давуда»; изделие изготовлено мастером на заказ. На красном агате выгравирована талисманная печать пророка Давуда (мир ему); внутри печати — имена пророков Давуда, Сулеймана, Айюба, Салиха, Ильяса, Шуайба, Исы, Мусы, Ибрахима, Лута, Нуха и Худа, а также 30-й аят суры Ан-Намль: «Иннаху мин Сулеймана ва иннаху бисмилляхи-р-рахмани-р-рахим» — «Оно от Сулеймана, и оно гласит: Во имя Аллаха, Милостивого, Милосердного».",
+        "С обеих сторон кольца вручную вырезаны два меча и врата Иерусалима. Для тех, кто хранит в сердце любовь к Иерусалиму и хочет носить печать, полную смысла, это ценный подарок себе или близкому человеку.",
         [
           "• Материал: Серебро 925 пробы",
           "• Камень: Красный агат",
@@ -1171,8 +1172,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   },
   // Surah Al-Mu'min 40:44 on agate, the only one (owner); no weight or purity given
   "vu-prod-59": {
-    version: 1,
-    at: "2026-12-14T10:18:00+03:00",
+    version: 2,
+    at: "2026-12-20T05:20:00+03:00",
     title: {
       tr: "Mü'min Suresi 44. Ayet Yazılı Akik Taşlı El Yapımı Gümüş Yüzük, Tek Ürün",
       en: "Handmade Silver Agate Ring with Surah Al-Mu'min 40:44, One of a Kind",
@@ -1183,8 +1184,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
     },
     description: {
       tr: [
-        "Veysel Usta imzalı bu özel koleksiyon yüzüğünün akik taşına Mü'min Suresi'nin 44. ayetinden “وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ” yazılmıştır: “İşimi Allah'a teslim ediyorum.” Taş usta tarafından elde işlenmiş, kasa geleneksel el kalemi oymasıyla bezenmiştir.",
-        "Bu yüzük tektir, başka eşi yoktur. Tevekkülü elinde taşımak isteyenler için kendine ya da sevdiğine çok özel bir hediye.",
+        "Mü'min Suresi 44. ayet yazılı bu akik taşlı el yapımı gümüş yüzük, Veysel Usta imzalı özel koleksiyonun tek parçasıdır. Akik taşın üzerine ayetten “وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ” yazılmıştır: “İşimi Allah'a teslim ediyorum.” Taş usta tarafından elde işlenmiş, kasa geleneksel el kalemi oymasıyla bezenmiştir.",
+        "Bu yüzük tek üründür, bir eşi daha yoktur; alan kişi, başka kimsede olmayan bir yüzüğün sahibi olur. Tevekkülü elinde taşımak isteyenler için kendinize ya da sevdiğinize çok özel bir hediyedir.",
         [
           "• Malzeme: Gümüş",
           "• Taş: Akik",
@@ -1195,8 +1196,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Üzerinde mübarek yazı bulunduğundan, tuvalet gibi yerlere girerken takıyı çıkarmanızı rica ederiz.",
       ].join("\n\n"),
       en: [
-        "On the agate of this special collection ring signed by Veysel Usta are words from verse 44 of Surah Al-Mu'min, “وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ”: “I entrust my affair to Allah.” The stone is worked by the master's hand and the setting is decorated with traditional hand chisel engraving.",
-        "There is only one of this ring. A very special gift for yourself or a loved one who wishes to carry trust in God.",
+        "This handmade silver agate ring inscribed with words from verse 44 of Surah Al-Mu'min is a one-of-a-kind piece from the special collection signed by Veysel Usta. On the agate are words from the verse, “وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ”: “I entrust my affair to Allah.” The stone is worked by the master's hand and the setting is decorated with traditional hand chisel engraving.",
+        "There is only one of this ring and no other like it: whoever takes it owns a ring no one else has. A very special gift for yourself or a loved one who wishes to carry trust in God.",
         [
           "• Material: Silver",
           "• Stone: Agate",
@@ -1207,8 +1208,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "As it bears a sacred inscription, we kindly ask that you remove the piece before entering the restroom.",
       ].join("\n\n"),
       es: [
-        "En el ágata de este anillo de colección firmado por Veysel Usta figuran palabras de la aleya 44 de la sura Al-Mu'min, «وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ»: «Confío mi asunto a Alá». La piedra está trabajada a mano por el maestro y la montura lleva grabado tradicional a buril.",
-        "De este anillo solo existe uno. Un regalo muy especial para quien desea llevar consigo la confianza en Dios.",
+        "Este anillo de plata con ágata hecho a mano, con palabras de la aleya 44 de la sura Al-Mu'min, es la pieza única de la colección especial firmada por Veysel Usta. En el ágata figuran palabras de la aleya, «وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ»: «Confío mi asunto a Alá». La piedra está trabajada a mano por el maestro y la montura lleva grabado tradicional a buril.",
+        "De este anillo solo existe uno, sin otro igual: quien lo lleve tendrá un anillo que nadie más posee. Un regalo muy especial para usted o para un ser querido que desee llevar consigo la confianza en Dios.",
         [
           "• Material: Plata",
           "• Piedra: Ágata",
@@ -1219,8 +1220,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Al llevar una inscripción sagrada, le rogamos que se quite la pieza antes de entrar al baño.",
       ].join("\n\n"),
       de: [
-        "Auf dem Achat dieses von Veysel Usta signierten Sammlerrings stehen Worte aus Vers 44 der Sure Al-Mu'min, „وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ“: „Ich stelle meine Angelegenheit Allah anheim.“ Der Stein ist von Hand bearbeitet, die Fassung mit traditioneller Stichelgravur verziert.",
-        "Diesen Ring gibt es nur ein einziges Mal. Ein ganz besonderes Geschenk für alle, die Gottvertrauen bei sich tragen möchten.",
+        "Dieser handgefertigte Silberring mit Achat und Worten aus Vers 44 der Sure Al-Mu'min ist ein Einzelstück aus der von Veysel Usta signierten Sonderkollektion. Auf dem Achat stehen Worte aus dem Vers, „وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ“: „Ich stelle meine Angelegenheit Allah anheim.“ Der Stein ist vom Meister von Hand bearbeitet, die Fassung mit traditioneller Stichelgravur verziert.",
+        "Diesen Ring gibt es nur ein einziges Mal, ein zweites Exemplar existiert nicht: Wer ihn trägt, besitzt einen Ring, den sonst niemand hat. Ein ganz besonderes Geschenk für Sie selbst oder einen geliebten Menschen, der Gottvertrauen bei sich tragen möchte.",
         [
           "• Material: Silber",
           "• Stein: Achat",
@@ -1231,8 +1232,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Da das Stück eine heilige Inschrift trägt, bitten wir Sie, es vor dem Betreten der Toilette abzulegen.",
       ].join("\n\n"),
       ar: [
-        "على عقيق هذا الخاتم المميّز بتوقيع المعلّم فيصل كُتب من الآية 44 من سورة غافر: ﴿وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ﴾. الحجر مشغول بيد المعلّم، والبدن مزيّن بالنقش اليدوي التقليدي.",
-        "هذا الخاتم قطعة وحيدة لا مثيل لها: هدية خاصة جدًا لمن يرغب في أن يحمل معنى التوكّل في يده.",
+        "خاتم فضة بحجر العقيق مصنوع يدويًا ومنقوش عليه من الآية 44 من سورة غافر، وهو قطعة وحيدة من المجموعة الخاصة بتوقيع المعلّم فيصل. كُتب على حجر العقيق: ﴿وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ﴾. الحجر مشغول بيد المعلّم، والبدن مزيّن بالنقش اليدوي التقليدي.",
+        "هذا الخاتم قطعة وحيدة لا مثيل لها، ومن يقتنيه يملك خاتمًا لا يملكه أحد سواه. هدية خاصة جدًا لك أو لمن تحب ممن يرغب في أن يحمل معنى التوكّل في يده.",
         [
           "• المادة: فضة",
           "• الحجر: عقيق",
@@ -1243,8 +1244,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "نظرًا لاحتواء القطعة على كتابة مباركة، نرجو خلعها قبل دخول دورة المياه.",
       ].join("\n\n"),
       ru: [
-        "На агате этого коллекционного кольца с подписью мастера Вейселя — слова из 44-го аята суры «аль-Мумин»: «وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ», «Я вверяю своё дело Аллаху». Камень обработан мастером вручную, оправа украшена традиционной ручной гравировкой.",
-        "Такое кольцо только одно. Особенный подарок тем, кто хочет носить с собой упование на Бога.",
+        "Это серебряное кольцо ручной работы с агатом и словами из 44-го аята суры «аль-Мумин» — единственный экземпляр из особой коллекции с подписью мастера Вейселя. На агате — слова из аята: «وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ», «Я вверяю своё дело Аллаху». Камень обработан мастером вручную, оправа украшена традиционной ручной гравировкой.",
+        "Такое кольцо только одно, второго не существует: его владелец носит кольцо, которого нет больше ни у кого. Особенный подарок себе или близкому человеку, который хочет носить с собой упование на Бога.",
         [
           "• Материал: серебро",
           "• Камень: агат",
