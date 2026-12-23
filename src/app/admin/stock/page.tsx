@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Boxes, Plus, Minus, Trash2, AlertCircle, Loader2, Save, FlaskConical, CheckCircle2 } from "lucide-react";
 import { Product, StockGroup } from "@/types";
 import { subscribeProducts } from "@/services/productService";
+import { productCode } from "@/lib/productCode";
 import {
   useStockGroups,
   saveStockGroup,
@@ -263,10 +264,26 @@ export default function AdminStockPage() {
 
               <div className="mt-3 pt-3 border-t border-panel-800">
                 {items.length ? (
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                     {items.map((p) => (
-                      <li key={p.id} className="text-xs px-2.5 py-1 rounded-lg bg-panel-800 text-panel-200 max-w-[260px] truncate">
-                        {p.title}
+                      <li key={p.id}>
+                        <a href={`/product/${p.id}`} target="_blank" rel="noreferrer" title={p.title} className="block group">
+                          {p.images?.[0] ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={p.images[0]}
+                              alt={p.title}
+                              loading="lazy"
+                              className="w-full aspect-square object-cover rounded-xl bg-panel-800 border border-panel-700 group-hover:border-brass-500 transition"
+                            />
+                          ) : (
+                            <span className="w-full aspect-square rounded-xl bg-panel-800 border border-panel-700 flex items-center justify-center text-xs text-panel-500">
+                              Görsel yok
+                            </span>
+                          )}
+                          {productCode(p) && <span className="block mt-1.5 text-[11px] font-bold text-brass-300 tabular-nums">{productCode(p)}</span>}
+                          <span className="block text-xs text-panel-200 line-clamp-2">{p.title}</span>
+                        </a>
                       </li>
                     ))}
                   </ul>
