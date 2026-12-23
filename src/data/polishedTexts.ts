@@ -1545,8 +1545,8 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   // Osmanbey model (VU-1214): double-headed Seljuk eagle on octagonal red Khorasan agate, star-shaped setting, 23.5 g.
   // Same model as vu-etsy-011. The owner asked for the history to be researched (TDV İslâm Ansiklopedisi, "Arma")
   "vu-prod-1797760748340": {
-    version: 1,
-    at: "2026-12-20T13:30:00+03:00",
+    version: 2,
+    at: "2026-12-23T09:00:00+03:00",
     title: {
       tr: "Osmanbey Model Selçuklu Çift Başlı Kartal İşlemeli Kızıl Horasan Akik Taşlı El İşçiliği 925 Ayar Gümüş Erkek Yüzüğü",
       en: "Osmanbey Men's Ring in 925 Silver, Seljuk Double-Headed Eagle on Red Khorasan Agate, Handcrafted",
@@ -1557,9 +1557,9 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
     },
     description: {
       tr: [
-        "Kızıl Horasan akik taşlı, el işçiliği 925 ayar gümüş erkek yüzüğü: Osmanbey modelinin sekizgen taşına Selçuklu'nun çift başlı kartalı işlenmiştir. Taşın altındaki gümüş kasa sekiz köşeli yıldız biçimindedir, yüzüğün gövdesini ise kıvrımlı nakışlar sarar.",
-        "Çift başlı kartal, Anadolu Selçuklularının sikkelerinde, çinilerinde ve taş süslemelerinde arma olarak yer almış, gücün ve hâkimiyetin simgesi sayılmıştır. Osmanbey modeli, Türklerin Anadolu'daki köklü geçmişinden ve ilk Osmanlı beylerinin yüzüklerinden ilham alır.",
-        "Tarihine gönülden bağlı olanlar için gösterişli bir yüzük; babaya, eşe, dosta ya da kendinize verebileceğiniz anlamlı bir hediye.",
+        "Kızıl Horasan akik taşlı, el işçiliği 925 ayar gümüş erkek yüzüğü: Osmanbey modelinin sekizgen taşına Selçuklu'nun çift başlı kartalı işlenmiştir. Taşı, sekiz köşeli yıldız biçiminde bir gümüş kasa taşır; yüzüğün iki yanını ve gövdesini ustanın elinden çıkan kıvrımlı nakışlar sarar.",
+        "Çift başlı kartal, Türklerin Anadolu'ya geldiklerinde kurdukları Selçuklu Devleti'nin armasıdır. Sikkelerde, çinilerde ve taş süslemelerde yer almış, gücün ve hâkimiyetin simgesi sayılmıştır. Aynı arma, Osmanlı'nın ilk dönemlerinde beylerin taktığı yüzüklerde de görülür; Osmanbey modeli bu köklü mirastan ilham alır.",
+        "Kızıl akiğin derin rengi gümüşün parıltısıyla buluştuğunda elde hem göz alıcı hem ağırbaşlı bir duruş ortaya çıkar. Tarihine gönülden bağlı olanlar için; babaya, eşe, dosta ya da kendinize verebileceğiniz anlamlı bir hediye.",
         [
           "• Malzeme: 925 ayar gümüş",
           "• Taş: Kızıl Horasan akik, sekizgen",
@@ -1571,9 +1571,9 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Taş ve işleme kişiye özel yapılabilir; detaylar için bizimle iletişime geçin.",
       ].join("\n\n"),
       en: [
-        "A handcrafted 925 sterling silver men's ring set with red Khorasan agate: the octagonal stone of the Osmanbey model is engraved with the double-headed eagle of the Seljuks. The silver setting beneath the stone is shaped like an eight-pointed star, and flowing ornament wraps the body of the ring.",
-        "The double-headed eagle appeared as an emblem on the coins, tiles and stone carvings of the Anatolian Seljuks and was regarded as a symbol of power and sovereignty. The Osmanbey model is inspired by the deep-rooted past of the Turks in Anatolia and by the rings of the first Ottoman beys.",
-        "A striking ring for those devoted to history, and a meaningful gift for a father, a husband, a friend or yourself.",
+        "A handcrafted 925 sterling silver men's ring set with red Khorasan agate: the octagonal stone of the Osmanbey model is engraved with the double-headed eagle of the Seljuks. The stone rests on a silver setting shaped like an eight-pointed star, and flowing ornament worked by the master’s hand wraps both sides and the body of the ring.",
+        "The double-headed eagle is the emblem of the Seljuk State, founded when the Turks came to Anatolia. It appeared on coins, tiles and stone carvings and was regarded as a symbol of power and sovereignty. The same emblem is also seen on the rings worn by the beys in the early Ottoman period, and the Osmanbey model draws its inspiration from this deep-rooted heritage.",
+        "Where the deep colour of red agate meets the shine of silver, the ring gains a presence that is both striking and dignified. For those devoted to their history, it is a meaningful gift for a father, a husband, a friend or yourself.",
         [
           "• Material: 925 sterling silver",
           "• Stone: Red Khorasan agate, octagonal",
@@ -1585,9 +1585,9 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "The stone and engraving can be personalised; contact us for details.",
       ].join("\n\n"),
       es: [
-        "Anillo de hombre en plata de ley 925 hecho a mano con ágata roja de Jorasán: la piedra octogonal del modelo Osmanbey lleva grabada el águila bicéfala de los selyúcidas. El engaste de plata bajo la piedra tiene forma de estrella de ocho puntas y unos adornos ondulantes envuelven el cuerpo del anillo.",
-        "El águila bicéfala apareció como emblema en las monedas, los azulejos y las tallas en piedra de los selyúcidas de Anatolia, y se consideraba símbolo de poder y soberanía. El modelo Osmanbey se inspira en el arraigado pasado de los turcos en Anatolia y en los anillos de los primeros beyes otomanos.",
-        "Un anillo imponente para los amantes de la historia y un regalo lleno de significado para un padre, un esposo, un amigo o para usted mismo.",
+        "Anillo de hombre en plata de ley 925 hecho a mano con ágata roja de Jorasán: la piedra octogonal del modelo Osmanbey lleva grabada el águila bicéfala de los selyúcidas. La piedra descansa sobre un engaste de plata en forma de estrella de ocho puntas, y unos adornos ondulantes trabajados a mano por el maestro envuelven los laterales y el cuerpo del anillo.",
+        "El águila bicéfala es el emblema del Estado selyúcida, fundado cuando los turcos llegaron a Anatolia. Apareció en monedas, azulejos y tallas en piedra, y se consideraba símbolo de poder y soberanía. El mismo emblema se ve también en los anillos que llevaban los beyes en los primeros tiempos otomanos, y el modelo Osmanbey se inspira en este arraigado legado.",
+        "Cuando el color profundo del ágata roja se une al brillo de la plata, el anillo luce una presencia a la vez llamativa y señorial. Para quienes sienten un profundo apego por su historia, es un regalo lleno de significado para un padre, un esposo, un amigo o para usted mismo.",
         [
           "• Material: Plata de ley 925",
           "• Piedra: Ágata roja de Jorasán, octogonal",
@@ -1599,9 +1599,9 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "La piedra y el grabado pueden personalizarse; contáctenos para más detalles.",
       ].join("\n\n"),
       de: [
-        "Handgefertigter Herrenring aus 925er Sterlingsilber mit rotem Chorasan-Achat: In den achteckigen Stein des Modells Osmanbey ist der Doppeladler der Seldschuken graviert. Die Silberfassung unter dem Stein hat die Form eines achtzackigen Sterns, geschwungene Ornamente umgeben den Ringkörper.",
-        "Der Doppeladler erschien als Wappen auf Münzen, Fliesen und Steinreliefs der anatolischen Seldschuken und galt als Sinnbild von Macht und Herrschaft. Das Modell Osmanbey ist von der tief verwurzelten Vergangenheit der Türken in Anatolien und von den Ringen der ersten osmanischen Beys inspiriert.",
-        "Ein eindrucksvoller Ring für alle, denen Geschichte am Herzen liegt, und ein bedeutungsvolles Geschenk für den Vater, den Ehemann, einen Freund oder sich selbst.",
+        "Handgefertigter Herrenring aus 925er Sterlingsilber mit rotem Chorasan-Achat: In den achteckigen Stein des Modells Osmanbey ist der Doppeladler der Seldschuken graviert. Der Stein ruht auf einer Silberfassung in Form eines achtzackigen Sterns, geschwungene, von Meisterhand gearbeitete Ornamente umgeben beide Seiten und den Ringkörper.",
+        "Der Doppeladler ist das Wappen des Seldschukenstaates, den die Türken bei ihrer Ankunft in Anatolien gründeten. Er erschien auf Münzen, Fliesen und Steinreliefs und galt als Sinnbild von Macht und Herrschaft. Dasselbe Wappen findet sich auch auf den Ringen, die die Beys in der frühen osmanischen Zeit trugen; das Modell Osmanbey schöpft aus diesem tief verwurzelten Erbe.",
+        "Wenn die tiefe Farbe des roten Achats auf den Glanz des Silbers trifft, entsteht ein zugleich auffälliger und würdevoller Auftritt. Für alle, denen ihre Geschichte am Herzen liegt, ist er ein bedeutungsvolles Geschenk für den Vater, den Ehemann, einen Freund oder sich selbst.",
         [
           "• Material: 925er Sterlingsilber",
           "• Stein: Roter Chorasan-Achat, achteckig",
@@ -1613,9 +1613,9 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "Stein und Gravur können individuell gestaltet werden; sprechen Sie uns gerne an.",
       ].join("\n\n"),
       ar: [
-        "خاتم رجالي من الفضة عيار 925 مصنوع يدويًا بحجر العقيق الخراساني الأحمر: نُقش على الحجر المثمّن في موديل «عثمان بك» النسر السلجوقي ذو الرأسين. قاعدة الحجر الفضية على شكل نجمة ثمانية، وتحيط بجسم الخاتم زخارف منحنية.",
-        "ظهر النسر ذو الرأسين شعارًا على نقود سلاجقة الأناضول وخزفهم وزخارفهم الحجرية، وعُدّ رمزًا للقوة والسيادة. يستلهم موديل «عثمان بك» الماضي العريق للأتراك في الأناضول وخواتم أوائل البكوات العثمانيين.",
-        "خاتم لافت لمحبي التاريخ، وهدية ذات معنى للأب أو الزوج أو الصديق أو لنفسك.",
+        "خاتم رجالي من الفضة عيار 925 مصنوع يدويًا بحجر العقيق الخراساني الأحمر: نُقش على الحجر المثمّن في موديل «عثمان بك» النسر السلجوقي ذو الرأسين. يستقر الحجر على قاعدة فضية على شكل نجمة ثمانية، وتحيط بجانبي الخاتم وجسمه زخارف منحنية من صنع يد المعلّم.",
+        "النسر ذو الرأسين هو شعار الدولة السلجوقية التي أسسها الأتراك حين قدموا إلى الأناضول. ظهر على النقود والخزف والزخارف الحجرية، وعُدّ رمزًا للقوة والسيادة. ويُرى الشعار نفسه أيضًا على الخواتم التي كان يلبسها البكوات في العهد العثماني الأول، ومن هذا الإرث العريق يستلهم موديل «عثمان بك».",
+        "حين يلتقي اللون العميق للعقيق الأحمر ببريق الفضة، يكتسب الخاتم حضورًا لافتًا ووقورًا في آن واحد. هدية ذات معنى لمن يعتز بتاريخه: للأب أو الزوج أو الصديق أو لنفسك.",
         [
           "• الخامة: فضة عيار 925",
           "• الحجر: عقيق خراساني أحمر مثمّن",
@@ -1627,9 +1627,9 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
         "يمكن تخصيص الحجر والنقش حسب الطلب؛ تواصل معنا لمزيد من التفاصيل.",
       ].join("\n\n"),
       ru: [
-        "Мужское кольцо ручной работы из серебра 925 пробы с красным хорасанским агатом: на восьмиугольном камне модели «Османбей» выгравирован двуглавый орёл сельджуков. Серебряная оправа под камнем выполнена в форме восьмиконечной звезды, а корпус кольца украшают плавные узоры.",
-        "Двуглавый орёл изображался как герб на монетах, изразцах и каменных рельефах анатолийских сельджуков и считался символом силы и власти. Модель «Османбей» вдохновлена давней историей тюрок в Анатолии и кольцами первых османских беев.",
-        "Выразительное кольцо для тех, кому дорога история, и значимый подарок отцу, мужу, другу или самому себе.",
+        "Мужское кольцо ручной работы из серебра 925 пробы с красным хорасанским агатом: на восьмиугольном камне модели «Османбей» выгравирован двуглавый орёл сельджуков. Камень покоится на серебряной оправе в форме восьмиконечной звезды, а бока и корпус кольца украшают плавные узоры, выполненные руками мастера.",
+        "Двуглавый орёл — герб Сельджукского государства, основанного тюрками после прихода в Анатолию. Он изображался на монетах, изразцах и каменных рельефах и считался символом силы и власти. Тот же герб встречается и на кольцах, которые носили беи в ранний османский период; модель «Османбей» вдохновлена этим давним наследием.",
+        "Когда глубокий цвет красного агата встречается с блеском серебра, кольцо обретает одновременно яркий и благородный облик. Значимый подарок для тех, кому дорога своя история: отцу, мужу, другу или самому себе.",
         [
           "• Материал: Серебро 925 пробы",
           "• Камень: Красный хорасанский агат, восьмиугольный",
