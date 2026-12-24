@@ -3,10 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
-import { Order } from "@/types";
+import { Order, Product } from "@/types";
 import { getOrderById } from "@/services/orderService";
 import { useLanguage } from "@/context/LanguageContext";
 import { cardPaymentStatus, startCardPayment } from "@/lib/cardPayment";
+import OrderContract from "@/components/legal/OrderContract";
+import { SALES_TEXT } from "@/data/legal/sales";
+import { translateProduct } from "@/i18n/productTranslations";
 import Link from "next/link";
 import { 
   CheckCircle2, 
@@ -151,11 +154,11 @@ export default function OrderSuccessPage() {
               </span>
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 font-bold capitalize">
-                  {order.status === "pending" ? t("status_pending") : order.status}
+                  {t(`status_${order.status}`)}
                 </span>
               </div>
               <p className="text-slate-500 mt-2">
-                Tarih: {new Date(order.createdAt).toLocaleString("tr-TR")}
+                {(SALES_TEXT[language] || SALES_TEXT.tr).date}: {new Date(order.createdAt).toLocaleString(language)}
               </p>
             </div>
           </div>
@@ -171,7 +174,9 @@ export default function OrderSuccessPage() {
                       <img src={item.image} alt={item.title} className="w-12 h-12 rounded-lg object-cover" />
                     )}
                     <div>
-                      <p className="font-semibold text-slate-900">{item.title}</p>
+                      <p className="font-semibold text-slate-900">
+                        {translateProduct({ id: item.productId, title: item.title, description: "" } as Product, language).title}
+                      </p>
                       {item.ringSize && (
                         <span className="text-[10px] text-amber-800 font-medium">{t("cart_ring_size")} {item.ringSize}</span>
                       )}
@@ -226,6 +231,17 @@ export default function OrderSuccessPage() {
               </button>
             </div>
           )}
+
+          <OrderContract
+            order={{
+              customer: order.customerInfo,
+              items: order.items,
+              total: order.totalAmount,
+              payment: order.paymentMethod === "kart" ? t("pay_card") : t("payment_cod"),
+              date: new Date(order.createdAt).toLocaleString(language),
+              orderNo: order.id,
+            }}
+          />
 
           <div className="pt-4 text-center">
             <Link

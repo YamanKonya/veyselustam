@@ -45,6 +45,11 @@ export default function Summary({ data, onMove }: { data: WorkshopData; onMove: 
         handQty += m.qty;
         handAmount += m.amount || 0;
         perCase[m.groupId] = (perCase[m.groupId] || 0) + m.qty;
+      } else if (m.type === "iade") {
+        // A returned ring is not a sale any more
+        handQty -= m.qty;
+        handAmount -= m.amount || 0;
+        perCase[m.groupId] = (perCase[m.groupId] || 0) - m.qty;
       } else if (m.type === "uretim") made += m.qty;
       else if (m.type === "dokum") {
         cast += m.qty;
@@ -58,7 +63,7 @@ export default function Summary({ data, onMove }: { data: WorkshopData; onMove: 
       for (const [gid, n] of Object.entries(o.stockDeductions?.groups || {})) perCase[gid] = (perCase[gid] || 0) + n;
     }
     const top = Object.entries(perCase)
-      .filter(([gid]) => data.groupById[gid])
+      .filter(([gid, n]) => n > 0 && data.groupById[gid])
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5);
     return { handQty, handAmount, onlineQty, onlineAmount, made, cast, castGrams: Math.round(castGrams), waste, top, orderCount: orders.length };
@@ -72,11 +77,12 @@ export default function Summary({ data, onMove }: { data: WorkshopData; onMove: 
   const pending = useMemo(() => pendingByCase(data.castOrders), [data.castOrders]);
   const money = useMemo(() => cashBalances(data.cash), [data.cash]);
   const uncollected = useMemo(() => {
+    if (!data.cashReady) return { count: 0, amount: 0 };
     const done = new Set(data.cash.filter((e) => e.source === "siparis").map((e) => e.refId));
     const since = new Date(Date.now() - 120 * 86400000).toISOString();
     const list = liveOrders(data.orders).filter((o) => o.createdAt >= since && o.id && !done.has(o.id));
     return { count: list.length, amount: list.reduce((n, o) => n + (o.totalAmount || 0), 0) };
-  }, [data.cash, data.orders]);
+  }, [data.cash, data.cashReady, data.orders]);
   const casterTotals = useMemo(() => {
     let has = 0;
     let owed = 0;

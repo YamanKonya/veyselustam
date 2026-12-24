@@ -16,8 +16,15 @@ import {
 } from "@/services/workshopService";
 import { btnPrimary, card, dateTime, inputCls, labelCls, liveOrders, WorkshopData } from "./shared";
 
-const today = () => new Date().toISOString().slice(0, 10);
-const monthKey = (iso: string) => iso.slice(0, 7);
+// Local time: with UTC, an entry made after midnight would fall on the day (or month) before
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => localDay(new Date());
+const monthKey = (iso: string) => localDay(new Date(iso)).slice(0, 7);
+
+/** Site orders older than this are not listed as "not collected" */
+const UNCOLLECTED_DAYS = 120;
+const UNCOLLECTED_ROWS = 30;
 
 export default function Money({ data, onError }: { data: WorkshopData; onError: (m: string) => void }) {
   const { cash } = data;
@@ -185,14 +192,17 @@ function Uncollected({ data, onError }: { data: WorkshopData; onError: (m: strin
   const [busy, setBusy] = useState<string | null>(null);
   const [account, setAccount] = useState<CashAccount>("banka");
   const collected = useMemo(() => new Set(data.cash.filter((e) => e.source === "siparis").map((e) => e.refId)), [data.cash]);
-  const since = new Date(Date.now() - 120 * 86400000).toISOString();
-  const list = liveOrders(data.orders).filter((o) => o.createdAt >= since && o.id && !collected.has(o.id));
-  if (list.length === 0) return null;
+  const since = new Date(Date.now() - UNCOLLECTED_DAYS * 86400000).toISOString();
+  const waiting = liveOrders(data.orders).filter((o) => o.id && !collected.has(o.id));
+  const list = waiting.filter((o) => o.createdAt >= since);
+  const old = waiting.length - list.length;
+  // Before the cash book is read every order would look unpaid
+  if (!data.cashReady || waiting.length === 0) return null;
 
   const collect = async (o: (typeof list)[number]) => {
     setBusy(o.id!);
     try {
-      await collectOrder(o, account);
+      if (!(await collectOrder(o, account))) onError("Bu siparişin parası deftere zaten girilmiş, ikinci kez yazılmadı.");
     } catch (err) {
       console.error(err);
       onError("Tahsilat yazılamadı.");
@@ -211,7 +221,7 @@ function Uncollected({ data, onError }: { data: WorkshopData; onError: (m: strin
         </select>
       </div>
       <ul className="mt-3 space-y-2">
-        {list.slice(0, 30).map((o) => (
+        {list.slice(0, UNCOLLECTED_ROWS).map((o) => (
           <li key={o.id} className="flex items-center gap-2 p-2 rounded-xl bg-panel-950 border border-panel-800">
             <div className="flex-1 min-w-0">
               <p className="text-sm text-panel-100 truncate">{o.items.map((i) => i.title).join(", ")}</p>
@@ -231,25 +241,32 @@ function Uncollected({ data, onError }: { data: WorkshopData; onError: (m: strin
           </li>
         ))}
       </ul>
+      {(list.length > UNCOLLECTED_ROWS || old > 0) && (
+        <p className="mt-2 text-[11px] text-panel-500">
+          {list.length > UNCOLLECTED_ROWS && `En yeni ${UNCOLLECTED_ROWS} sipariş gösteriliyor. `}
+          {old > 0 && `${UNCOLLECTED_DAYS} günden eski ${old} siparişin parası da deftere girilmemiş; onlar burada listelenmez.`}
+        </p>
+      )}
     </div>
   );
 }
 
 function EntryList({ entries, onError }: { entries: CashEntry[]; onError: (m: string) => void }) {
   const months = useMemo(() => Array.from(new Set(entries.map((e) => monthKey(e.at)))).sort().reverse(), [entries]);
-  const [month, setMonth] = useState(monthKey(new Date().toISOString()));
+  const [month, setMonth] = useState(today().slice(0, 7));
   const [type, setType] = useState<CashType | "all">("all");
   const list = entries.filter((e) => monthKey(e.at) === month && (type === "all" || e.type === type));
 
   const remove = async (e: CashEntry) => {
-    if (e.source === "satis" || e.source === "dokumcu") {
-      onError(
-        e.source === "satis"
-          ? "Bu kayıt bir elden satıştan geldi. Hareketler sekmesinden satışı geri alın, para kaydı da silinir."
-          : "Bu kayıt bir dökümcü ödemesinden geldi. Dökümcüler sekmesinde o cari kaydını silin."
-      );
-      return;
-    }
+    const owner: Partial<Record<NonNullable<CashEntry["source"]>, string>> = {
+      satis: "Bu kayıt bir elden satıştan veya iadeden geldi. Hareketler sekmesinden o hareketi geri alın, para kaydı da silinir.",
+      dokumcu: "Bu kayıt bir dökümcü ödemesinden geldi. Dökümcüler sekmesinde o cari kaydını silin.",
+      tedarikci:
+        "Bu kayıt bir tedarikçi ödemesinden geldi. Tedarikçiler sekmesinde o cari kaydını silin; mal gelirken ödendiyse Hareketler sekmesinden o alımı geri alın.",
+      is: "Bu kayıt teslim edilen bir işten geldi. İşler sekmesinde o işin teslimini geri alın, para kaydı da silinir.",
+    };
+    const msg = e.source && owner[e.source];
+    if (msg) return onError(msg);
     if (!window.confirm(`Bu kayıt silinsin mi?\n${e.category} · ${tl(e.amount)}`)) return;
     try {
       await deleteCashEntry(e.id);

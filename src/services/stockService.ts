@@ -3,14 +3,14 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  increment,
+  DocumentReference,
   onSnapshot,
   runTransaction,
   setDoc,
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { auth, db } from "@/lib/firebase";
-import { Order, Product, StockDeductions, StockGroup } from "@/types";
+import { Order, OrderStatus, Product, StockDeductions, StockGroup } from "@/types";
 
 // Shared stock pools: one ring case (e.g. "Sidre") sold with different stones.
 // Every product linked to a group sells from the group's stock.
@@ -18,11 +18,14 @@ import { Order, Product, StockDeductions, StockGroup } from "@/types";
 const GROUPS = "stockGroups";
 const PRODUCTS = "products";
 const ORDERS = "orders";
+/** Marks the records in "orders" that only carry stock amounts (see placeOrderWithStock) */
+export const STOCK_CLAIM = "stok";
 
 /* ---------- live group list (shared by every component) ---------- */
 
 let groupsCache: StockGroup[] = [];
 let groupsLoaded = false;
+let groupsFailed = false;
 const listeners = new Set<(groups: StockGroup[]) => void>();
 let unsubscribe: (() => void) | null = null;
 
@@ -36,23 +39,33 @@ const startListening = () => {
           .map((d) => ({ id: d.id, name: d.data().name ?? d.id, stock: Number(d.data().stock) || 0 }))
           .sort((a, b) => a.name.localeCompare(b.name, "tr"));
         groupsLoaded = true;
+        groupsFailed = false;
         listeners.forEach((l) => l(groupsCache));
       },
-      (err) => console.warn("Stock groups listener:", err)
+      (err) => {
+        // Firestore closes a failed listener: the next screen opens a new one
+        console.warn("Stock groups listener:", err);
+        unsubscribe = null;
+        groupsFailed = true;
+        listeners.forEach((l) => l(groupsCache));
+      }
     );
   } catch (err) {
     console.warn("Stock groups listener setup skipped:", err);
   }
 };
 
-/** Live list of stock groups; `loaded` is false until Firestore has answered. */
+/** Live list of stock groups; `loaded` is false until Firestore has answered,
+ *  `failed` is true when it could not be read. */
 export const useStockGroups = () => {
   const [groups, setGroups] = useState<StockGroup[]>(groupsCache);
   const [loaded, setLoaded] = useState(groupsLoaded);
+  const [failed, setFailed] = useState(groupsFailed);
   useEffect(() => {
     const onUpdate = (g: StockGroup[]) => {
       setGroups(g);
-      setLoaded(true);
+      setLoaded(groupsLoaded);
+      setFailed(groupsFailed);
     };
     listeners.add(onUpdate);
     startListening();
@@ -60,7 +73,7 @@ export const useStockGroups = () => {
       listeners.delete(onUpdate);
     };
   }, []);
-  return { groups, loaded };
+  return { groups, loaded, failed };
 };
 
 /**
@@ -112,13 +125,17 @@ interface CartLine {
 /**
  * Creates the order and takes its stock in a single Firestore transaction, so
  * either both happen or neither does. Firestore rules only let a customer lower
- * a stock count as part of creating a new order, by exactly that order's amount.
+ * a stock count as part of creating a new record in "orders", by exactly the amount
+ * written there. Products and cases are public and keep that record's id
+ * (lastOrderId), so it must never be the order itself: a separate record with only
+ * the amounts ("kind: stok") is written for it, and the order's own id stays secret.
  */
 export const placeOrderWithStock = async (
   lines: CartLine[],
   orderData: Omit<Order, "id" | "createdAt" | "stockDeductions">
 ): Promise<string> => {
   const orderRef = doc(collection(db, ORDERS));
+  const claimRef = doc(collection(db, ORDERS));
 
   await runTransaction(db, async (tx) => {
     // Current product docs decide grouping (the cart may hold an older copy)
@@ -168,20 +185,26 @@ export const placeOrderWithStock = async (
     for (const [gid, snap] of groupSnaps) {
       if (!(gid in groupQty)) continue;
       const stock = Number(snap.data()!.stock) || 0;
-      tx.update(doc(db, GROUPS, gid), { stock: stock - groupQty[gid], lastOrderId: orderRef.id });
+      tx.update(doc(db, GROUPS, gid), { stock: stock - groupQty[gid], lastOrderId: claimRef.id });
     }
     for (const [pid, qty] of Object.entries(productQty)) {
       const stock = Number(productSnaps.get(pid)!.data()!.stock) || 0;
-      tx.update(doc(db, PRODUCTS, pid), { stock: stock - qty, lastOrderId: orderRef.id });
+      tx.update(doc(db, PRODUCTS, pid), { stock: stock - qty, lastOrderId: claimRef.id });
     }
 
     const stockDeductions: StockDeductions = { groups: groupQty, products: productQty };
+    const createdAt = new Date().toISOString();
+    const tracked = Object.keys(groupQty).length + Object.keys(productQty).length > 0;
+    if (tracked) {
+      tx.set(claimRef, { kind: STOCK_CLAIM, status: "pending", userId: orderData.userId, createdAt, stockDeductions });
+    }
     tx.set(orderRef, {
       ...orderData,
       id: orderRef.id,
       status: "pending",
-      createdAt: new Date().toISOString(),
+      createdAt,
       stockDeductions,
+      claimId: tracked ? claimRef.id : "",
     });
   });
 
@@ -190,16 +213,40 @@ export const placeOrderWithStock = async (
 
 /* ---------- admin: give stock back when an order is cancelled ---------- */
 
-export const restockOrder = async (order: Order) => {
-  if (!order.id || order.restocked || !order.stockDeductions) return;
-  const { groups, products } = order.stockDeductions;
+/**
+ * Changes an order's status and moves its stock in the same transaction: cancelling
+ * gives the pieces back once, taking a cancelled order up again takes them again.
+ * Products or cases deleted since then are skipped.
+ */
+export const setOrderStatus = async (orderId: string, status: OrderStatus) => {
   await runTransaction(db, async (tx) => {
-    const orderRef = doc(db, ORDERS, order.id!);
+    const orderRef = doc(db, ORDERS, orderId);
     const fresh = await tx.get(orderRef);
-    if (!fresh.exists() || fresh.data().restocked) return;
-    for (const [gid, qty] of Object.entries(groups || {})) tx.update(doc(db, GROUPS, gid), { stock: increment(qty) });
-    for (const [pid, qty] of Object.entries(products || {})) tx.update(doc(db, PRODUCTS, pid), { stock: increment(qty) });
-    tx.update(orderRef, { restocked: true });
+    if (!fresh.exists()) throw new Error("no-order");
+    const order = fresh.data() as Order;
+    const giveBack = status === "cancelled" && !order.restocked;
+    const takeAgain = status !== "cancelled" && !!order.restocked;
+    const changes: { ref: DocumentReference; stock: number }[] = [];
+    if (order.stockDeductions && (giveBack || takeAgain)) {
+      const rows = [
+        ...Object.entries(order.stockDeductions.groups || {}).map(([id, qty]) => ({ id, ref: doc(db, GROUPS, id), qty })),
+        ...Object.entries(order.stockDeductions.products || {}).map(([id, qty]) => ({ id, ref: doc(db, PRODUCTS, id), qty })),
+      ];
+      for (const { id, ref, qty } of rows) {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) continue;
+        const now = Number(snap.data().stock) || 0;
+        const next = giveBack ? now + Number(qty) : now - Number(qty);
+        if (next < 0) throw new OutOfStockError(id, now);
+        changes.push({ ref, stock: next });
+      }
+    }
+    changes.forEach(({ ref, stock }) => tx.update(ref, { stock }));
+    tx.update(orderRef, {
+      status,
+      updatedAt: new Date().toISOString(),
+      ...(order.stockDeductions && (giveBack || takeAgain) ? { restocked: giveBack } : {}),
+    });
   });
 };
 
@@ -267,8 +314,10 @@ export const runSaleTest = async (product: Product, groupName?: string): Promise
   const p1 = await readStock(PRODUCTS, product.id);
 
   const orderSnap = await getDoc(doc(db, ORDERS, orderId));
-  await restockOrder({ id: orderId, ...(orderSnap.data() as Order) });
+  await setOrderStatus(orderId, "cancelled");
   await deleteDoc(doc(db, ORDERS, orderId));
+  const claimId = orderSnap.data()?.claimId;
+  if (claimId) await deleteDoc(doc(db, ORDERS, claimId));
 
   const g2 = gid ? await readStock(GROUPS, gid) : undefined;
   const p2 = await readStock(PRODUCTS, product.id);

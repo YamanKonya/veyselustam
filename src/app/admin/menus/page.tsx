@@ -5,7 +5,7 @@ import { LayoutList, AlertCircle } from "lucide-react";
 import { Product } from "@/types";
 import { subscribeProducts } from "@/services/productService";
 import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
-import { MENUS, MENU_LABELS, SUBMENU_LABELS, FilterId, inFilter, isSubMenu, subMenusOf, saveMenuSettings, useMenuSettings } from "@/lib/menus";
+import { MENUS, MENU_LABELS, SUBMENU_LABELS, FilterId, inFilter, isSubMenu, subMenusOf, saveMenuSetting, useMenuSettings } from "@/lib/menus";
 
 // Switch the header menus on and off. A menu with no products yet (e.g. brooches)
 // stays hidden until its pieces are added and it is ticked here.
@@ -31,7 +31,7 @@ export default function AdminMenusPage() {
     setSaving(id);
     setError("");
     try {
-      await saveMenuSettings({ ...enabled, [id]: !enabled[id] });
+      await saveMenuSetting(id, !enabled[id]);
     } catch (err: any) {
       setError(
         err?.code === "permission-denied"

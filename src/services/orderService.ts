@@ -1,7 +1,6 @@
 import { 
   collection, 
   addDoc, 
-  updateDoc, 
   doc, 
   getDoc, 
   getDocs, 
@@ -10,9 +9,46 @@ import {
   orderBy 
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { Order, OrderStatus } from "@/types";
+import { Order } from "@/types";
 
 const ORDERS_COLLECTION = "orders";
+
+// The document's own id always wins over an "id" saved inside it, or updates would miss.
+// Records that only carry stock amounts (stockService) are not orders. Anyone can write
+// to this collection, so a record without the basic parts is filled in, not trusted.
+const toOrders = (docs: { id: string; data: () => any }[]): Order[] =>
+  docs
+    .map((d) => ({ d, data: d.data() || {} }))
+    .filter(({ data }) => data.kind !== "stok")
+    .map(({ d, data }) => {
+      const info = data.customerInfo && typeof data.customerInfo === "object" ? data.customerInfo : {};
+      const text = (v: unknown) => (typeof v === "string" ? v : "");
+      return {
+        ...data,
+        id: d.id,
+        createdAt: text(data.createdAt),
+        totalAmount: Number(data.totalAmount) || 0,
+        customerInfo: {
+          fullName: text(info.fullName),
+          email: text(info.email),
+          phone: text(info.phone),
+          city: text(info.city),
+          district: text(info.district),
+          address: text(info.address),
+          notes: text(info.notes),
+        },
+        items: (Array.isArray(data.items) ? data.items : [])
+          .filter((i: unknown) => i && typeof i === "object")
+          .map((i: any) => ({
+            ...i,
+            productId: text(i.productId),
+            title: text(i.title),
+            image: text(i.image),
+            price: Number(i.price) || 0,
+            quantity: Number(i.quantity) || 0,
+          })),
+      } as Order;
+    });
 
 // Fallback in-memory store for orders
 let localOrdersStore: Order[] = [];
@@ -32,6 +68,7 @@ export const createOrder = async (
   // No silent fallback: an order that isn't in Firestore must not look placed
   const docRef = await addDoc(collection(db, ORDERS_COLLECTION), {
     ...newOrder,
+    claimId: "",
   });
   newOrder.id = docRef.id;
 
@@ -45,10 +82,7 @@ export const getOrders = async (): Promise<Order[]> => {
     const q = query(collection(db, ORDERS_COLLECTION), orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
     if (!querySnapshot.empty) {
-      const fetched = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Order[];
+      const fetched = toOrders(querySnapshot.docs);
       localOrdersStore = fetched;
       return fetched;
     }
@@ -60,25 +94,18 @@ export const getOrders = async (): Promise<Order[]> => {
 };
 
 // Real-time listener for orders
-export const subscribeOrders = (onUpdate: (orders: Order[]) => void) => {
+export const subscribeOrders = (onUpdate: (orders: Order[]) => void, onError?: (err: unknown) => void) => {
   try {
     const q = query(collection(db, ORDERS_COLLECTION), orderBy("createdAt", "desc"));
     return onSnapshot(
       q,
       (snapshot) => {
-        if (!snapshot.empty) {
-          const fetched = snapshot.docs.map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          })) as Order[];
-          localOrdersStore = fetched;
-          onUpdate(fetched);
-        } else {
-          onUpdate(localOrdersStore);
-        }
+        localOrdersStore = toOrders(snapshot.docs);
+        onUpdate(localOrdersStore);
       },
       (error) => {
         console.warn("Firestore orders subscription error, using local dataset:", error);
+        onError?.(error);
         onUpdate(localOrdersStore);
       }
     );
@@ -94,31 +121,11 @@ export const getOrderById = async (id: string): Promise<Order | null> => {
     const docRef = doc(db, ORDERS_COLLECTION, id);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
-      return { id: docSnap.id, ...docSnap.data() } as Order;
+      return { ...docSnap.data(), id: docSnap.id } as Order;
     }
   } catch (error) {
     console.warn("Firestore getOrderById fallback:", error);
   }
 
   return localOrdersStore.find((o) => o.id === id) || null;
-};
-
-// Update order status
-export const updateOrderStatus = async (
-  orderId: string,
-  status: OrderStatus
-): Promise<void> => {
-  try {
-    const orderRef = doc(db, ORDERS_COLLECTION, orderId);
-    await updateDoc(orderRef, {
-      status,
-      updatedAt: new Date().toISOString(),
-    });
-  } catch (error) {
-    console.warn("Firestore updateOrderStatus fallback:", error);
-  }
-
-  localOrdersStore = localOrdersStore.map((o) =>
-    o.id === orderId ? { ...o, status } : o
-  );
 };

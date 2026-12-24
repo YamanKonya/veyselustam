@@ -10,6 +10,8 @@ import { auth, db } from "@/lib/firebase";
 import { UserProfile } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { withLinks } from "@/components/legal/withLinks";
+import { LEGAL_UI } from "@/data/legal/ui";
 import AuthShell, { authField, authErrorKey, nextPath } from "@/components/auth/AuthShell";
 
 // Quick member sign-up: email, phone and password, nothing else.
@@ -23,7 +25,7 @@ export default function RegisterPage() {
   // keep ?next= when switching between sign-in and sign-up
   const [query, setQuery] = useState("");
   useEffect(() => setQuery(window.location.search), []);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { setUserProfile } = useAuth();
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -93,6 +95,15 @@ export default function RegisterPage() {
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           {loading ? t("reg_loading") : t("reg_button")}
         </button>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          {withLinks(LEGAL_UI[language].privacyNote, {
+            privacy: (
+              <Link href="/gizlilik" target="_blank" className="underline underline-offset-2 text-versace-gold-700">
+                {LEGAL_UI[language].privacy}
+              </Link>
+            ),
+          })}
+        </p>
       </form>
       <p className="mt-6 text-sm text-slate-500 text-center">
         {t("reg_have")}{" "}

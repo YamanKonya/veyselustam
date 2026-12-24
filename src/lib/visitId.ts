@@ -45,8 +45,34 @@ const readSource = (): VisitSource => {
 
 export type CurrentVisit = { sid: string; landing: boolean; src: VisitSource };
 
-/** The running visit, started if there is none. null when storage is blocked. */
+/** The visitor turned visit recording off on the privacy page (kept in this browser). */
+const OFF_KEY = "vu_no_track";
+
+export function trackingOff(): boolean {
+  try {
+    return localStorage.getItem(OFF_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function setTrackingOff(off: boolean) {
+  try {
+    if (off) {
+      localStorage.setItem(OFF_KEY, "1");
+      localStorage.removeItem(VISITOR_KEY);
+      localStorage.removeItem(VISIT_KEY);
+    } else {
+      localStorage.removeItem(OFF_KEY);
+    }
+  } catch {
+    /* storage blocked: nothing is recorded anyway */
+  }
+}
+
+/** The running visit, started if there is none. null when storage is blocked or recording is off. */
 export function currentVisit(): CurrentVisit | null {
+  if (trackingOff()) return null;
   try {
     let vid = localStorage.getItem(VISITOR_KEY);
     if (!vid || !/^[a-f0-9]{16}$/.test(vid)) {
@@ -67,6 +93,7 @@ export function currentVisit(): CurrentVisit | null {
 
 /** The running visit if one was already recorded (shopping events); never starts one. */
 export function runningVisit(): CurrentVisit | null {
+  if (trackingOff()) return null;
   try {
     const vid = localStorage.getItem(VISITOR_KEY);
     const visit = readVisit();

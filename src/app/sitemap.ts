@@ -18,8 +18,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await listSeoProducts();
   return [
     ...localized("/", { changeFrequency: "daily", priority: 1 }),
-    { url: `${SITE_URL}/gizlilik`, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/iade`, changeFrequency: "yearly", priority: 0.2 },
+    ...["/iletisim", "/iade", "/on-bilgilendirme", "/mesafeli-satis", "/gizlilik"].map((path) => ({
+      url: `${SITE_URL}${path}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
     ...products
       .filter((p) => p.id)
       .flatMap((p) => {

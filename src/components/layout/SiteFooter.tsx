@@ -4,29 +4,27 @@ import React from "react";
 import Link from "next/link";
 import { Phone, Instagram, MessageCircle, MapPin } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { SALES_TEXT } from "@/data/legal/sales";
 import { CONTACT, whatsappLink } from "@/lib/contact";
 
 export default function SiteFooter() {
-  const { t, localizedHref } = useLanguage();
+  const { t, language, localizedHref } = useLanguage();
+  const legal = SALES_TEXT[language] || SALES_TEXT.tr;
 
   const columns = [
     {
       title: t("footer_corp_title"),
       links: [
-        { label: t("footer_corp_about"), href: "/" },
-        { label: t("footer_corp_customer"), href: "/" },
-        { label: t("footer_corp_faq"), href: "/" },
+        { label: t("footer_corp_customer"), href: "/iletisim" },
         { label: t("footer_corp_privacy"), href: "/gizlilik" },
       ],
     },
     {
       title: t("footer_shopping_title"),
       links: [
-        { label: t("footer_shopping_distance"), href: "/" },
-        { label: t("footer_shopping_delivery"), href: "/" },
-        { label: t("footer_shopping_warranty"), href: "/" },
-        { label: t("footer_shopping_returns"), href: "/iade" },
-        { label: t("footer_shopping_bank"), href: "/" },
+        { label: t("footer_shopping_distance"), href: "/mesafeli-satis" },
+        { label: legal.preInfoTitle.toLocaleUpperCase(language), href: "/on-bilgilendirme" },
+        { label: t("footer_shopping_delivery"), href: "/iade" },
       ],
     },
     {
@@ -35,7 +33,6 @@ export default function SiteFooter() {
         { label: t("footer_membership_new"), href: "/register" },
         { label: t("footer_membership_login"), href: "/login" },
         { label: t("footer_membership_forgot"), href: "/login" },
-        { label: t("footer_membership_track"), href: "/" },
       ],
     },
   ];

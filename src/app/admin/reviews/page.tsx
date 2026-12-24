@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { MessageSquareQuote, Star, Check, Trash2, EyeOff, Loader2, AlertCircle, Plus } from "lucide-react";
+import { MessageSquareQuote, Star, Check, Trash2, EyeOff, AlertCircle } from "lucide-react";
 import { Product } from "@/types";
 import { subscribeProducts } from "@/services/productService";
 import { translateProduct } from "@/i18n/productTranslations";
@@ -10,10 +10,9 @@ import {
   fetchAllReviews,
   setReviewStatus,
   deleteReview,
-  addReviewAsAdmin,
+  hasBought,
   Review,
   ReviewSource,
-  REVIEW_LIMITS,
 } from "@/services/reviewService";
 
 const SOURCES: { id: ReviewSource; label: string }[] = [
@@ -39,15 +38,6 @@ export default function AdminReviewsPage() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<"pending" | "approved">("pending");
 
-  // manual add (a review a customer sent on WhatsApp, Instagram…)
-  const [pid, setPid] = useState("");
-  const [name, setName] = useState("");
-  const [rating, setRating] = useState(5);
-  const [text, setText] = useState("");
-  const [source, setSource] = useState<ReviewSource>("whatsapp");
-  const [date, setDate] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -79,11 +69,6 @@ export default function AdminReviewsPage() {
     const m = new Map(products.map((p) => [p.id, translateProduct(p, "tr").title] as const));
     return (id: string) => m.get(id) || id;
   }, [products]);
-  const options = useMemo(
-    () => products.filter((p) => p.id).map((p) => ({ id: p.id!, title: titleOf(p.id!) })).sort((a, b) => a.title.localeCompare(b.title, "tr")),
-    [products, titleOf]
-  );
-
   const flash = (m: string) => {
     setToast(m);
     setTimeout(() => setToast(""), 2500);
@@ -99,31 +84,22 @@ export default function AdminReviewsPage() {
     }
   };
 
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pid || name.trim().length < 2 || text.trim().length < 3 || !consent) return;
-    setSaving(true);
+  // the product page promises that every published review comes from a buyer
+  const approve = async (r: Review) => {
     try {
-      await addReviewAsAdmin({ productId: pid, name, rating, text, source, date: date ? new Date(date + "T12:00:00") : undefined });
-      setName("");
-      setText("");
-      setRating(5);
-      setDate("");
-      setConsent(false);
-      flash("Yorum yayınlandı");
-      setFilter("approved");
-      load();
+      if (!r.uid || !(await hasBought(r.uid, r.productId))) {
+        setError(`"${r.name}" adlı üyenin bu ürün için siparişi bulunamadı, yorum yayınlanmadı. Yalnızca ürünü siteden alanların yorumu yayınlanabilir.`);
+        return;
+      }
     } catch {
-      flash("Yorum eklenemedi");
-    } finally {
-      setSaving(false);
+      flash("Sipariş kontrol edilemedi, tekrar deneyin");
+      return;
     }
+    act(() => setReviewStatus(r.id, "approved"), "Yorum yayınlandı");
   };
 
   const shown = reviews.filter((r) => r.status === filter);
   const pendingCount = reviews.filter((r) => r.status === "pending").length;
-  const field = "w-full bg-panel-950 border border-panel-700 rounded-xl px-3 py-2.5 text-sm text-panel-100 placeholder:text-panel-500 focus:outline-none focus:border-brass-500";
-
   return (
     <div className="max-w-5xl space-y-6">
       <div>
@@ -131,7 +107,7 @@ export default function AdminReviewsPage() {
           <MessageSquareQuote className="w-6 h-6 text-brass-400" /> Yorumlar
         </h1>
         <p className="text-sm text-panel-400 mt-1">
-          Müşterilerin sitede yazdığı yorumlar onayınızdan sonra ürün sayfasında görünür. WhatsApp veya Instagram'dan gelen yorumları buradan ekleyebilirsiniz.
+          Müşterilerin sitede yazdığı yorumlar onayınızdan sonra ürün sayfasında görünür. Yalnızca ürünü siteden alan üyelerin yorumu yayınlanır; Onayla tuşu siparişi kendiliğinden kontrol eder.
         </p>
       </div>
 
@@ -140,68 +116,6 @@ export default function AdminReviewsPage() {
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> {error}
         </div>
       )}
-
-      <section className="bg-panel-900 border border-panel-800 rounded-2xl p-5">
-        <h2 className="text-sm font-bold text-panel-100 flex items-center gap-2 mb-4">
-          <Plus className="w-4 h-4 text-brass-400" /> WhatsApp / Instagram yorumu ekle
-        </h2>
-        <form onSubmit={add} className="grid gap-3 md:grid-cols-2">
-          <label className="md:col-span-2">
-            <span className="block text-xs font-semibold text-panel-300 mb-1.5">Ürün</span>
-            <select value={pid} onChange={(e) => setPid(e.target.value)} className={field} required>
-              <option value="">Ürün seçin…</option>
-              {options.map((o) => (
-                <option key={o.id} value={o.id}>{o.title}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="block text-xs font-semibold text-panel-300 mb-1.5">Müşterinin adı (ör. “Ahmet K.”)</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={REVIEW_LIMITS.name} className={field} required />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label>
-              <span className="block text-xs font-semibold text-panel-300 mb-1.5">Nereden geldi</span>
-              <select value={source} onChange={(e) => setSource(e.target.value as ReviewSource)} className={field}>
-                {SOURCES.map((s) => (
-                  <option key={s.id} value={s.id}>{s.label}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="block text-xs font-semibold text-panel-300 mb-1.5">Tarih</span>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />
-            </label>
-          </div>
-          <div className="md:col-span-2">
-            <span className="block text-xs font-semibold text-panel-300 mb-1.5">Puan</span>
-            <div className="flex gap-1" role="radiogroup" aria-label="Puan">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n}/5`} onClick={() => setRating(n)} className="p-1">
-                  <Star className={`w-6 h-6 ${n <= rating ? "fill-brass-400 text-brass-400" : "text-panel-600"}`} />
-                </button>
-              ))}
-            </div>
-          </div>
-          <label className="md:col-span-2">
-            <span className="block text-xs font-semibold text-panel-300 mb-1.5">Yorum (müşterinin yazdığı gibi)</span>
-            <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={REVIEW_LIMITS.text} rows={4} className={field} required />
-          </label>
-          <label className="md:col-span-2 flex items-start gap-2 text-sm text-panel-300">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
-            Müşteri bu yorumun adıyla sitede yayınlanmasına izin verdi ve yorumu değiştirmeden ekliyorum.
-          </label>
-          <div className="md:col-span-2">
-            <button
-              type="submit"
-              disabled={saving || !consent}
-              className="px-5 py-2.5 rounded-xl bg-brass-600 hover:bg-brass-500 text-white text-sm font-semibold disabled:opacity-50 inline-flex items-center gap-2"
-            >
-              {saving && <Loader2 className="w-4 h-4 animate-spin" />} Yorumu yayınla
-            </button>
-          </div>
-        </form>
-      </section>
 
       <section className="bg-panel-900 border border-panel-800 rounded-2xl p-5">
         <div role="group" aria-label="Yorum durumu" className="flex gap-2 mb-4">
@@ -235,7 +149,7 @@ export default function AdminReviewsPage() {
                   </div>
                   <div className="flex gap-1.5">
                     {r.status === "pending" ? (
-                      <button type="button" onClick={() => act(() => setReviewStatus(r.id, "approved"), "Yorum yayınlandı")}
+                      <button type="button" onClick={() => approve(r)}
                         className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white inline-flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" /> Onayla
                       </button>

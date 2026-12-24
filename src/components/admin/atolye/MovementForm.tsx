@@ -22,7 +22,7 @@ const HELP: Record<MovementType, string> = {
   alim: "Başka usta veya atölyeden hazır alınan model. Kasa stoğuna eklenir, tutarı tedarikçinin carisine yazılır.",
   uretim: "Taşı takılıp hazırlanan yüzük. Stok değişmez, ustam ne yapıldığını görür.",
   fire: "Bozulan, kırılan, kaybolan kasa. Stoktan düşer.",
-  iade: "Geri gelen yüzük. Stoğa eklenir.",
+  iade: "Geri gelen yüzük. Stoğa eklenir. Müşteriye para verdiyseniz tutarı da yazın, para defterinden düşer.",
   sayim: "Rafta sayılan gerçek adedi yazın. Fark defterde görünür.",
 };
 
@@ -45,6 +45,8 @@ export default function MovementForm({
   const [buyTouched, setBuyTouched] = useState(false);
   const [payFrom, setPayFrom] = useState<CashAccount | "">("");
   const [grams, setGrams] = useState<number | "">("");
+  const [gramsTouched, setGramsTouched] = useState(false);
+  const [refund, setRefund] = useState<number | "">("");
   const [amount, setAmount] = useState<number | "">("");
   const [amountTouched, setAmountTouched] = useState(false);
   const [channel, setChannel] = useState<SaleChannel>("dukkan");
@@ -73,6 +75,7 @@ export default function MovementForm({
   useEffect(() => {
     if (productId && !variants.some((p) => p.id === productId)) setProductId("");
     if (type === "sayim" && group) setQty(group.stock);
+    setGramsTouched(false);
     if (type === "dokum" && !casterId && preferredCasters.length === 1) setCasterId(preferredCasters[0].id);
     if (type === "alim" && !supplierId && wc?.supplierId) setSupplierId(wc.supplierId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -90,10 +93,11 @@ export default function MovementForm({
     setBuyTotal(wc?.buyPrice && qty ? Math.round(wc.buyPrice * Number(qty) * 100) / 100 : "");
   }, [type, wc?.buyPrice, qty, buyTouched]);
 
+  // Expected weight from the case's gram, until typed by hand
   useEffect(() => {
-    if (type === "dokum" && wc?.gram && qty && !grams) setGrams(Math.round(wc.gram * Number(qty) * 100) / 100);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type, qty, wc?.gram]);
+    if (type !== "dokum" || gramsTouched) return;
+    setGrams(wc?.gram && qty ? Math.round(wc.gram * Number(qty) * 100) / 100 : "");
+  }, [type, qty, wc?.gram, gramsTouched]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,18 +120,22 @@ export default function MovementForm({
             ? Number(amount)
             : type === "alim" && buyTotal !== ""
             ? Number(buyTotal)
+            : type === "iade" && refund !== ""
+            ? Number(refund)
             : undefined,
         supplier: type === "alim" ? data.suppliers.find((s) => s.id === supplierId) : undefined,
         payFrom: type === "alim" && payFrom ? payFrom : undefined,
         channel: type === "satis" ? channel : undefined,
-        payment: type === "satis" ? payment : undefined,
+        payment: type === "satis" || (type === "iade" && Number(refund) > 0) ? payment : undefined,
         note,
       });
       setDone(`${MOVEMENT_LABELS[type]} kaydedildi: ${caseLabel(group!, wc)}`);
-      setQty(1);
+      // After a count, "1" left in the box would be saved as the new stock by a second tap
+      setQty(type === "sayim" ? "" : 1);
       setNote("");
       setAmountTouched(false);
-      setGrams("");
+      setGramsTouched(false);
+      setRefund("");
       setBuyTouched(false);
     } catch (err) {
       console.error(err);
@@ -162,6 +170,7 @@ export default function MovementForm({
               key={t}
               type="button"
               onClick={() => {
+                if (type === "sayim" && t !== "sayim") setQty(1);
                 setType(t);
                 setDone("");
               }}
@@ -258,7 +267,10 @@ export default function MovementForm({
                 min={0}
                 step="0.01"
                 value={grams}
-                onChange={(e) => setGrams(e.target.value === "" ? "" : Number(e.target.value))}
+                onChange={(e) => {
+                  setGramsTouched(true);
+                  setGrams(e.target.value === "" ? "" : Number(e.target.value));
+                }}
                 className={inputCls}
               />
             </label>
@@ -352,6 +364,32 @@ export default function MovementForm({
               </label>
             </div>
           </>
+        )}
+
+        {type === "iade" && (
+          <div className="grid grid-cols-2 gap-3">
+            <label>
+              <span className={labelCls}>Geri verilen para (TL, varsa)</span>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={refund}
+                onChange={(e) => setRefund(e.target.value === "" ? "" : Number(e.target.value))}
+                className={inputCls}
+              />
+            </label>
+            <label>
+              <span className={labelCls}>Nasıl verildi</span>
+              <select value={payment} onChange={(e) => setPayment(e.target.value as PaymentMethod)} className={inputCls}>
+                {Object.entries(PAYMENT_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         )}
 
         <label className="block">

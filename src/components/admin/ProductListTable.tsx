@@ -62,6 +62,7 @@ const SORTS = [
 ] as const;
 type SortKey = (typeof SORTS)[number][0];
 const VIEW_DAYS = 90;
+const STATS_KEY = "vu_product_stats";
 
 interface ProductListTableProps {
   products: Product[];
@@ -88,9 +89,21 @@ export default function ProductListTable({
   const [showPassive, setShowPassive] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("edited"); // the piece worked on last is at the top
   // views (last 90 days) and pieces sold, per product id
+  // Counting them reads every visit, so it happens on request and is kept for a day.
   const [stats, setStats] = useState<{ views: Map<string, number>; sold: Map<string, number> } | null>(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   useEffect(() => {
-    Promise.all([fetchPageViews(VIEW_DAYS).catch(() => []), getOrders().catch(() => [])]).then(([views, orders]) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+      if (saved && Date.now() - saved.at < 24 * 3600 * 1000) setStats({ views: new Map(saved.views), sold: new Map(saved.sold) });
+    } catch {}
+  }, []);
+  const loadStats = async () => {
+    setStatsLoading(true);
+    setNotice(null);
+    try {
+      const [views, orders] = await Promise.all([fetchPageViews(VIEW_DAYS), getOrders()]);
       const v = new Map<string, number>();
       views.forEach((pv) => pv.productId && v.set(pv.productId, (v.get(pv.productId) || 0) + 1));
       const s = new Map<string, number>();
@@ -98,8 +111,16 @@ export default function ProductListTable({
         .filter((o) => o.status !== "cancelled")
         .forEach((o) => (o.items || []).forEach((it) => s.set(it.productId, (s.get(it.productId) || 0) + (Number(it.quantity) || 1))));
       setStats({ views: v, sold: s });
-    });
-  }, []);
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), views: Array.from(v), sold: Array.from(s) }));
+      } catch {}
+    } catch (err) {
+      console.error("Product stats:", err);
+      setNotice({ text: "Görüntülenme ve satış sayıları okunamadı. Biraz sonra tekrar deneyin.", error: true });
+    } finally {
+      setStatsLoading(false);
+    }
+  };
   const viewsOf = (p: Product) => stats?.views.get(p.id || "") || 0;
   const soldOf = (p: Product) => stats?.sold.get(p.id || "") || 0;
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -278,6 +299,8 @@ export default function ProductListTable({
       setDeleteConfirmProduct(null);
     } catch (error) {
       console.error("Error deleting product:", error);
+      setDeleteConfirmProduct(null);
+      setNotice({ text: `"${deleteConfirmProduct?.title ?? "Ürün"}" silinemedi, listede duruyor. İnterneti ve yönetici girişini kontrol edip tekrar deneyin.`, error: true });
     } finally {
       setDeletingId(null);
     }
@@ -296,13 +319,19 @@ export default function ProductListTable({
         isCampaign: product.isCampaign,
         category: product.category,
         stock: product.stock,
+        stockGroup: product.stockGroup,
+        memberPrice: product.memberPrice,
+        menus: product.menus,
+        submenus: product.submenus,
+        isActive: false, // hidden until the owner has edited the copy
         ringSize: [...(product.ringSize || [])],
         images: [...(product.images || [])],
       };
       await createProduct(clonedData);
-      onDeleteSuccess();
+      setNotice({ text: `"${product.title}" kopyalandı. Kopya gizli (pasif) duruyor; düzenleyip kendiniz yayına alın.` });
     } catch (err) {
       console.error("Error cloning product:", err);
+      setNotice({ text: "Ürün kopyalanamadı. Tekrar deneyin.", error: true });
     } finally {
       setCloningId(null);
     }
@@ -310,6 +339,19 @@ export default function ProductListTable({
 
   return (
     <div className="space-y-4">
+      {notice && (
+        <div
+          role={notice.error ? "alert" : "status"}
+          className={`p-3 rounded-xl text-sm border flex items-start justify-between gap-3 ${
+            notice.error ? "bg-red-950 border-red-800 text-red-300" : "bg-emerald-950 border-emerald-800 text-emerald-300"
+          }`}
+        >
+          <span>{notice.text}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Mesajı kapat">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
       {/* Search & Campaign Action Bar */}
       <div className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-x-4 gap-y-3 bg-panel-900 border border-panel-800 p-4 rounded-2xl shadow-lg">
         {/* Search: a row of its own, so the filters never squeeze it */}
@@ -371,6 +413,7 @@ export default function ProductListTable({
             value={sortKey}
             onChange={(e) => {
               setSortKey(e.target.value as SortKey);
+              if (/^(views|sold)_/.test(e.target.value) && !stats && !statsLoading) loadStats();
               setCurrentPage(1);
             }}
             aria-label="Sıralama"
@@ -380,6 +423,16 @@ export default function ProductListTable({
               <option key={key} value={key}>{label}</option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={loadStats}
+            disabled={statsLoading}
+            title={`Son ${VIEW_DAYS} günün görüntülenmelerini ve satışları sayar; sonuç bir gün saklanır`}
+            className="px-3 py-2.5 bg-panel-950 border border-panel-800 hover:border-brass-500/60 rounded-xl text-xs text-panel-300 inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60 transition"
+          >
+            {statsLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+            {stats ? "Sayıları yenile" : "Görüntülenme ve satış"}
+          </button>
         </div>
 
         {/* Ticks: Vitrin / Aktif / Pasif; they combine, none ticked = all pieces */}

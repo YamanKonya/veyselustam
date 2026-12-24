@@ -10,7 +10,7 @@ const fmtDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "—";
 
 const waLink = (phone: string) => {
-  let d = phone.replace(/\D/g, "");
+  let d = phone.replace(/\D/g, "").replace(/^00/, ""); // 0090533… → 90533…
   if (d.startsWith("0")) d = "9" + d; // 0533… → 90533…
   else if (d.length === 10) d = "90" + d; // 533… → 90533…
   return `https://wa.me/${d}`;
@@ -48,7 +48,7 @@ export default function AdminMembersPage() {
   const orderStats = useMemo(() => {
     const m = new Map<string, { count: number; total: number }>();
     for (const o of orders) {
-      if (!o.userId || o.userId === "guest_user") continue;
+      if (!o.userId || o.userId === "guest_user" || o.status === "cancelled") continue;
       const s = m.get(o.userId) || { count: 0, total: 0 };
       s.count += 1;
       s.total += Number(o.totalAmount) || 0;

@@ -19,12 +19,13 @@ import { useLanguage } from "@/context/LanguageContext";
 import { translateProduct } from "@/i18n/productTranslations";
 import { useRecentStore } from "@/store/useRecentStore";
 import ProductReviews from "@/components/product/ProductReviews";
-import MemberPrice, { forMember, MemberDiscountNote } from "@/components/product/MemberPrice";
+import MemberPrice, { forMember } from "@/components/product/MemberPrice";
 import { useAuth } from "@/context/AuthContext";
 import { productCode } from "@/lib/productCode";
 import { tryOnFor } from "@/data/tryOn";
 import RingTryOn from "@/components/product/RingTryOn";
-import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
+import { useProductSeed } from "@/components/product/ProductSeed";
+import { LEGAL_UI } from "@/data/legal/ui";
 import Link from "next/link";
 import { 
   ShoppingBag, 
@@ -49,6 +50,9 @@ import {
   ChevronRight
 } from "lucide-react";
 
+// The buyer picks the size; it is only filled in when there is a single one
+const onlySize = (p: Product | null) => (p?.ringSize?.length === 1 ? p.ringSize[0] : "");
+
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -56,15 +60,15 @@ export default function ProductDetailPage() {
   const { t, language, localizedHref } = useLanguage();
   const { price } = usePrice();
 
-  // Catalogue products render on the server straight away, so search engines (and
-  // the first paint) get the real title, description and photos, not a spinner.
-  // Firestore then refreshes it with the live data.
-  const seed = INITIAL_VEYSELUSTAM_PRODUCTS.find((p) => p.id === id) || null;
+  // The layout reads the stored product on the server, so search engines (and the
+  // first paint) get the real title, price and photos, not a spinner. Firestore then
+  // refreshes it with the live data.
+  const seed = useProductSeed();
   const [rawProduct, setProduct] = useState<Product | null>(seed);
   const product = rawProduct ? translateProduct(rawProduct, language) : null;
   const [loading, setLoading] = useState(!seed);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [selectedRingSize, setSelectedRingSize] = useState<string>(seed?.ringSize?.[0] || "");
+  const [selectedRingSize, setSelectedRingSize] = useState<string>(onlySize(seed));
   const [quantity, setQuantity] = useState(1);
   const [sizeError, setSizeError] = useState("");
   const [addedToCart, setAddedToCart] = useState(false);
@@ -82,12 +86,12 @@ export default function ProductDetailPage() {
     const show = (data: Product) => {
       setProduct(data);
       addRecentItem(data);
-      setSelectedRingSize((current) => current || data.ringSize?.[0] || "");
+      setSelectedRingSize((current) => current || onlySize(data));
       setLoading(false);
     };
 
-    // Render the local copy at once; Firestore can take seconds (or never answer offline)
-    const local = getLocalProductById(id);
+    // Without the server's copy, render the local one at once; Firestore can take seconds
+    const local = seed ? null : getLocalProductById(id);
     if (local) show(local);
 
     getProductById(id).then((data) => {
@@ -151,7 +155,7 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || !rawProduct) return;
 
     if (product.ringSize && product.ringSize.length > 0 && !selectedRingSize) {
       setSizeError(t("pd_select_size"));
@@ -159,7 +163,8 @@ export default function ProductDetailPage() {
     }
 
     setSizeError("");
-    addItem(forMember(product, !!user), selectedRingSize, quantity);
+    // Kept as saved, so the cart can show it in whichever language is chosen later
+    addItem(forMember(rawProduct, !!user), selectedRingSize, quantity);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2500);
   };
@@ -371,6 +376,9 @@ export default function ProductDetailPage() {
                   ))}
                 </div>
               )}
+              {images.some((src) => /-(velvet|slate|casket|scene)-/.test(src)) && (
+                <p className="text-xs text-slate-500 leading-relaxed">{LEGAL_UI[language].aiNote}</p>
+              )}
             </div>
 
             {/* Right Column: Product Details & Buying Actions */}
@@ -419,7 +427,6 @@ export default function ProductDetailPage() {
                         </span>
                       </div>
                       <div className="mt-1.5">
-                        <MemberDiscountNote productId={product.id} />
                       </div>
                     </div>
                   ) : (

@@ -241,6 +241,11 @@ function CaseDetail({
   const [minStock, setMinStock] = useState<number | "">(wc?.minStock ?? "");
   const [casterIds, setCasterIds] = useState<string[]>(wc?.casterIds || []);
   const [note, setNote] = useState(wc?.note || "");
+  // null = not touched, so a purchase recorded meanwhile is not overwritten
+  const [supplierEdit, setSupplierEdit] = useState<string | null>(null);
+  const [buyPriceEdit, setBuyPriceEdit] = useState<number | "" | null>(null);
+  const supplierId = supplierEdit ?? wc?.supplierId ?? "";
+  const buyPrice = buyPriceEdit ?? wc?.buyPrice ?? "";
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [linkQ, setLinkQ] = useState("");
@@ -270,7 +275,15 @@ function CaseDetail({
         minStock: minStock === "" ? undefined : Math.max(0, Math.floor(Number(minStock))),
         casterIds,
         note: note.trim(),
+        ...(supplierEdit !== null || buyPriceEdit !== null
+          ? {
+              supplierId: supplierId || undefined,
+              buyPrice: supplierId && buyPrice !== "" ? Number(buyPrice) : undefined,
+            }
+          : {}),
       });
+      setSupplierEdit(null);
+      setBuyPriceEdit(null);
       setCode(c);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -357,6 +370,36 @@ function CaseDetail({
           </div>
         )}
       </div>
+
+      {(data.suppliers.length > 0 || supplierId) && (
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label>
+            <span className={labelCls}>Tedarikçi (hazır alınıyorsa)</span>
+            <select value={supplierId} onChange={(e) => setSupplierEdit(e.target.value)} className={inputCls}>
+              <option value="">Yok, dökümcüden geliyor</option>
+              {supplierId && !data.suppliers.some((s) => s.id === supplierId) && <option value={supplierId}>Silinmiş tedarikçi</option>}
+              {data.suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {supplierId && (
+            <label>
+              <span className={labelCls}>Tane alış fiyatı (TL)</span>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={buyPrice}
+                onChange={(e) => setBuyPriceEdit(e.target.value === "" ? "" : Number(e.target.value))}
+                className={inputCls}
+              />
+            </label>
+          )}
+        </div>
+      )}
 
       <label className="block">
         <span className={labelCls}>Not</span>

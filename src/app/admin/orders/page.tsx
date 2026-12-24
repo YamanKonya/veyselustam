@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Order, OrderStatus } from "@/types";
-import { subscribeOrders, updateOrderStatus } from "@/services/orderService";
-import { restockOrder, useStockGroups } from "@/services/stockService";
-import { createJobsFromOrder, recordCardPayment, useJobs, useWorkshopCases } from "@/services/workshopService";
+import { subscribeOrders } from "@/services/orderService";
+import { OutOfStockError, setOrderStatus, useStockGroups } from "@/services/stockService";
+import { cancelOpenJobsForOrder, createJobsFromOrder, findOrderIncome, recordCardPayment, useJobs, useWorkshopCases } from "@/services/workshopService";
+import { matchesSearch } from "@/lib/search";
 import { cardPaymentStatus } from "@/lib/cardPayment";
-import { subscribeProducts } from "@/services/productService";
+import { describeFirestoreError, subscribeProducts } from "@/services/productService";
 import { Product } from "@/types";
 import { 
   ShoppingBag, 
@@ -29,6 +30,8 @@ import {
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [savingId, setSavingId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<string>("Hepsi");
   const [selectedOrderDetails, setSelectedOrderDetails] = useState<Order | null>(null);
@@ -95,7 +98,7 @@ export default function AdminOrdersPage() {
   // Card orders not yet marked paid: ask iyzico (through our server) once per visit;
   // a paid one is marked "Ödendi" and its money goes into the cash book (bank).
   const payChecked = useRef(new Set<string>());
-  const [payState, setPayState] = useState<Record<string, "checking" | "unpaid" | "error">>({});
+  const [payState, setPayState] = useState<Record<string, "checking" | "unpaid" | "error" | "refund">>({});
   useEffect(() => {
     const since = Date.now() - 14 * 86400000;
     const todo = orders.filter(
@@ -103,7 +106,6 @@ export default function AdminOrdersPage() {
         o.id &&
         o.paymentMethod === "kart" &&
         o.payment?.status !== "paid" &&
-        o.status !== "cancelled" &&
         new Date(o.createdAt).getTime() > since &&
         !payChecked.current.has(o.id)
     );
@@ -113,7 +115,9 @@ export default function AdminOrdersPage() {
       for (const o of todo) {
         setPayState((s) => ({ ...s, [o.id!]: "checking" }));
         const r = await cardPaymentStatus(o.id!);
-        if (r?.paid) {
+        if (r?.paid && o.status === "cancelled") {
+          setPayState((s) => ({ ...s, [o.id!]: "refund" })); // money taken, order cancelled
+        } else if (r?.paid) {
           try {
             await recordCardPayment(o, { paymentId: r.paymentId || "", paidPrice: r.paidPrice || o.totalAmount });
             setPayState((s) => {
@@ -140,29 +144,71 @@ export default function AdminOrdersPage() {
       return <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-950 border border-emerald-800 text-emerald-300">Kartla ödendi</span>;
     }
     const st = order.id ? payState[order.id] : undefined;
+    if (st === "refund") {
+      return <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-950 border border-red-800 text-red-300">İptal ama kart ödemesi alınmış: iade edin</span>;
+    }
+    if (order.status === "cancelled" && !st) return null;
     const label = st === "checking" ? "Kart: kontrol ediliyor" : st === "error" ? "Kart: kontrol edilemedi" : "Kart: ödenmedi";
     return <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-950 border border-amber-800 text-amber-300">{label}</span>;
   };
 
   useEffect(() => {
-    const unsubscribe = subscribeOrders((data) => {
-      setOrders(data);
-      setLoading(false);
-    });
+    const unsubscribe = subscribeOrders(
+      (data) => {
+        setOrders(data);
+        setLoading(false);
+      },
+      () => setLoadFailed(true)
+    );
 
     return () => unsubscribe();
   }, []);
 
   const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
+    const order = orders.find((o) => o.id === orderId);
+    if (!order || order.status === newStatus) return;
+    const name = order.customerInfo.fullName;
+    if (newStatus === "cancelled" && !confirm(`${name} siparişi iptal edilsin mi? Yüzükler stoğa geri eklenir.`)) return;
+    if (order.status === "cancelled" && !confirm(`${name} siparişi yeniden açılsın mı? Yüzükler stoktan tekrar düşülür.`)) return;
+    setSavingId(orderId);
+    setJobNotice(null);
     try {
-      await updateOrderStatus(orderId, newStatus);
-      // A cancelled order gives its rings/cases back to stock (once)
-      const order = orders.find((o) => o.id === orderId);
-      if (newStatus === "cancelled" && order) await restockOrder(order);
+      await setOrderStatus(orderId, newStatus);
+      if (newStatus === "cancelled") {
+        const notes: string[] = ["Sipariş iptal edildi, yüzükler stoğa geri eklendi."];
+        const closed = await cancelOpenJobsForOrder(orderId).catch(() => -1);
+        if (closed > 0) notes.push(`Atölye'deki ${closed} iş de kaldırıldı.`);
+        if (closed < 0) notes.push("Atölye'deki işleri kaldırılamadı, İşler sekmesinden kontrol edin.");
+        const income = await findOrderIncome(orderId).catch(() => []);
+        if (order.payment?.status === "paid") notes.push("Kartla ödenmişti: iadeyi iyzico panelinden yapın.");
+        if (income.length) notes.push("Parası Para defterinde duruyor: iade ettiyseniz gider olarak girin.");
+        setJobNotice({ text: notes.join(" "), error: closed < 0 });
+      }
     } catch (error) {
       console.error("Error updating order status:", error);
+      setJobNotice({
+        text:
+          error instanceof OutOfStockError
+            ? "Sipariş yeniden açılamadı: üründen stokta yeterince kalmamış. Önce stoğu düzeltin."
+            : `Durum kaydedilemedi, sipariş eski hâlinde kaldı. ${describeFirestoreError(error)}`,
+        error: true,
+      });
+    } finally {
+      setSavingId(null);
     }
   };
+
+  // The prices in an order come from the customer's browser: show the ones that are
+  // below what the site asks today
+  const priceDifferences = (order: Order) =>
+    order.items.flatMap((item) => {
+      const p = products.find((x) => x.id === item.productId);
+      if (!p) return products.length ? [`${item.title}: bu ürün sitede bulunamadı.`] : [];
+      const lowest = Math.min(p.price, p.memberPrice || Infinity);
+      return item.price < lowest
+        ? [`${item.title}: siparişte ${item.price.toLocaleString("tr-TR")} TL, sitede ${lowest.toLocaleString("tr-TR")} TL.`]
+        : [];
+    });
 
   const statusOptions: { value: OrderStatus; label: string; style: string }[] = [
     { value: "pending", label: "Bekliyor", style: "bg-brass-500/10 text-brass-400 border-brass-500/20" },
@@ -173,15 +219,15 @@ export default function AdminOrdersPage() {
   ];
 
   const filteredOrders = orders.filter((order) => {
-    const matchesSearch =
-      order.customerInfo.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customerInfo.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (order.id && order.id.toLowerCase().includes(searchTerm.toLowerCase()));
+    const digits = searchTerm.replace(/\D/g, "").replace(/^(0090|90|0)(?=5)/, "");
+    const found =
+      matchesSearch([order.customerInfo.fullName, order.customerInfo.city, order.id, ...order.items.map((i) => i.title)], searchTerm) ||
+      (digits.length >= 4 && order.customerInfo.phone.replace(/\D/g, "").includes(digits));
 
     const matchesStatus =
       selectedStatusFilter === "Hepsi" || order.status === selectedStatusFilter;
 
-    return matchesSearch && matchesStatus;
+    return found && matchesStatus;
   });
 
   return (
@@ -250,8 +296,16 @@ export default function AdminOrdersPage() {
         ) : filteredOrders.length === 0 ? (
           <div className="py-16 text-center text-panel-400 flex flex-col items-center gap-2">
             <ShoppingBag className="w-10 h-10 text-panel-600 mb-1" />
-            <p className="text-base font-semibold text-panel-300">Sipariş Bulunmuyor</p>
-            <p className="text-xs text-panel-500">Müşterileriniz sipariş oluşturduğunda burada listelenecektir.</p>
+            <p className="text-base font-semibold text-panel-300">
+              {loadFailed ? "Siparişler okunamadı" : orders.length ? "Aramaya uyan sipariş yok" : "Sipariş Bulunmuyor"}
+            </p>
+            <p className="text-xs text-panel-500">
+              {loadFailed
+                ? "Sipariş olmadığı anlamına gelmez. Yönetici girişini ve interneti kontrol edip sayfayı yenileyin."
+                : orders.length
+                ? "Arama yazısını veya statü filtresini değiştirin."
+                : "Müşterileriniz sipariş oluşturduğunda burada listelenecektir."}
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -295,6 +349,8 @@ export default function AdminOrdersPage() {
                       <td className="py-4 px-6">
                         <select
                           value={order.status}
+                          disabled={savingId === order.id}
+                          aria-label="Sipariş durumu"
                           onChange={(e) => order.id && handleStatusChange(order.id, e.target.value as OrderStatus)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border focus:outline-none bg-panel-950 cursor-pointer ${currentStatusConfig.style}`}
                         >
@@ -387,6 +443,15 @@ export default function AdminOrdersPage() {
                 ))}
               </div>
             </div>
+
+            {priceDifferences(selectedOrderDetails).length > 0 && (
+              <div role="alert" className="p-3 rounded-xl text-xs border bg-amber-950 border-amber-800 text-amber-300">
+                <p className="font-bold mb-1">Siparişteki fiyat, sitedeki bugünkü fiyattan farklı. Göndermeden önce kontrol edin:</p>
+                {priceDifferences(selectedOrderDetails).map((d) => (
+                  <p key={d}>{d}</p>
+                ))}
+              </div>
+            )}
 
             <div className="flex items-center justify-between gap-3">
               <div className="text-xs">{payBadge(selectedOrderDetails)}</div>

@@ -180,7 +180,7 @@ export default function Jobs({ data, onError, denied }: { data: WorkshopData; on
             const product = job.productId ? productById[job.productId] : undefined;
             const group = job.groupId ? data.groupById[job.groupId] : undefined;
             const due = dueState(job);
-            const short = group && job.status !== "teslim" && job.status !== "iptal" && group.stock < job.qty;
+            const short = group && job.status !== "teslim" && job.status !== "iptal" && !job.orderId && group.stock < job.qty;
             const busy = busyId === job.id;
             return (
               <li key={job.id} className={card}>
@@ -274,7 +274,11 @@ export default function Jobs({ data, onError, denied }: { data: WorkshopData; on
                       type="button"
                       disabled={busy}
                       onClick={() =>
-                        window.confirm("Teslim geri alınsın mı? Stok geri eklenir, para defterindeki kayıt silinir.") &&
+                        window.confirm(
+                          job.orderId
+                            ? "Teslim geri alınsın mı? İş “Yapıldı” durumuna döner. Site siparişi olduğu için stok ve para değişmez."
+                            : "Teslim geri alınsın mı? Stok geri eklenir, para defterindeki kayıt silinir."
+                        ) &&
                         run(job, () => undoJobDelivery(job))
                       }
                       className={btnGhost}
@@ -452,7 +456,10 @@ function JobForm({
           </label>
         </div>
 
-        {group && (
+        {group && job?.orderId && (
+          <p className="text-xs text-panel-400">Site siparişi: stok sipariş gelince düştü, teslimde tekrar düşmez.</p>
+        )}
+        {group && !job?.orderId && (
           <p className={`text-xs ${group.stock < Number(qty || 0) ? "text-red-300" : "text-panel-400"}`}>
             Bu kasadan elde {group.stock} adet var. Teslim edilince {Number(qty || 0)} adet stoktan düşer.
           </p>
@@ -595,7 +602,7 @@ function DeliverDialog({ data, job, onClose }: { data: WorkshopData; job: Worksh
         {job.orderId ? (
           <ul className="text-xs text-panel-300 space-y-1 list-disc ps-5">
             <li>Site siparişinden gelen iş: stok sipariş gelince zaten düştü, burada tekrar düşmez.</li>
-            <li>Siparişin parası Kasa sekmesindeki siparişlerde “Tahsil edildi” ile girilir.</li>
+            <li>Siparişin parası Para sekmesindeki siparişlerde “Tahsil edildi” ile girilir.</li>
           </ul>
         ) : (
         <>

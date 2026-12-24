@@ -40,6 +40,8 @@ export interface WorkshopData {
   ledger: CasterLedgerLine[];
   settings: WorkshopSettings;
   cash: CashEntry[];
+  /** false until the cash book is read without an error */
+  cashReady: boolean;
   jobs: WorkshopJob[];
   suppliers: Supplier[];
   supplierLedger: SupplierLedgerLine[];

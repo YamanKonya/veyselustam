@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     if (order.status === "cancelled") return fail("cancelled", 409);
     if (order.payment?.status === "paid") return fail("already_paid", 409);
     if (Date.now() - new Date(order.createdAt).getTime() > 3 * 86400000) return fail("expired", 409);
-    if (!Array.isArray(order.items) || order.items.length === 0) return fail("bad_order", 400);
+    if (!Array.isArray(order.items) || order.items.length === 0 || order.items.length > 20) return fail("bad_order", 400);
 
     // Prices must match the shop's current prices
     let sum = 0;
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
       const qty = Number(item.quantity);
       if (!Number.isInteger(qty) || qty < 1 || qty > 20) return fail("bad_order", 400);
       const product = await getStoredProductFresh(item.productId);
-      if (!product || !(product.price > 0) || Number(item.price) !== Number(product.price)) {
+      if (!product || product.isActive === false || !(product.price > 0) || Number(item.price) !== Number(product.price)) {
         return fail("price_changed", 409);
       }
       sum += product.price * qty;

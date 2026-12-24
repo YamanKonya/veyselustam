@@ -2812,7 +2812,7 @@ export const INITIAL_VEYSELUSTAM_PRODUCTS: Product[] = [
   {
     "id": "vu-prod-60",
     "title": "🕌 Kalem Suresi Taş Üzerine Yazılı | El Yapımı Hematit Taşlı Gümüş Yüzük | Nazardan Koruma,,,",
-    "description": "Veysel Usta imzalı bu özel koleksiyon yüzüğü, taş üzerine yazılmış “Ve ma huve illa zikrun lil alemin (وَمَا هُوَ اِلَّا ذِكْرٌ لِلْعَالَم۪ينَ)” ayetinden ilham alınarak hazırlanmıştır. Bu ayet, nazardan korunmak için özel olarak seçilmiştir. Yüzüğün taşı tamamen el yapımıdır ve usta tarafından işlenmiştir. Kasa kısmı,",
+    "description": "Veysel Usta imzalı bu özel koleksiyon yüzüğü, taş üzerine yazılmış “Ve ma huve illa zikrun lil alemin (وَمَا هُوَ اِلَّا ذِكْرٌ لِلْعَالَم۪ينَ)” ayetinden ilham alınarak hazırlanmıştır. Yüzüğün taşı tamamen el yapımıdır ve usta tarafından işlenmiştir. Kasa kısmı,",
     "price": 8200,
     "images": [
       "https://cdn.myikas.com/images/12b70023-d1d5-479c-951a-7f0a014982a9/9e389cb3-9682-40b6-b12d-0fc7c15e64e8/1080/ekran-alintisi-1.webp",
@@ -3273,7 +3273,7 @@ export const INITIAL_VEYSELUSTAM_PRODUCTS: Product[] = [
   {
     "id": "vu-ayn",
     "title": "Ayn Model Âl-i İmrân 27. Ayet Kazınmış Altıgen Akik Taşlı Gümüş Yüzük",
-    "description": "Altıgen Horasan akik taşın ortasında “Ayn” ve “Mim” harfleri yer alır; örnekte Azime ve Mustafa isimlerinin baş harfleridir ve sizin seçtiğiniz harflerle kişiye özel işlenebilir. Taşın çevresine sülüs hatla Âl-i İmrân Suresi'nin 27. ayeti kazınmıştır: “Geceyi gündüze katarsın, gündüzü geceye katarsın; ölüden diriyi çıkarırsın, diriden ölüyü çıkarırsın; dilediğine hesapsız rızık verirsin.” Ayet, gecenin ve gündüzün, hayatın ve rızkın tek sahibinin Allah olduğunu hatırlatır; bu yüzden bereket ve hayırlı rızık niyetiyle okunur.",
+    "description": "Altıgen Horasan akik taşın ortasında “Ayn” ve “Mim” harfleri yer alır; sizin seçtiğiniz harflerle kişiye özel işlenebilir. Taşın çevresine sülüs hatla Âl-i İmrân Suresi'nin 27. ayeti kazınmıştır: “Geceyi gündüze katarsın, gündüzü geceye katarsın; ölüden diriyi çıkarırsın, diriden ölüyü çıkarırsın; dilediğine hesapsız rızık verirsin.” Ayet, gecenin ve gündüzün, hayatın ve rızkın tek sahibinin Allah olduğunu hatırlatır; bu yüzden bereket ve hayırlı rızık niyetiyle okunur.",
     "price": 13700,
     "images": [
       "/images/products/ayn/ayn-1.jpg",

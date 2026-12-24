@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { firebaseConfig } from "@/lib/firebaseConfig";
+import { isAdminToken } from "@/lib/adminToken";
 import { toHorasanWording } from "@/lib/horasanWording";
 import type { PolishedText } from "@/lib/polishTypes";
 
@@ -34,20 +34,6 @@ Answer with JSON only, in exactly this shape:
 {"title":{"tr":"","en":"","es":"","de":"","ar":"","ru":""},"description":{"tr":"","en":"","es":"","de":"","ar":"","ru":""}}`;
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
-
-/** Firestore checks the sign-in token and the rules let a user read only their own
- *  admins document, so a 200 here means "signed in as an admin". */
-const isAdminToken = async (token: string) => {
-  try {
-    const uid = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).user_id;
-    if (typeof uid !== "string" || !/^[A-Za-z0-9]{10,128}$/.test(uid)) return false;
-    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/admins/${uid}`;
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-    return res.ok;
-  } catch {
-    return false;
-  }
-};
 
 const parseAnswer = (answer: string): PolishedText | null => {
   try {
@@ -93,7 +79,7 @@ export async function POST(request: Request) {
           generationConfig: { responseMimeType: "application/json" },
         }),
         cache: "no-store",
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) {
         quota = quota || res.status === 429;

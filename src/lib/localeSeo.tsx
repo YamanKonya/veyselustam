@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SALES_OPEN } from "@/lib/shop";
+import { ProductSeed } from "@/components/product/ProductSeed";
+import { Product } from "@/types";
 import { translateProduct } from "@/i18n/productTranslations";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, getSeoProduct, metaDescription, storeJsonLd } from "@/lib/seo";
 import { LOCALES, Locale, localizedPath } from "@/lib/locale";
@@ -97,6 +99,13 @@ export async function productMetadata(id: string, locale: Locale): Promise<Metad
   };
 }
 
+/** Sayfaya giden ürün: gizliyse hiç gitmez, yönetici notları ayıklanır. */
+const seedOf = (p: Product | null): Product | null => {
+  if (!p || p.isActive === false) return null;
+  const { brief, needsPolish, originalUrl, lastOrderId, ...shown } = p as Product & Record<string, unknown>;
+  return shown as unknown as Product;
+};
+
 /** Ürün sayfasının yapısal verisi (Product, Offer, BreadcrumbList) */
 export async function ProductSeoLayout({
   id,
@@ -108,7 +117,7 @@ export async function ProductSeoLayout({
   children: React.ReactNode;
 }) {
   const raw = await getSeoProduct(id);
-  const product = raw ? translateProduct(raw, locale) : null;
+  const product = raw && raw.isActive !== false ? translateProduct(raw, locale) : null;
   const path = `/product/${encodeURIComponent(id)}`;
   const jsonLd = product
     ? {
@@ -152,10 +161,10 @@ export async function ProductSeoLayout({
       {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumb]).replace(/</g, "\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumb]).replace(/</g, "\\u003c") }}
         />
       )}
-      {children}
+      <ProductSeed product={seedOf(raw)}>{children}</ProductSeed>
     </>
   );
 }

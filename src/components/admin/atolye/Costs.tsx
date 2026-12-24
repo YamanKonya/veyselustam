@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { productCode } from "@/lib/productCode";
 import { useSilverStore } from "@/store/useSilverStore";
-import { saveHasPrice, saveWorkshopCase, tl, variantCost } from "@/services/workshopService";
+import { saveHasPrice, saveStoneCost, saveWorkshopCase, tl, variantCost } from "@/services/workshopService";
 import { btnPrimary, card, caseLabel, dateTime, inputCls, labelCls, sortedGroups, Thumb, WorkshopData } from "./shared";
 
 type Sort = "margin" | "code";
@@ -46,14 +46,10 @@ export default function Costs({ data, onError }: { data: WorkshopData; onError: 
   }, [data, settings, sort]);
 
   const setStone = (gid: string, pid: string, v: string) => {
-    const wc = data.caseById[gid];
-    const stoneCosts = { ...(wc?.stoneCosts || {}) };
-    if (v === "") delete stoneCosts[pid];
-    else stoneCosts[pid] = Number(v);
-    saveWorkshopCase(gid, { stoneCosts }).catch(() => onError("Taş maliyeti kaydedilemedi."));
+    saveStoneCost(gid, pid, v === "" ? undefined : Number(v)).catch(() => onError("Taş maliyeti kaydedilemedi."));
   };
   const setExtra = (gid: string, v: string) =>
-    saveWorkshopCase(gid, { extraCost: v === "" ? 0 : Number(v) }).catch(() => onError("Kaydedilemedi."));
+    saveWorkshopCase(gid, { extraCost: v === "" ? undefined : Number(v) }).catch(() => onError("Kaydedilemedi."));
 
   const history = settings.hasPriceHistory || [];
 

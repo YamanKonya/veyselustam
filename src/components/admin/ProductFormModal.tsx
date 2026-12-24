@@ -81,6 +81,7 @@ export default function ProductFormModal({
   const [category, setCategory] = useState(DEFAULT_CATEGORIES[0]);
   const [customCategory, setCustomCategory] = useState("");
   const [stock, setStock] = useState<number | "">(10);
+  const [stockTouched, setStockTouched] = useState(false);
   const [stockGroup, setStockGroup] = useState("");
   const { groups: stockGroups } = useStockGroups();
   const [selectedRingSizes, setSelectedRingSizes] = useState<string[]>(STANDARD_RING_SIZES);
@@ -165,7 +166,8 @@ export default function ProductFormModal({
         setCustomCategory(cat);
       }
 
-      setStock(productToEdit.stock ?? 10);
+      setStock(productToEdit.stock ?? "");
+      setStockTouched(false);
       setStockGroup(productToEdit.stockGroup || "");
       setSelectedRingSizes(productToEdit.ringSize || STANDARD_RING_SIZES);
       setExistingImages(productToEdit.images || []);
@@ -200,6 +202,7 @@ export default function ProductFormModal({
     setCategory(DEFAULT_CATEGORIES[0]);
     setCustomCategory("");
     setStock(10);
+    setStockTouched(false);
     setStockGroup("");
     setSelectedRingSizes(STANDARD_RING_SIZES);
     setCustomRingSize("");
@@ -333,7 +336,7 @@ export default function ProductFormModal({
   const fetchTranslations = async (targets?: TargetLang[]): Promise<Partial<Translations>> => {
     const res = await fetch("/api/translate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth.currentUser?.getIdToken()}` },
       body: JSON.stringify({ texts: [title.trim(), description.trim()], targets }),
     });
     const data = await res.json().catch(() => ({}));
@@ -459,6 +462,15 @@ export default function ProductFormModal({
       setError("Geçerli bir fiyat giriniz.");
       return;
     }
+    if (salePrice !== "" && Number(salePrice) > 0 && Number(salePrice) >= Number(listPrice)) {
+      setError("İndirimli fiyat, satış fiyatından düşük olmalı. İndirim yoksa kutuyu boşaltın.");
+      return;
+    }
+    const sellsFor = salePrice !== "" && Number(salePrice) > 0 ? Number(salePrice) : Number(listPrice);
+    if (memberPrice !== "" && Number(memberPrice) > 0 && Number(memberPrice) >= sellsFor) {
+      setError("Üye fiyatı, müşterinin ödediği fiyattan düşük olmalı. Üye fiyatı yoksa kutuyu boşaltın.");
+      return;
+    }
     // A discount only counts when the discounted price is below the normal price
     const isCampaignActive = salePrice !== "" && Number(salePrice) > 0 && Number(salePrice) < Number(listPrice);
     const price = isCampaignActive ? Number(salePrice) : Number(listPrice);
@@ -540,8 +552,9 @@ export default function ProductFormModal({
         discountPercent: savedDiscount,
         // a member price only counts when it is below the sale price
         memberPrice: memberPrice !== "" && Number(memberPrice) > 0 && Number(memberPrice) < price ? Number(memberPrice) : undefined,
-        menus: menus.length ? menus : undefined,
-        submenus: submenus.length ? submenus : undefined,
+        // an empty list is a choice too ("show in no menu"): only an untouched one stays automatic
+        menus: menus.length ? menus : productToEdit?.menus ? [] : undefined,
+        submenus: submenus.length ? submenus : productToEdit?.submenus ? [] : undefined,
         isCampaign: isCampaignActive,
         isFeatured: isFeatured,
         // newly put in the showcase → stamped now, so it comes first there
@@ -557,7 +570,9 @@ export default function ProductFormModal({
         needsPolish: (!written && askPolish) || undefined,
         videoUrl: finalVideoUrl.trim() || undefined,
         category: finalCategory,
-        stock: Number(stock) || 0,
+        // Stock only when it was typed here: a sale made while this form was open must not
+        // be overwritten, and a piece without stock tracking stays that way
+        ...(!productToEdit || (stockTouched && stock !== "") ? { stock: Number(stock) || 0 } : {}),
         stockGroup,
         ringSize: selectedRingSizes,
         images: existingImages,
@@ -566,7 +581,7 @@ export default function ProductFormModal({
       if (productToEdit && productToEdit.id) {
         await updateProduct(productToEdit.id, productData, newFiles, newFirst && newFiles.length > 0);
       } else {
-        await createProduct(productData, newFiles, newFirst && newFiles.length > 0);
+        await createProduct({ ...productData, stock: Number(stock) || 0 }, newFiles, newFirst && newFiles.length > 0);
       }
 
       onSuccess();
@@ -1027,7 +1042,7 @@ export default function ProductFormModal({
             </div>
             {salePrice !== "" && listPrice !== "" && Number(salePrice) >= Number(listPrice) && (
               <p role="alert" className="md:col-span-3 -mt-1 text-xs text-amber-300">
-                İndirimli fiyat, satış fiyatından düşük olmalı. Böyle kaydederseniz indirim gösterilmez.
+                İndirimli fiyat, satış fiyatından düşük olmalı. Bu hâliyle kaydedilmez.
               </p>
             )}
           </div>
@@ -1049,7 +1064,7 @@ export default function ProductFormModal({
                 />
               </span>
               {memberPrice !== "" && listPrice !== "" && Number(memberPrice) >= Number(salePrice !== "" && Number(salePrice) < Number(listPrice) ? salePrice : listPrice) && (
-                <span role="alert" className="block mt-1.5 text-xs text-amber-300">Üye fiyatı satış fiyatından düşük olmalı; böyle kaydedilirse gösterilmez.</span>
+                <span role="alert" className="block mt-1.5 text-xs text-amber-300">Üye fiyatı satış fiyatından düşük olmalı; bu hâliyle kaydedilmez.</span>
               )}
             </label>
             <fieldset>
@@ -1120,7 +1135,10 @@ export default function ProductFormModal({
                 type="number"
                 min={0}
                 value={stock}
-                onChange={(e) => setStock(e.target.value === "" ? "" : Number(e.target.value))}
+                onChange={(e) => {
+                  setStock(e.target.value === "" ? "" : Number(e.target.value));
+                  setStockTouched(true);
+                }}
                 className="w-full px-4 py-3 bg-panel-950 border border-panel-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brass-500 text-sm text-white"
               />
               {stockGroup && (

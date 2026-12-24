@@ -521,7 +521,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
   },
   // Double-headed Seljuk eagle (Etsy import vu-etsy-011): octagonal red agate, hand-carved, 23.5 g
   "vu-etsy-011": {
-    version: 2,
+    version: 3,
     at: "2026-12-14T00:09:00+03:00",
     title: {
       tr: "Çift Başlı Selçuklu Kartalı El Oyması Kızıl Akik Taşlı Sekizgen 925 Ayar Gümüş Erkek Yüzüğü",
@@ -534,7 +534,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
     description: {
       tr: [
         "El oyması 925 ayar gümüş erkek yüzüğü: sekizgen kızıl akik taşın üzerine çift başlı Selçuklu kartalı işlenmiştir. Yüzüğün gövdesi usta elinden gravür oymayla, taş ise yine mikroskop altında elle oyulmuştur.",
-        "Osman Bey dizisinde oynayan oyuncunun parmağındaki yüzük modelidir. Selçuklu kartalının gücünü elinde taşımak isteyenler için kendine ya da sevdiğine değerli bir hediye.",
+        "Selçuklu kartalının gücünü elinde taşımak isteyenler için kendine ya da sevdiğine değerli bir hediye.",
         [
           "• Malzeme: 925 ayar gümüş",
           "• Taş: Kızıl akik, sekizgen",
@@ -546,7 +546,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
       en: [
         "A hand-carved 925 sterling silver men's ring: a double-headed Seljuk eagle is carved on an octagonal red agate. The ring is engraved by the master's hand, and the stone is also hand-carved under a microscope.",
-        "This is the ring model worn by the actor in the Osman Bey series. A meaningful gift for yourself or a loved one who wishes to carry the strength of the Seljuk eagle.",
+        "A meaningful gift for yourself or a loved one who wishes to carry the strength of the Seljuk eagle.",
         [
           "• Material: 925 sterling silver",
           "• Stone: Red agate, octagonal",
@@ -558,7 +558,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
       es: [
         "Anillo de hombre en plata de ley 925 tallado a mano: sobre un ágata roja octogonal está tallada el águila bicéfala selyúcida. El anillo está grabado a mano por el maestro y la piedra se talla también a mano bajo microscopio.",
-        "Es el modelo de anillo que lleva el actor de la serie Osman Bey. Un regalo valioso para usted o para un ser querido que desee llevar la fuerza del águila selyúcida.",
+        "Un regalo valioso para usted o para un ser querido que desee llevar la fuerza del águila selyúcida.",
         [
           "• Material: Plata de ley 925",
           "• Piedra: Ágata roja, octogonal",
@@ -570,7 +570,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
       de: [
         "Handgravierter Herrenring aus 925er Sterlingsilber: In den achteckigen roten Achat ist der seldschukische Doppeladler geschnitten. Der Ring wird vom Meister von Hand graviert, der Stein ebenfalls von Hand unter dem Mikroskop geschnitten.",
-        "Es ist das Ringmodell, das der Schauspieler in der Serie Osman Bey trägt. Ein wertvolles Geschenk für Sie selbst oder einen geliebten Menschen, der die Stärke des seldschukischen Adlers bei sich tragen möchte.",
+        "Ein wertvolles Geschenk für Sie selbst oder einen geliebten Menschen, der die Stärke des seldschukischen Adlers bei sich tragen möchte.",
         [
           "• Material: 925er Sterlingsilber",
           "• Stein: Roter Achat, achteckig",
@@ -582,7 +582,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
       ar: [
         "خاتم رجالي من الفضة الإسترلينية عيار 925 بنقش يدوي: نُقش على حجر العقيق الأحمر المثمّن النسر السلجوقي ذو الرأسين. نُقش الخاتم بيد المعلّم، ونُقش الحجر يدويًا أيضًا تحت المجهر.",
-        "إنه طراز الخاتم الذي يرتديه الممثل في مسلسل عثمان بك. هدية قيّمة لك أو لمن تحب ممن يرغب في حمل قوة النسر السلجوقي.",
+        "هدية قيّمة لك أو لمن تحب ممن يرغب في حمل قوة النسر السلجوقي.",
         [
           "• المادة: فضة إسترلينية عيار 925",
           "• الحجر: عقيق أحمر مثمّن",
@@ -594,7 +594,7 @@ export const POLISHED_TEXTS: Record<string, PolishedText> = {
       ].join("\n\n"),
       ru: [
         "Мужское кольцо из серебра 925 пробы с ручной гравировкой: на восьмиугольном красном агате вырезан сельджукский двуглавый орёл. Кольцо гравирует мастер вручную, камень также вырезан вручную под микроскопом.",
-        "Это модель кольца, которое носит актёр в сериале «Осман Бей». Ценный подарок себе или близкому человеку, который хочет носить с собой силу сельджукского орла.",
+        "Ценный подарок себе или близкому человеку, который хочет носить с собой силу сельджукского орла.",
         [
           "• Материал: серебро 925 пробы",
           "• Камень: красный агат, восьмиугольный",

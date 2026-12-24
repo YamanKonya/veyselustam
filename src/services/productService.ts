@@ -11,7 +11,7 @@ import {
   deleteField,
   FieldValue,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { compressImage } from "@/lib/imageCompress";
 import { nextCode } from "@/lib/productCode";
 import { Product } from "@/types";
@@ -274,25 +274,31 @@ const SEED_VIDEOS = new Map(
   INITIAL_VEYSELUSTAM_PRODUCTS.filter((p) => p.id && p.videoUrl).map((p) => [p.id!, p.videoUrl!] as const)
 );
 
+// A catalogue product deleted in the admin leaves a small marker behind (deleteProduct),
+// otherwise the copy built into the code would bring it back.
+const isDeleted = (p: unknown) => (p as { deleted?: boolean })?.deleted === true;
+const CATALOG = new Map(INITIAL_VEYSELUSTAM_PRODUCTS.filter((p) => p.id).map((p) => [p.id!, p] as const));
+
 const mergeWithInitialProducts = (fetched: Product[]): Product[] => {
-  const base = loadProductsFromStorage();
-  const baseMap = new Map<string, Product>();
-  base.forEach((p) => p.id && baseMap.set(p.id, p));
-
+  const localVideos = new Map(loadProductsFromStorage().map((p) => [p.id, p.videoUrl] as const));
   const fetchedIds = new Set<string>();
-  const merged: Product[] = fetched
-    .filter((p) => p.id)
-    .map((remote) => {
-      fetchedIds.add(remote.id!);
-      const localProd = baseMap.get(remote.id!);
-      return localProd
-        ? { ...localProd, ...remote, videoUrl: remote.videoUrl || SEED_VIDEOS.get(remote.id!) || localProd.videoUrl }
-        : { ...remote, videoUrl: remote.videoUrl || SEED_VIDEOS.get(remote.id!) };
-    })
-    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  const merged: Product[] = [];
+  for (const remote of fetched) {
+    if (!remote.id) continue;
+    fetchedIds.add(remote.id);
+    if (isDeleted(remote)) continue;
+    // Only what is stored counts (a field cleared in the admin must stay cleared). A record
+    // without a title is partial, or a hidden piece in the visitors' list.
+    const seed = CATALOG.get(remote.id);
+    if (!remote.title && !seed) continue;
+    const full = remote.title ? remote : { ...seed!, ...remote };
+    merged.push({ ...full, videoUrl: remote.videoUrl || SEED_VIDEOS.get(remote.id) || localVideos.get(remote.id) });
+  }
+  merged.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
 
-  base.forEach((p) => {
-    if (p.id && !fetchedIds.has(p.id)) merged.push(p);
+  // New catalogue products that the admin panel has not saved yet
+  CATALOG.forEach((p, id) => {
+    if (!fetchedIds.has(id)) merged.push(p);
   });
   return merged;
 };
@@ -332,8 +338,9 @@ export const getProductById = async (id: string): Promise<Product | null> => {
     const docRef = doc(db, PRODUCTS_COLLECTION, id);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
-      const local = localProductsStore.find((p) => p.id === id);
-      return { ...(local || {}), id: docSnap.id, ...docSnap.data() } as Product;
+      const data = docSnap.data();
+      if (isDeleted(data)) return null;
+      return { ...(data.title ? {} : CATALOG.get(id) || {}), ...data, id: docSnap.id } as Product;
     }
   } catch (error) {
     console.warn("Firestore getDoc failed, searching local store:", error);
@@ -496,7 +503,7 @@ export const updateProduct = async (
 
   // Clearing a field in the form must remove it from Firestore, not keep the old value
   const firestoreFields: Record<string, unknown | FieldValue> = sanitizeForFirestore(updatedFields);
-  (["originalPrice", "discountPercent", "videoUrl", "memberPrice", "menus", "submenus", "customText", "needsPolish"] as const).forEach((key) => {
+  (["originalPrice", "discountPercent", "videoUrl", "memberPrice", "menus", "submenus", "customText", "needsPolish", "brief"] as const).forEach((key) => {
     if (key in productData && productData[key] === undefined) firestoreFields[key] = deleteField();
   });
 
@@ -506,10 +513,26 @@ export const updateProduct = async (
 
 // Delete a product
 export const deleteProduct = async (id: string): Promise<void> => {
+  const before = localProductsStore.find((p) => p.id === id);
   localProductsStore = localProductsStore.filter((p) => p.id !== id);
   notifySubscribers();
 
-  deleteDoc(doc(db, PRODUCTS_COLLECTION, id)).catch((err) => reportWriteError("ürün silme", err));
+  const ref = doc(db, PRODUCTS_COLLECTION, id);
+  const seed = CATALOG.get(id);
+  // Pieces built into the code leave a marker, so they don't come back on the next visit
+  const write = seed
+    ? setDoc(ref, { title: seed.title, isActive: false, deleted: true, stock: 0, createdAt: seed.createdAt || new Date().toISOString() })
+    : deleteDoc(ref);
+  try {
+    await write;
+  } catch (err) {
+    if (before) {
+      localProductsStore = [before, ...localProductsStore];
+      notifySubscribers();
+    }
+    reportWriteError("ürün silme", err);
+    throw err;
+  }
 };
 
 // Bulk apply percentage discount to selected products or category
@@ -554,7 +577,7 @@ export const applyBulkDiscount = async (
         isCampaign: true,
       })
     )
-  ).catch((err) => reportWriteError("toplu indirim", err));
+  );
   return count;
 };
 
@@ -593,7 +616,7 @@ export const clearBulkDiscount = async (
         isCampaign: false,
       })
     )
-  ).catch((err) => reportWriteError("indirim kaldırma", err));
+  );
   return count;
 };
 
@@ -797,7 +820,7 @@ export const fillMissingRussian = async (): Promise<number> => {
     if (!fresh || data.title_ru || usesCatalogText(data)) continue;
     const res = await fetch("/api/translate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth.currentUser?.getIdToken()}` },
       body: JSON.stringify({ texts: [data.title || "", data.description || ""], targets: ["ru"] }),
     });
     if (!res.ok) break; // translation service busy: try again next time the panel opens
@@ -814,7 +837,7 @@ export const fillMissingRussian = async (): Promise<number> => {
 // Gives a product code to every saved product that has none yet, oldest first.
 export const assignProductCodes = async (): Promise<number> => {
   const snapshot = await allProductDocs();
-  const all = snapshot.docs.map((d) => ({ ref: d.ref, id: d.id, code: d.data().code as number | undefined, createdAt: String(d.data().createdAt || "") }));
+  const all = snapshot.docs.filter((d) => !isDeleted(d.data())).map((d) => ({ ref: d.ref, id: d.id, code: d.data().code as number | undefined, createdAt: String(d.data().createdAt || "") }));
   const missing = all.filter((p) => !p.code).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
   let code = nextCode(all);
   for (const p of missing) {
@@ -826,34 +849,22 @@ export const assignProductCodes = async (): Promise<number> => {
   return missing.length;
 };
 
-export const seedProductsToFirestore = async (): Promise<{ created: number; skipped: number }> => {
-  const localMap = new Map<string, Product>();
-  localProductsStore.forEach((p) => p.id && localMap.set(p.id, p));
-
-  const toSeed: Product[] = INITIAL_VEYSELUSTAM_PRODUCTS.map((p) => localMap.get(p.id!) || p);
-  localProductsStore.forEach((p) => {
-    if (p.id && !INITIAL_VEYSELUSTAM_PRODUCTS.some((ip) => ip.id === p.id)) toSeed.push(p);
-  });
-
-  const snapshot = await allProductDocs();
-  const complete = new Set(
-    snapshot.docs.filter((d) => d.data().createdAt && d.data().title).map((d) => d.id)
-  );
-  const partial = new Map(snapshot.docs.filter((d) => !complete.has(d.id)).map((d) => [d.id, d.data()]));
-
-  let created = 0;
-  for (const product of toSeed) {
-    if (!product.id || complete.has(product.id)) continue;
+export const seedProductsToFirestore = async (): Promise<{ created: number; skipped: number; products: Product[] }> => {
+  const saved = new Map((await allProductDocs()).docs.map((d) => [d.id, d.data()] as const));
+  const products: Product[] = [];
+  for (const product of Array.from(CATALOG.values())) {
+    const existing = saved.get(product.id!);
+    if (existing && (isDeleted(existing) || (existing.createdAt && existing.title))) continue;
     await setDoc(
-      doc(db, PRODUCTS_COLLECTION, product.id),
+      doc(db, PRODUCTS_COLLECTION, product.id!),
       {
         ...sanitizeForFirestore(product),
-        ...(partial.get(product.id) || {}),
+        ...(existing || {}),
         createdAt: product.createdAt || new Date().toISOString(),
       },
       { merge: true }
     );
-    created++;
+    products.push(product);
   }
-  return { created, skipped: toSeed.length - created };
+  return { created: products.length, skipped: CATALOG.size - products.length, products };
 };

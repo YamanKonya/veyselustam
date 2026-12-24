@@ -70,8 +70,8 @@ export default function AdminDashboardPage() {
     setupStarted.current = true;
     (async () => {
       try {
-        const { created } = await seedProductsToFirestore();
-        const groups = await ensureStockGroups(INITIAL_VEYSELUSTAM_PRODUCTS);
+        const { created, products: newOnes } = await seedProductsToFirestore();
+        const groups = await ensureStockGroups(newOnes);
         const imagesUpdated = await syncCatalogImages();
         const polished = await syncPolishedTexts();
         const fromEtsy = await importEtsyProducts();

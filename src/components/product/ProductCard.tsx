@@ -6,7 +6,7 @@ import { Product } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { discountPercent } from "@/lib/format";
 import { usePrice } from "@/lib/currency";
-import MemberPrice, { MemberDiscountNote } from "@/components/product/MemberPrice";
+import MemberPrice from "@/components/product/MemberPrice";
 import { imageAt, imageSrcSet } from "@/lib/image";
 import { useStockGroups, availableStock } from "@/services/stockService";
 import { AdminEditButton } from "@/components/admin/AdminEditProvider";
@@ -133,7 +133,6 @@ export default function ProductCard({ product, isAdded, onAddToCart }: ProductCa
           </span>
         </div>
         <div className="-mt-2 mb-4 space-y-1">
-          {discount > 0 && <MemberDiscountNote productId={product.id} />}
           <MemberPrice product={product} />
         </div>
 
@@ -153,6 +152,13 @@ export default function ProductCard({ product, isAdded, onAddToCart }: ProductCa
           >
             {t("order_now")}
           </a>
+        ) : (product.ringSize?.length || 0) > 1 ? (
+          <Link
+            href={href}
+            className="mt-auto w-full py-3 text-sm font-semibold text-center bg-versace-green-900 text-versace-gold-50 hover:bg-versace-green-700 transition-colors"
+          >
+            {t("pd_select_size")}
+          </Link>
         ) : (
         <button
           type="button"

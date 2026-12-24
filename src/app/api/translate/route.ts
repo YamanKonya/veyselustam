@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/adminToken";
 
 // Translates Turkish product text into the shop's other languages for the admin
 // panel. Uses free Google Translate endpoints (no key); if one is rate-limited the
@@ -100,6 +101,9 @@ const translateAll = async (texts: string[], target: Target) => {
 };
 
 export async function POST(request: Request) {
+  if (!(await isAdminRequest(request))) {
+    return NextResponse.json({ error: "Bu işlem için yönetici girişi gerekiyor." }, { status: 401 });
+  }
   let texts: unknown;
   let targets: unknown;
   try {

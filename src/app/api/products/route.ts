@@ -10,13 +10,22 @@ export const dynamic = "force-dynamic";
 
 const TTL_SECONDS = 30 * 60;
 
+// Anyone can open this address: hidden pieces only say that they are hidden (the shop
+// needs that to leave out its built-in copy), and the owner's notes stay out of it.
+const forVisitors = (all: Awaited<ReturnType<typeof listStoredProducts>>) =>
+  all.map((p) => {
+    if (p.isActive === false) return { id: p.id, isActive: false } as (typeof all)[number];
+    const { brief, needsPolish, originalUrl, lastOrderId, ...shown } = p as any;
+    return shown as (typeof all)[number];
+  });
+
 let copy: { at: number; products: Awaited<ReturnType<typeof listStoredProducts>> } | null = null;
 let pending: Promise<void> | null = null;
 
 const refresh = () =>
   (pending ??= listStoredProducts({ cache: "no-store" })
     .then((products) => {
-      copy = { at: Date.now(), products };
+      copy = { at: Date.now(), products: forVisitors(products) };
     })
     .finally(() => {
       pending = null;

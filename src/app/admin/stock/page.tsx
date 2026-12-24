@@ -15,10 +15,11 @@ import {
   OutOfStockError,
   SaleTestResult,
 } from "@/services/stockService";
+import { recordMovement } from "@/services/workshopService";
 import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
 
 export default function AdminStockPage() {
-  const { groups, loaded } = useStockGroups();
+  const { groups, loaded, failed } = useStockGroups();
   const [products, setProducts] = useState<Product[]>(INITIAL_VEYSELUSTAM_PRODUCTS);
   const [newName, setNewName] = useState("");
   const [newStock, setNewStock] = useState<number | "">("");
@@ -72,7 +73,8 @@ export default function AdminStockPage() {
 
   const change = (g: StockGroup, stock: number) =>
     run(g.id, async () => {
-      await saveStockGroup(g.id, g.name, stock);
+      // written as a count, so it shows in Atölye → Hareketler with the other changes
+      await recordMovement({ type: "sayim", groupId: g.id, qty: Math.max(0, Math.floor(stock)), note: "Kasa Stokları sayfası" });
       setDrafts((d) => {
         const { [g.id]: _, ...rest } = d;
         return rest;
@@ -120,7 +122,7 @@ export default function AdminStockPage() {
       <p className="text-sm text-panel-400 mt-1 max-w-2xl">
         Aynı yüzük kasası farklı taşlarla satılıyorsa (ör. Sidre Akik, Sidre Hematit) burada bir kasa tanımlayın ve
         ürünleri ürün düzenleme ekranından bu kasaya bağlayın. Bağlı ürünlerden hangisi satılırsa satılsın kasa stoğundan
-        düşülür; kasa bitince hepsi “Tükendi” görünür.
+        düşülür; kasa bitince hepsinde “Sipariş Ver” düğmesi çıkar.
       </p>
 
       {error && (
@@ -161,7 +163,12 @@ export default function AdminStockPage() {
       </form>
 
       <div className="mt-6 space-y-3">
-        {!loaded && <p className="text-sm text-panel-400">Kasalar yükleniyor…</p>}
+        {!loaded && !failed && <p className="text-sm text-panel-400">Kasalar yükleniyor…</p>}
+        {failed && (
+          <p role="alert" className="text-sm text-red-400">
+            Kasalar okunamadı. İnterneti ve yönetici girişini kontrol edip sayfayı yenileyin.
+          </p>
+        )}
         {loaded && groups.length === 0 && (
           <p className="text-sm text-panel-400">Henüz kasa yok. Yukarıdan ilk kasanızı ekleyin.</p>
         )}
@@ -174,7 +181,7 @@ export default function AdminStockPage() {
                 <div className="flex-1 min-w-[160px]">
                   <h2 className="text-lg font-bold text-panel-50">{g.name}</h2>
                   <p className={`text-xs mt-0.5 ${g.stock > 0 ? "text-panel-400" : "text-red-400 font-semibold"}`}>
-                    {g.stock > 0 ? `${g.stock} kasa stokta` : "Stok bitti — bağlı ürünler “Tükendi” görünüyor"}
+                    {g.stock > 0 ? `${g.stock} kasa stokta` : "Stok bitti: bağlı ürünlerde “Sipariş Ver” çıkıyor"}
                   </p>
                 </div>
 

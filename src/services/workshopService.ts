@@ -181,14 +181,19 @@ export const assignCaseCodes = async (groups: StockGroup[], cases: WorkshopCase[
 
 export const normalizeCaseCode = (code: string) => code.trim().toLocaleUpperCase("tr").replace(/\s+/g, "-");
 
+/** Saves the given fields; a field passed as undefined was emptied, so it is removed */
 export const saveWorkshopCase = async (id: string, fields: Partial<Omit<WorkshopCase, "id">>) => {
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) {
-    if (v === undefined || (typeof v === "number" && Number.isNaN(v))) continue;
-    clean[k] = v;
+    if (typeof v === "number" && Number.isNaN(v)) continue;
+    clean[k] = v === undefined ? deleteField() : v;
   }
   await setDoc(doc(db, CASES, id), clean, { merge: true });
 };
+
+/** Sets (or, when undefined, removes) the stone cost of one model of a case */
+export const saveStoneCost = (caseId: string, productId: string, value: number | undefined) =>
+  setDoc(doc(db, CASES, caseId), { stoneCosts: { [productId]: value ?? deleteField() } }, { merge: true });
 
 /** Creates a new case: public stock group plus its workshop card */
 export const createCase = async (id: string, name: string, stock: number, code: string) => {
@@ -197,20 +202,40 @@ export const createCase = async (id: string, name: string, stock: number, code: 
   if (stock > 0) await recordMovement({ type: "sayim", groupId: id, qty: stock, note: "Açılış sayımı" });
 };
 
+/** Fields of a form for a merge write: on an existing record an emptied field is removed */
+const formFields = (fields: Record<string, unknown>, existing: boolean) => {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(fields)) {
+    if (v !== undefined && v !== "") out[k] = v;
+    else if (existing) out[k] = deleteField();
+  }
+  return out;
+};
+
 /* ---------- casters ---------- */
 
 export const saveCaster = async (caster: Omit<Caster, "id"> & { id?: string }) => {
   const ref = caster.id ? doc(db, CASTERS, caster.id) : doc(collection(db, CASTERS));
   const { id: _, ...fields } = caster;
-  const clean: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== "") clean[k] = v;
-  await setDoc(ref, clean, { merge: true });
+  await setDoc(ref, formFields(fields, !!caster.id), { merge: true });
   return ref.id;
 };
 
 export const deleteCaster = (id: string) => deleteDoc(doc(db, CASTERS, id));
 
 /* ---------- the ledger ---------- */
+
+/** What a line keeps so that undoing it puts back exactly what was there */
+export type LedgerMovement = StockMovement & {
+  /** real change of the model's own count (a sale never takes it below 0) */
+  productDelta?: number;
+  /** alim: the case's supplier and price before and after this purchase */
+  caseBefore?: { supplierId?: string; buyPrice?: number; lastBuyId?: string };
+  caseAfter?: { supplierId?: string; buyPrice?: number };
+  /** cast order delivery: every movement of the same delivery and its caster line */
+  receiptIds?: string[];
+  receiptLedgerId?: string;
+};
 
 export interface MovementInput {
   type: MovementType;
@@ -220,6 +245,7 @@ export interface MovementInput {
   product?: Product;
   caster?: Caster;
   grams?: number;
+  /** satis: money taken; iade: money given back (both go in the cash book); alim: total price */
   amount?: number;
   channel?: SaleChannel;
   payment?: PaymentMethod;
@@ -275,9 +301,11 @@ export const recordMovement = async (input: MovementInput) => {
     if (delta !== 0) tx.update(groupRef, { stock: stock + delta });
 
     // The model's own count (its stones) moves with a sale or a return
+    let productDelta: number | undefined;
     const productStock = productSnap?.exists() ? productSnap.data().stock : undefined;
     if (productRef && typeof productStock === "number" && (input.type === "satis" || input.type === "iade")) {
       const next = input.type === "satis" ? Math.max(0, productStock - qty) : productStock + qty;
+      productDelta = next - productStock;
       tx.update(productRef, { stock: next });
     }
 
@@ -290,6 +318,8 @@ export const recordMovement = async (input: MovementInput) => {
     // A purchase from a supplier goes on their account (and is paid at once if asked)
     let cashId: string | undefined;
     let supplierLineIds: string[] | undefined;
+    let caseBefore: LedgerMovement["caseBefore"];
+    let caseAfter: LedgerMovement["caseAfter"];
     if (input.type === "alim" && input.supplier) {
       const s = input.supplier;
       const at = new Date().toISOString();
@@ -331,11 +361,11 @@ export const recordMovement = async (input: MovementInput) => {
         );
       }
       // The case remembers where it comes from and its last price (for cost and profit)
-      tx.set(
-        caseRef,
-        clean({ supplierId: s.id, buyPrice: amount > 0 ? round(amount / qty) : undefined }),
-        { merge: true }
-      );
+      const was = caseSnap.exists() ? caseSnap.data() : {};
+      const buyPrice = amount > 0 ? round(amount / qty) : was.buyPrice;
+      caseBefore = clean({ supplierId: was.supplierId, buyPrice: was.buyPrice, lastBuyId: was.lastBuyId });
+      caseAfter = clean({ supplierId: s.id, buyPrice });
+      tx.set(caseRef, { ...caseAfter, lastBuyId: ref.id }, { merge: true });
     }
 
     // An in-person sale with an amount goes into the cash book too
@@ -360,6 +390,26 @@ export const recordMovement = async (input: MovementInput) => {
       );
     }
 
+    // Money given back for a return is an expense
+    if (input.type === "iade" && input.amount && input.amount > 0) {
+      const cashRef = doc(collection(db, CASH));
+      cashId = cashRef.id;
+      tx.set(
+        cashRef,
+        clean({
+          type: "gider",
+          account: accountFor(input.payment),
+          category: "Müşteri iadesi",
+          amount: round(input.amount),
+          note: [input.product?.title || groupSnap.data().name, input.note?.trim()].filter(Boolean).join(" · "),
+          source: "satis",
+          refId: ref.id,
+          at: new Date().toISOString(),
+          by: auth?.currentUser?.email || undefined,
+        })
+      );
+    }
+
     const line: Record<string, unknown> = {
       type: input.type,
       ledgerId,
@@ -374,11 +424,14 @@ export const recordMovement = async (input: MovementInput) => {
       productId: input.product?.id,
       productTitle: input.product?.title,
       productCode: input.product?.code,
+      productDelta,
       casterId: input.caster?.id,
       casterName: input.caster?.name,
       supplierId: input.supplier?.id,
       supplierName: input.supplier?.name,
       supplierLineIds,
+      caseBefore,
+      caseAfter,
       grams: input.grams,
       amount: input.amount,
       channel: input.channel,
@@ -409,19 +462,38 @@ export const recordMovement = async (input: MovementInput) => {
 };
 
 /** Removes a ledger line written by mistake and undoes what it did to the stock */
-export const undoMovement = async (m: StockMovement) => {
+export const undoMovement = async (movement: StockMovement) => {
+  const m = movement as LedgerMovement;
   await runTransaction(db, async (tx) => {
     const ref = doc(db, MOVEMENTS, m.id);
     const groupRef = doc(db, GROUPS, m.groupId);
     const productRef = m.productId ? doc(db, PRODUCTS, m.productId) : null;
     const jobRef = m.jobId ? doc(db, JOBS, m.jobId) : null;
-    const [snap, groupSnap, productSnap, jobSnap] = await Promise.all([
+    const caseRef = m.caseAfter ? doc(db, CASES, m.groupId) : null;
+    const [snap, groupSnap, productSnap, jobSnap, caseSnap] = await Promise.all([
       tx.get(ref),
       tx.get(groupRef),
       productRef ? tx.get(productRef) : Promise.resolve(null),
       jobRef ? tx.get(jobRef) : Promise.resolve(null),
+      caseRef ? tx.get(caseRef) : Promise.resolve(null),
     ]);
     if (!snap.exists()) return;
+    // A purchase set the case's supplier and price: put the old ones back, unless a
+    // later purchase or a hand edit has changed them since
+    const now = caseSnap?.exists() ? caseSnap.data() : null;
+    if (
+      caseRef &&
+      now &&
+      now.lastBuyId === m.id &&
+      now.supplierId === m.caseAfter?.supplierId &&
+      now.buyPrice === m.caseAfter?.buyPrice
+    ) {
+      tx.update(caseRef, {
+        supplierId: m.caseBefore?.supplierId ?? deleteField(),
+        buyPrice: m.caseBefore?.buyPrice ?? deleteField(),
+        lastBuyId: m.caseBefore?.lastBuyId ?? deleteField(),
+      });
+    }
     // The sale delivered a job: the job goes back to "made, not handed over"
     if (jobRef && jobSnap?.exists()) tx.update(jobRef, UNDELIVERED);
     if (m.ledgerId) tx.delete(doc(db, LEDGER, m.ledgerId));
@@ -433,9 +505,51 @@ export const undoMovement = async (m: StockMovement) => {
     }
     const productStock = productSnap?.exists() ? productSnap.data().stock : undefined;
     if (productRef && typeof productStock === "number" && (m.type === "satis" || m.type === "iade")) {
-      tx.update(productRef, { stock: m.type === "satis" ? productStock + m.qty : Math.max(0, productStock - m.qty) });
+      // Older lines did not keep the real change; for them the quantity is the best guess
+      const change = m.productDelta ?? (m.type === "satis" ? -m.qty : m.qty);
+      tx.update(productRef, { stock: Math.max(0, productStock - change) });
     }
     tx.delete(ref);
+  });
+};
+
+/**
+ * Takes back one whole delivery of a casting order: every case it added, its lines
+ * in the ledger, the caster account line and the received counts of the order.
+ */
+export const undoCastReceipt = async (movement: StockMovement) => {
+  const m = movement as LedgerMovement;
+  if (!m.castOrderId || !m.receiptIds?.length) throw new Error("no-receipt");
+  const orderId = m.castOrderId;
+  const ids = m.receiptIds;
+  await runTransaction(db, async (tx) => {
+    const orderRef = doc(db, CAST_ORDERS, orderId);
+    const [orderSnap, ...snaps] = await Promise.all([
+      tx.get(orderRef),
+      ...ids.map((id) => tx.get(doc(db, MOVEMENTS, id))),
+    ]);
+    const lines = snaps.filter((s) => s.exists()).map((s) => ({ ...(s.data() as LedgerMovement), id: s.id }));
+    if (!lines.length) return;
+    const groupSnaps = await Promise.all(lines.map((l) => tx.get(doc(db, GROUPS, l.groupId))));
+
+    lines.forEach((l, i) => {
+      const g = groupSnaps[i];
+      if (g.exists()) tx.update(g.ref, { stock: Math.max(0, (Number(g.data().stock) || 0) - l.delta) });
+      tx.delete(doc(db, MOVEMENTS, l.id));
+    });
+    if (m.receiptLedgerId) tx.delete(doc(db, LEDGER, m.receiptLedgerId));
+    if (orderSnap.exists()) {
+      const next = ((orderSnap.data().lines || []) as CastOrderLine[]).map((l) => ({
+        ...l,
+        received: Math.max(0, (l.received || 0) - (lines.find((x) => x.groupId === l.groupId)?.qty || 0)),
+      }));
+      tx.update(orderRef, {
+        lines: next,
+        status: next.some((l) => l.received) ? "kismi" : "verildi",
+        updatedAt: new Date().toISOString(),
+        ledgerIds: ((orderSnap.data().ledgerIds as string[]) || []).filter((id) => id !== m.receiptLedgerId),
+      });
+    }
   });
 };
 
@@ -544,6 +658,21 @@ export const setJobStatus = (job: WorkshopJob, status: "bekliyor" | "yapildi" | 
     { status, madeAt: status === "yapildi" ? new Date().toISOString() : deleteField() },
     { merge: true }
   );
+
+/**
+ * A website order was cancelled: its jobs that are not handed over yet are cancelled too.
+ * Returns how many jobs were changed.
+ */
+export const cancelOpenJobsForOrder = async (orderId: string): Promise<number> => {
+  if (!orderId) return 0;
+  const snap = await getDocs(query(collection(db, JOBS), where("orderId", "==", orderId)));
+  const open = snap.docs.filter((d) => d.data().status === "bekliyor" || d.data().status === "yapildi");
+  if (!open.length) return 0;
+  const batch = writeBatch(db);
+  for (const d of open) batch.update(d.ref, { status: "iptal", madeAt: deleteField() });
+  await batch.commit();
+  return open.length;
+};
 
 export const deleteJob = (id: string) => deleteDoc(doc(db, JOBS, id));
 
@@ -850,9 +979,16 @@ export const castOrderText = (
 };
 
 export const whatsappLink = (phone: string | undefined, text: string) => {
-  const digits = (phone || "").replace(/\D/g, "").replace(/^0/, "90");
+  // 0532…, 532…, +90 532… and 0090 532… all become 90532…; foreign numbers stay as written
+  let digits = (phone || "").replace(/\D/g, "").replace(/^00/, "");
+  if (/^0\d/.test(digits)) digits = `9${digits}`;
+  else if (/^5\d{9}$/.test(digits)) digits = `90${digits}`;
+  digits = digits.replace(/^900/, "90");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 };
+
+/** Why a delivery could not be saved, in words the form can show */
+export class ReceiveError extends Error {}
 
 /**
  * Receives (part of) a casting order: adds the cases to stock with a ledger
@@ -870,7 +1006,21 @@ export const receiveCastOrder = async (
     const lines = order.lines.filter((l) => (received[l.groupId] || 0) > 0);
     const groupRefs: [CastOrderLine, DocumentReference][] = lines.map((l) => [l, doc(db, GROUPS, l.groupId)]);
     const [orderSnap, ...groupSnaps] = await Promise.all([tx.get(orderRef), ...groupRefs.map(([, r]) => tx.get(r))]);
-    if (!orderSnap.exists()) throw new Error("no-order");
+    if (!orderSnap.exists()) throw new ReceiveError("Bu sipariş silinmiş.");
+    if (orderSnap.data().status !== "verildi" && orderSnap.data().status !== "kismi")
+      throw new ReceiveError("Bu sipariş kapanmış. Listeyi yenileyip yeniden bakın.");
+    // Checked against the saved order, not the screen: the same delivery may have been
+    // entered on another phone in the meantime
+    const current = (orderSnap.data().lines || []) as CastOrderLine[];
+    lines.forEach((l, i) => {
+      if (!groupSnaps[i].exists()) throw new ReceiveError(`${l.groupName} kasası silinmiş. Adedini 0 yapıp kaydedin.`);
+      const saved = current.find((c) => c.groupId === l.groupId);
+      const left = Math.max(0, (saved?.qty || 0) - (saved?.received || 0));
+      if (received[l.groupId] > left)
+        throw new ReceiveError(
+          `${l.groupName}: siparişte ${left} adet kaldı, ${received[l.groupId]} adet yazdınız. Teslim daha önce girilmiş olabilir; fazla geldiyse fazlasını “Hareket gir → Döküm geldi” ile ekleyin.`
+        );
+    });
 
     const totalQty = lines.reduce((n, l) => n + received[l.groupId], 0);
     const ledgerId =
@@ -883,19 +1033,20 @@ export const receiveCastOrder = async (
           })
         : undefined;
     const at = new Date().toISOString();
+    const moveRefs = lines.map(() => doc(collection(db, MOVEMENTS)));
+    const receiptIds = moveRefs.map((r) => r.id);
 
     groupRefs.forEach(([l, ref], i) => {
       const snap = groupSnaps[i];
-      if (!snap.exists()) return;
       const qty = received[l.groupId];
-      const stock = Number(snap.data().stock) || 0;
+      const stock = Number(snap.data()?.stock) || 0;
       tx.update(ref, { stock: stock + qty });
       tx.set(
-        doc(collection(db, MOVEMENTS)),
+        moveRefs[i],
         clean({
           type: "dokum",
           groupId: l.groupId,
-          groupName: snap.data().name ?? l.groupName,
+          groupName: snap.data()?.name ?? l.groupName,
           caseCode: l.caseCode,
           qty,
           delta: qty,
@@ -904,6 +1055,8 @@ export const receiveCastOrder = async (
           casterName: caster.name,
           grams: totalQty && totals.grams ? round((totals.grams * qty) / totalQty) : undefined,
           castOrderId: order.id,
+          receiptIds,
+          receiptLedgerId: ledgerId,
           note: totals.note?.trim(),
           at,
           by: auth?.currentUser?.email || undefined,
@@ -911,7 +1064,6 @@ export const receiveCastOrder = async (
       );
     });
 
-    const current = (orderSnap.data().lines || []) as CastOrderLine[];
     const next = current.map((l) => ({ ...l, received: (l.received || 0) + (received[l.groupId] || 0) }));
     const complete = next.every((l) => (l.received || 0) >= l.qty);
     tx.update(orderRef, {
@@ -991,6 +1143,7 @@ export const EXPENSE_CATEGORIES = [
   "Fatura",
   "Maaş",
   "Ustama gönderim",
+  "Müşteri iadesi",
   "Diğer gider",
 ];
 
@@ -1050,58 +1203,90 @@ export const cashBalances = (entries: CashEntry[]) => {
   return { nakit: round(b.nakit), banka: round(b.banka), toplam: round(b.nakit + b.banka) };
 };
 
-/** Records the money of a website order once it is collected */
-export const collectOrder = (order: { id?: string; totalAmount: number; customerInfo?: { fullName?: string } }, account: CashAccount) =>
-  addCashEntry({
-    type: "gelir",
-    account,
-    category: "Site siparişi",
-    amount: order.totalAmount || 0,
-    note: `Sipariş ${order.id?.slice(0, 6) || ""}`.trim(),
-    source: "siparis",
-    refId: order.id,
+/** Cash book lines of a website order's money ("Tahsil edildi" or card payment) */
+export const findOrderIncome = async (orderId: string): Promise<CashEntry[]> => {
+  if (!orderId) return [];
+  const snap = await getDocs(query(collection(db, CASH), where("refId", "==", orderId)));
+  return snap.docs.map((d) => ({ ...(d.data() as CashEntry), id: d.id })).filter((e) => e.source === "siparis");
+};
+
+/** One fixed id per order, so its money can never be booked twice */
+const orderCashRef = (orderId: string) => doc(db, CASH, `siparis-${orderId}`);
+
+/** Records the money of a website order once it is collected. Returns false if it was already in the book. */
+export const collectOrder = async (
+  order: { id?: string; totalAmount: number; customerInfo?: { fullName?: string } },
+  account: CashAccount
+) => {
+  const id = order.id;
+  if (!id) throw new Error("no-order");
+  // Older lines have a random id
+  if ((await findOrderIncome(id)).length) return false;
+  return runTransaction(db, async (tx) => {
+    const ref = orderCashRef(id);
+    if ((await tx.get(ref)).exists()) return false;
+    tx.set(
+      ref,
+      clean({
+        type: "gelir",
+        account,
+        category: "Site siparişi",
+        amount: round(Math.abs(order.totalAmount || 0)),
+        note: `Sipariş ${id.slice(0, 6)}`,
+        source: "siparis",
+        refId: id,
+        at: new Date().toISOString(),
+        by: auth?.currentUser?.email || undefined,
+      })
+    );
+    return true;
   });
+};
 
 /** A card order iyzico confirmed as paid: the order is marked paid and, once, its
- *  money goes into the cash book as bank income (like "Tahsil edildi"). Runs in the
+ *  money goes into the cash book as bank income (like "Tahsil edildi"), both in one
+ *  transaction: if either fails nothing is written and the next check tries again. Runs in the
  *  admin's browser after /api/payment/status said the payment went through. */
 export const recordCardPayment = async (order: Order, info: { paymentId: string; paidPrice: number }) => {
-  if (!order.id || order.payment?.status === "paid") return;
+  const id = order.id;
+  if (!id || order.payment?.status === "paid") return;
   const at = new Date().toISOString();
-  await setDoc(
-    doc(db, "orders", order.id),
-    {
-      payment: {
-        status: "paid",
-        provider: "iyzico",
-        paymentId: info.paymentId,
-        paidPrice: info.paidPrice || order.totalAmount,
-        at,
+  // Already collected by hand (older lines have a random id): only the order is marked
+  const collected = (await findOrderIncome(id)).length > 0;
+  await runTransaction(db, async (tx) => {
+    const orderRef = doc(db, "orders", id);
+    const cashRef = orderCashRef(id);
+    const [orderSnap, cashSnap] = await Promise.all([tx.get(orderRef), tx.get(cashRef)]);
+    if (!orderSnap.exists() || orderSnap.data().payment?.status === "paid") return;
+    tx.set(
+      orderRef,
+      {
+        payment: {
+          status: "paid",
+          provider: "iyzico",
+          paymentId: info.paymentId,
+          paidPrice: info.paidPrice || order.totalAmount,
+          at,
+        },
       },
-    },
-    { merge: true }
-  );
-  // Cash book is best effort (needs the workshop rules); skip if already collected
-  try {
-    const existing = await getDocs(query(collection(db, CASH), where("refId", "==", order.id), limit(5)));
-    if (existing.docs.some((d) => d.data().source === "siparis")) return;
-    await setDoc(
-      doc(db, CASH, `siparis-${order.id}`),
+      { merge: true }
+    );
+    if (collected || cashSnap.exists()) return;
+    tx.set(
+      cashRef,
       clean({
         type: "gelir",
         account: "banka",
         category: "Site siparişi",
         amount: round(info.paidPrice || order.totalAmount),
-        note: `Kartla ödendi (iyzico) · Sipariş ${order.id.slice(0, 6)}`,
+        note: `Kartla ödendi (iyzico) · Sipariş ${id.slice(0, 6)}`,
         source: "siparis",
-        refId: order.id,
+        refId: id,
         at,
         by: auth?.currentUser?.email || undefined,
       })
     );
-  } catch (err) {
-    console.warn("cash book entry for card payment skipped", err);
-  }
+  });
 };
 
 /* ---------- suppliers (Tedarikçiler): ready models bought from other masters ---------- */
@@ -1136,7 +1321,7 @@ export const useSupplierLedger = () =>
 export const saveSupplier = async (s: Omit<Supplier, "id"> & { id?: string }) => {
   const ref = s.id ? doc(db, SUPPLIERS, s.id) : doc(collection(db, SUPPLIERS));
   const { id: _, ...fields } = s;
-  await setDoc(ref, clean(fields as Record<string, unknown>), { merge: true });
+  await setDoc(ref, formFields(fields, !!s.id), { merge: true });
   return ref.id;
 };
 

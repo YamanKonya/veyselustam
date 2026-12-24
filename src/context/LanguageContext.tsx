@@ -45,7 +45,10 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   }, []);
 
   useEffect(() => {
-    if (routeLocale) localStorage.setItem(STORAGE_KEY, routeLocale);
+    if (!routeLocale) return;
+    localStorage.setItem(STORAGE_KEY, routeLocale);
+    // pages without a language address (cart, checkout, legal) keep this language
+    setSavedLanguage(routeLocale);
   }, [routeLocale]);
 
   const setLanguage = (lang: Language) => {

@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Star, MessageCircle, Instagram, Check, Loader2, UserRound } from "lucide-react";
+import { Star, Check, Loader2, UserRound } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+import { LEGAL_UI } from "@/data/legal/ui";
 import { fetchApprovedReviews, submitReview, Review, REVIEW_LIMITS } from "@/services/reviewService";
 
 const LOCALES: Record<string, string> = { tr: "tr-TR", en: "en-GB", es: "es-ES", de: "de-DE", ar: "ar", ru: "ru-RU" };
@@ -72,6 +73,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
               <span>· {reviews.length} {t("reviews_count")}</span>
             </p>
           )}
+          <p className="mt-2 text-xs text-slate-500 leading-relaxed max-w-2xl">{LEGAL_UI[language].reviewRules}</p>
         </div>
         {!open && state !== "sent" && user && (
           <button
@@ -166,16 +168,6 @@ export default function ProductReviews({ productId }: { productId: string }) {
               <p className="mt-3 text-slate-700 leading-relaxed whitespace-pre-line" dir="auto">{r.text}</p>
               <p className="mt-3 text-sm font-semibold text-versace-green-900 flex items-center gap-2" dir="auto">
                 {r.name}
-                {r.source === "whatsapp" && (
-                  <span className="inline-flex items-center gap-1 text-xs font-normal text-emerald-700">
-                    <MessageCircle className="w-3.5 h-3.5" /> {t("reviews_via_whatsapp")}
-                  </span>
-                )}
-                {r.source === "instagram" && (
-                  <span className="inline-flex items-center gap-1 text-xs font-normal text-pink-700">
-                    <Instagram className="w-3.5 h-3.5" /> {t("reviews_via_instagram")}
-                  </span>
-                )}
               </p>
             </li>
           ))}

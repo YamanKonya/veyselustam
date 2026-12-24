@@ -6,10 +6,23 @@ const legacy = JSON.parse(readFileSync(new URL("./src/data/legacyRedirects.json"
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     // Old shop's category and info pages have no direct match: send them to the shop
     const oldPages = ["/butun-urunler", "/cok-satanlar", "/nakkas-el-oymasi-tasli", "/erkek-urunlerimiz",
-      "/kadin-urunlerimiz", "/iletisim", "/hakkimizda", "/sss"];
+      "/kadin-urunlerimiz", "/hakkimizda", "/sss"];
     return [
       // Türkçe adres öneksiz; /tr adresi ana Türkçe adrese yönlendirilir
       { source: "/tr", destination: "/", permanent: true },

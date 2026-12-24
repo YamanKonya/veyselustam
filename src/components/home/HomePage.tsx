@@ -195,10 +195,11 @@ export default function Home() {
   }, [globalSearch, activeTab, categoryFilter, menuFilter]);
 
   const handleAddToCart = useCallback((product: Product, size: string) => {
-    addItem(forMember(product, !!user), size, 1);
+    // Kept as saved, so the cart can show it in whichever language is chosen later
+    addItem(forMember(products.find((p) => p.id === product.id) || product, !!user), size, 1);
     setAddedToCart(product.id || null);
     setTimeout(() => setAddedToCart(null), 1500);
-  }, [addItem, user]);
+  }, [addItem, user, products]);
 
   const openCategory = (banner: (typeof BANNERS)[number]) => {
     setGlobalSearch("");

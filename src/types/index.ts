@@ -108,6 +108,11 @@ export interface Order {
   /** stock taken by this order, so it can be returned if the order is cancelled */
   stockDeductions?: StockDeductions;
   restocked?: boolean;
+  /** the stock-only record written with this order ("" = none); firestore.rules lets
+   *  the order page open only orders that have this field */
+  claimId?: string;
+  /** the contract texts the customer accepted: version, time and page language */
+  consent?: { version: string; at: string; lang: string };
   /** how the customer chose to pay; missing = kapida (old orders) */
   paymentMethod?: OrderPaymentMethod;
   /** written by the admin panel after the server confirmed the card payment with iyzico */

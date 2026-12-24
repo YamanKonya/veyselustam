@@ -11,6 +11,7 @@ import {
   isLow,
   pendingByCase,
   receiveCastOrder,
+  ReceiveError,
   tl,
   whatsappLink,
 } from "@/services/workshopService";
@@ -64,7 +65,6 @@ export default function Casting({ data, onError }: { data: WorkshopData; onError
           caster={data.casters.find((c) => c.id === receiving.casterId)}
           data={data}
           onClose={() => setReceiving(null)}
-          onError={onError}
         />
       )}
     </div>
@@ -315,19 +315,20 @@ function ReceiveForm({
   caster,
   data,
   onClose,
-  onError,
 }: {
   order: CastOrder;
   caster?: Caster;
   data: WorkshopData;
   onClose: () => void;
-  onError: (m: string) => void;
 }) {
   const [qty, setQty] = useState<Record<string, number | "">>(
     Object.fromEntries(order.lines.map((l) => [l.groupId, Math.max(0, l.qty - (l.received || 0))]))
   );
   const expectedGrams = order.lines.reduce((n, l) => n + (Number(qty[l.groupId]) || 0) * (data.caseById[l.groupId]?.gram || 0), 0);
-  const [grams, setGrams] = useState<number | "">(expectedGrams ? Math.round(expectedGrams * 100) / 100 : "");
+  // Follows the received counts until the weighed grams are typed by hand
+  const [typedGrams, setTypedGrams] = useState<number | "" | null>(null);
+  const grams = typedGrams ?? (expectedGrams ? Math.round(expectedGrams * 100) / 100 : "");
+  const [error, setError] = useState("");
   const [hasOverride, setHasOverride] = useState<number | "">("");
   const [laborOverride, setLaborOverride] = useState<number | "">("");
   const [note, setNote] = useState("");
@@ -339,16 +340,20 @@ function ReceiveForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!caster) return onError("Bu siparişin dökümcüsü silinmiş; önce dökümcüyü yeniden ekleyin.");
+    setError("");
     const received = Object.fromEntries(Object.entries(qty).map(([k, v]) => [k, Math.max(0, Math.floor(Number(v) || 0))]));
-    if (!Object.values(received).some((n) => n > 0)) return onError("Gelen adet girin.");
+    if (!Object.values(received).some((n) => n > 0)) return setError("Gelen adet girin.");
     setBusy(true);
     try {
-      await receiveCastOrder(order, caster, received, { grams: Number(grams) || 0, has, labor, note });
+      // The caster may have been deleted after the order: the order still knows who it was
+      const who = caster || { id: order.casterId, name: order.casterName };
+      await receiveCastOrder(order, who, received, { grams: Number(grams) || 0, has, labor, note });
       onClose();
     } catch (err) {
       console.error(err);
-      onError("Teslim kaydedilemedi.");
+      setError(
+        err instanceof ReceiveError ? err.message : "Teslim kaydedilemedi. İnternet bağlantısını kontrol edip tekrar deneyin."
+      );
     } finally {
       setBusy(false);
     }
@@ -367,6 +372,12 @@ function ReceiveForm({
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {!caster && (
+          <p className="text-xs text-amber-300 bg-amber-950 border border-amber-800 rounded-xl p-2.5">
+            Bu dökümcünün kaydı silinmiş, işçilik ve fire bilgisi yok. Düşülecek hası ve işçiliği aşağıya elle yazın.
+          </p>
+        )}
 
         <ul className="space-y-2">
           {order.lines.map((l) => (
@@ -395,7 +406,7 @@ function ReceiveForm({
             min={0}
             step="0.01"
             value={grams}
-            onChange={(e) => setGrams(e.target.value === "" ? "" : Number(e.target.value))}
+            onChange={(e) => setTypedGrams(e.target.value === "" ? "" : Number(e.target.value))}
             className={inputCls}
           />
           {expectedGrams > 0 && <p className="text-[11px] text-panel-500 mt-1">Kasa gramlarına göre beklenen: {Math.round(expectedGrams * 100) / 100} gr</p>}
@@ -434,6 +445,8 @@ function ReceiveForm({
           <span className={labelCls}>Not</span>
           <input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} />
         </label>
+
+        {error && <p className="text-sm text-red-300 bg-red-950 border border-red-800 rounded-xl p-2.5">{error}</p>}
 
         <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <PackageCheck className="w-4 h-4" />} Stoğa ekle ve cariye işle

@@ -7,7 +7,8 @@ import { Product } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCartStore } from "@/store/useCartStore";
 import { usePrice } from "@/lib/currency";
-import MemberPrice, { MemberDiscountNote } from "@/components/product/MemberPrice";
+import MemberPrice, { forMember } from "@/components/product/MemberPrice";
+import { useAuth } from "@/context/AuthContext";
 import { imageAt, imageSrcSet } from "@/lib/image";
 import { useStockGroups, availableStock } from "@/services/stockService";
 import { AdminEditButton } from "@/components/admin/AdminEditProvider";
@@ -25,6 +26,7 @@ interface ShowcaseSliderProps {
 export default function ShowcaseSlider({ products, loading }: ShowcaseSliderProps) {
   const { t, dir, localizedHref } = useLanguage();
   const { price } = usePrice();
+  const { user } = useAuth();
   const { addItem } = useCartStore();
   const { groups } = useStockGroups();
 
@@ -118,7 +120,7 @@ export default function ShowcaseSlider({ products, loading }: ShowcaseSliderProp
   };
 
   const handleAdd = () => {
-    addItem(product, product.ringSize?.[0] || "", 1);
+    addItem(forMember(product, !!user), product.ringSize?.[0] || "", 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
   };
@@ -239,7 +241,6 @@ export default function ShowcaseSlider({ products, loading }: ShowcaseSliderProp
               </span>
             </div>
             <div className="mt-3 flex flex-col gap-1.5 items-center lg:items-start">
-              {hasDiscount && <MemberDiscountNote productId={product.id} tone="dark" />}
               <MemberPrice product={product} tone="dark" />
             </div>
 
@@ -261,7 +262,8 @@ export default function ShowcaseSlider({ products, loading }: ShowcaseSliderProp
                   {t("order_now")}
                 </a>
               )}
-              {SALES_OPEN && !soldOut && (
+              {/* with several sizes the buyer picks one on the product page */}
+              {SALES_OPEN && !soldOut && (product.ringSize?.length || 0) <= 1 && (
               <button
                 type="button"
                 onClick={handleAdd}

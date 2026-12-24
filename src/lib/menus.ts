@@ -138,7 +138,8 @@ export const useMenuSettings = () => {
   return enabled;
 };
 
-export const saveMenuSettings = (enabled: Record<FilterId, boolean>) => setDoc(ref(), { enabled }, { merge: true });
+/** Writes one switch only, so the others are never overwritten. */
+export const saveMenuSetting = (id: FilterId, on: boolean) => setDoc(ref(), { enabled: { [id]: on } }, { merge: true });
 
 /** Open a menu on the home page (the home page listens for this event). */
 export const openMenu = (id: FilterId) => {

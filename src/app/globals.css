@@ -343,3 +343,21 @@
   animation: light-beam 6s ease-in-out infinite;
   pointer-events: none;
 }
+
+/* Sipariş sayfasındaki sözleşme yazdırılırken yalnızca metin çıkar */
+@media print {
+  body.print-legal * {
+    visibility: hidden;
+  }
+  body.print-legal .legal-print,
+  body.print-legal .legal-print * {
+    visibility: visible;
+  }
+  body.print-legal .legal-print {
+    position: absolute;
+    inset: 0 0 auto 0;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+}

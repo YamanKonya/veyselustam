@@ -106,6 +106,7 @@ export default function AtolyePage() {
       ledger: ledger.data,
       settings: settings.data,
       cash: cash.data,
+      cashReady: cash.loaded && !cash.error,
       jobs: jobs.data,
       suppliers: suppliers.data,
       supplierLedger: supplierLedger.data,
@@ -113,13 +114,30 @@ export default function AtolyePage() {
       groupById,
       variants,
     };
-  }, [groups, cases.data, casters.data, movements.data, products, orders, castOrders.data, ledger.data, settings.data, cash.data, jobs.data, suppliers.data, supplierLedger.data]);
+  }, [groups, cases.data, casters.data, movements.data, products, orders, castOrders.data, ledger.data, settings.data, cash.data, cash.loaded, cash.error, jobs.data, suppliers.data, supplierLedger.data]);
 
   // Open jobs, shown on the tab so nothing waiting is forgotten
   const openJobs = jobs.data.filter((j) => j.status === "bekliyor" || j.status === "yapildi").length;
 
   const denied = [cases, casters, movements, castOrders, ledger, cash].some((s) => s.error === "permission-denied");
-  const uncoded = cases.loaded && !denied ? groups.filter((g) => !data.caseById[g.id]?.code).length : 0;
+  // Every list that could not be read is named: an empty tab must not look like "no records"
+  const sources: [string, { error: string }][] = [
+    ["Kasalar", cases],
+    ["Dökümcüler", casters],
+    ["Hareketler", movements],
+    ["Döküm siparişleri", castOrders],
+    ["Dökümcü carisi", ledger],
+    ["Atölye ayarları", settings],
+    ["Para defteri", cash],
+    ["İşler", jobs],
+    ["Tedarikçiler", suppliers],
+    ["Tedarikçi carisi", supplierLedger],
+  ];
+  const failed = sources.filter(([, s]) => s.error);
+  const blocked = failed.filter(([, s]) => s.error === "permission-denied").map(([n]) => n);
+  const unread = failed.filter(([, s]) => s.error !== "permission-denied").map(([n]) => n);
+  // Without the cards already given, the codes would start again from K-001
+  const uncoded = groupsLoaded && cases.loaded && !cases.error ? groups.filter((g) => !data.caseById[g.id]?.code).length : 0;
 
   const giveCodes = async () => {
     setCoding(true);
@@ -155,12 +173,23 @@ export default function AtolyePage() {
         </button>
       </div>
 
-      {denied && (
+      {blocked.length > 0 && (
         <div role="alert" className="mt-5 p-3 rounded-xl text-sm flex items-start gap-2 border bg-amber-950 border-amber-800 text-amber-200">
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>
-            Atölye kayıtlarına erişim izni yok. Depodaki güncel <b>firestore.rules</b> dosyası Firebase konsolundan
-            yayınlanınca bu sayfa çalışır (Firestore → Kurallar → içeriği yapıştır → Yayınla).
+            Şu kayıtlara erişim izni yok: {blocked.join(", ")}. Depodaki güncel <b>firestore.rules</b> dosyası Firebase konsolundan
+            yayınlanınca bu bölümler çalışır (Firestore → Kurallar → içeriği yapıştır → Yayınla).
+          </span>
+        </div>
+      )}
+
+      {unread.length > 0 && (
+        <div role="alert" className="mt-5 p-3 rounded-xl text-sm flex items-start gap-2 border bg-amber-950 border-amber-800 text-amber-200">
+          <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <span>
+            Şu kayıtlar okunamadı: {unread.join(", ")}. Bu bölümlerdeki sayılar eksik veya eski olabilir. İnternet
+            bağlantısını kontrol edip sayfayı yenileyin; sorun sürerse Firebase&apos;in ücretsiz günlük sınırı dolmuş
+            olabilir, her gün saat 11:00 civarında yenilenir.
           </span>
         </div>
       )}

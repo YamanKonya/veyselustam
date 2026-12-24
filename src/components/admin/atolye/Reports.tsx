@@ -18,6 +18,7 @@ import { btnGhost, card, caseLabel, liveOrders, WorkshopData } from "./shared";
 const monthOptions = () => {
   const out: string[] = [];
   const d = new Date();
+  d.setDate(1); // on the 31st, stepping a month back would skip the short months
   for (let i = 0; i < 24; i++) {
     out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
     d.setMonth(d.getMonth() - 1);
@@ -77,7 +78,7 @@ export default function Reports({ data, onError }: { data: WorkshopData; onError
 
     const byChannel: Record<string, { qty: number; amount: number }> = {};
     const byPayment: Record<string, number> = {};
-    let handQty = 0, handAmount = 0, made = 0, cast = 0, castGrams = 0, waste = 0;
+    let handQty = 0, handAmount = 0, made = 0, cast = 0, castGrams = 0, waste = 0, returnsNoAmount = 0;
     for (const m of moves) {
       if (m.type === "satis") {
         handQty += m.qty;
@@ -87,6 +88,17 @@ export default function Reports({ data, onError }: { data: WorkshopData; onError
         byChannel[ch] = { qty: (byChannel[ch]?.qty || 0) + m.qty, amount: (byChannel[ch]?.amount || 0) + (m.amount || 0) };
         const pay = PAYMENT_LABELS[m.payment || "diger"];
         byPayment[pay] = (byPayment[pay] || 0) + (m.amount || 0);
+      } else if (m.type === "iade") {
+        const amount = m.amount || 0;
+        if (!amount) returnsNoAmount += m.qty;
+        handQty -= m.qty;
+        handAmount -= amount;
+        add(m.groupId, -m.qty, -amount, m.productId);
+        byChannel["İade"] = { qty: (byChannel["İade"]?.qty || 0) - m.qty, amount: (byChannel["İade"]?.amount || 0) - amount };
+        if (amount) {
+          const pay = PAYMENT_LABELS[m.payment || "diger"];
+          byPayment[pay] = (byPayment[pay] || 0) - amount;
+        }
       } else if (m.type === "uretim") made += m.qty;
       else if (m.type === "dokum") {
         cast += m.qty;
@@ -94,13 +106,14 @@ export default function Reports({ data, onError }: { data: WorkshopData; onError
       } else if (m.type === "fire") waste += m.qty;
     }
 
-    let siteQty = 0, siteAmount = 0;
+    let siteQty = 0, siteAmount = 0, noCase = 0;
     for (const o of orders) {
       siteAmount += o.totalAmount || 0;
       for (const it of o.items) {
         siteQty += it.quantity || 0;
         const gid = productById[it.productId]?.stockGroup;
         if (gid) add(gid, it.quantity || 0, (it.price || 0) * (it.quantity || 0), it.productId);
+        else noCase += it.quantity || 0;
       }
     }
     if (orders.length) byChannel["Site"] = { qty: siteQty, amount: siteAmount };
@@ -125,22 +138,30 @@ export default function Reports({ data, onError }: { data: WorkshopData; onError
     const income = Object.values(incomeByCat).reduce((a, b) => a + b, 0);
     const expense = Object.values(expenseByCat).reduce((a, b) => a + b, 0);
 
+    // Sold from a case that was deleted since: its cost is unknown too
+    for (const [gid, c] of Object.entries(perCase)) if (!data.groupById[gid]) noCase += Math.abs(c.qty);
     const caseRows = Object.entries(perCase)
       .filter(([gid]) => data.groupById[gid])
       .sort((a, b) => b[1].revenue - a[1].revenue);
     const revenue = handAmount + siteAmount;
     const soldCost = caseRows.reduce((n, [, c]) => n + c.cost, 0);
-    const costComplete = caseRows.every(([, c]) => c.costKnown);
+    const costComplete = caseRows.every(([, c]) => c.costKnown) && noCase === 0;
 
     return {
       handQty, handAmount, siteQty, siteAmount, revenue, made, cast, castGrams: r2(castGrams), waste,
-      byChannel, byPayment, caseRows, casterRows, incomeByCat, expenseByCat, income, expense, soldCost, costComplete, cash,
+      byChannel, byPayment, caseRows, casterRows, incomeByCat, expenseByCat, income, expense, soldCost, costComplete, noCase, returnsNoAmount, cash,
     };
   }, [moves, data, from, to]);
 
   const downloadCsv = () => {
     if (!moves || !r) return;
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    // Turkish Excel reads "12,5" as a number; text starting with = + - @ would run as a formula
+    const cell = (v: unknown) => {
+      if (typeof v === "number") return String(v).replace(".", ",");
+      const s = String(v ?? "");
+      return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    };
+    const esc = (v: unknown) => `"${cell(v).replace(/"/g, '""')}"`;
     const rows: unknown[][] = [["Tür", "Tarih", "Kasa kodu", "Kasa", "Çeşit", "Adet", "Stok değişimi", "Tutar (TL)", "Kanal", "Ödeme", "Dökümcü", "Gram", "Not", "Giren"]];
     for (const m of [...moves].reverse())
       rows.push([
@@ -202,7 +223,7 @@ export default function Reports({ data, onError }: { data: WorkshopData; onError
             <Stat
               label="Tahmini brüt kâr"
               value={tl(r.revenue - r.soldCost)}
-              sub={r.costComplete ? `Satılanın maliyeti ${tl(r.soldCost)}` : "Bazı kasaların maliyet bilgisi eksik"}
+              sub={r.costComplete ? `Satılanın maliyeti ${tl(r.soldCost)}` : r.noCase ? `Olduğundan yüksek: ${r.noCase} adedin kasası yok, maliyeti bilinmiyor` : "Bazı kasaların maliyet bilgisi eksik"}
             />
             <Stat label="Para defteri neti" value={tl(r.income - r.expense)} sub={`Gelir ${tl(r.income)} · Gider ${tl(r.expense)}`} />
           </div>
@@ -272,6 +293,8 @@ export default function Reports({ data, onError }: { data: WorkshopData; onError
           </div>
           <p className="text-[11px] text-panel-500">
             Tahmini maliyet bugünkü gümüş fiyatıyla hesaplanır. Site siparişleri iptal edilenler hariç, sipariş tarihine göre sayılır.
+            İadeler satıştan düşülür.
+            {r.returnsNoAmount > 0 && ` ${r.returnsNoAmount} adet iadede geri verilen tutar yazılmamış; ciro ve kâr olduğundan yüksek görünebilir.`}
           </p>
         </>
       )}

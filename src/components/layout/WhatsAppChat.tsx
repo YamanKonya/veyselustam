@@ -34,7 +34,7 @@ export default function WhatsAppChat() {
       rel="noopener noreferrer"
       aria-label={t("wa_open")}
       title={t("wa_open")}
-      className="group fixed bottom-5 end-5 z-50 flex items-center gap-3"
+      className="group fixed bottom-5 end-5 z-40 flex items-center gap-3"
     >
       <span className="hidden sm:block px-3 py-2 bg-white text-sm font-semibold text-slate-700 shadow-lg border border-slate-100 opacity-0 translate-x-2 rtl:-translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all pointer-events-none">
         {t("wa_open")}

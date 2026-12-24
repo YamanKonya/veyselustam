@@ -50,6 +50,12 @@ export default function BulkCampaignModal({
           setLoading(false);
           return;
         }
+        const scope = selectedProductIds.length
+          ? `seçili ${selectedProductIds.length} ürüne`
+          : targetCategory === "Hepsi"
+          ? "mağazadaki BÜTÜN ürünlere"
+          : `"${targetCategory}" kategorisindeki ürünlere`;
+        if (!confirm(`%${activePercent} indirim ${scope} uygulansın mı?`)) return;
         const count = await applyBulkDiscount(
           activePercent,
           targetCategory,
@@ -57,12 +63,14 @@ export default function BulkCampaignModal({
         );
         onSuccess(`Başarılı! ${count} adet ürüne %${activePercent} indirim uygulandı.`);
       } else {
+        if (!confirm("Seçilen ürünlerin indirimi kaldırılsın mı?")) return;
         const count = await clearBulkDiscount(targetCategory, selectedProductIds);
         onSuccess(`${count} adet ürünün kampanyası kaldırıldı ve orijinal fiyatlarına döndürüldü.`);
       }
       onClose();
     } catch (err) {
       console.error(err);
+      alert("İndirim kaydedilemedi. Bazı ürünler eski fiyatında kalmış olabilir; interneti ve yönetici girişini kontrol edip tekrar deneyin.");
     } finally {
       setLoading(false);
     }

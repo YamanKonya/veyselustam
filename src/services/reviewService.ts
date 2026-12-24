@@ -13,13 +13,13 @@ import {
 import { db } from "@/lib/firebase";
 
 // Customer reviews. Signed-in members can send one; it stays "pending" until the admin
-// approves it (firestore.rules). Reviews received elsewhere (WhatsApp, Instagram)
-// are added by the admin with their source shown on the card.
+// approves it (firestore.rules), after checking that the member bought the piece here.
 
 export type ReviewSource = "site" | "whatsapp" | "instagram";
 
 export interface Review {
   id: string;
+  uid?: string;
   productId: string;
   name: string;
   rating: number;
@@ -37,6 +37,7 @@ const fromDoc = (d: { id: string; data: () => Record<string, any> }): Review => 
   const x = d.data();
   return {
     id: d.id,
+    uid: x.uid,
     productId: x.productId || "",
     name: x.name || "",
     rating: Number(x.rating) || 5,
@@ -55,7 +56,7 @@ export const fetchApprovedReviews = async (productId: string): Promise<Review[]>
   const snap = await getDocs(
     query(collection(db, REVIEWS), where("productId", "==", productId), where("status", "==", "approved"))
   );
-  return snap.docs.map(fromDoc).sort(newestFirst);
+  return snap.docs.map(fromDoc).filter((r) => r.source === "site").sort(newestFirst);
 };
 
 /** A customer's review from the product page; waits for admin approval. */
@@ -84,23 +85,11 @@ export const setReviewStatus = (id: string, status: Review["status"]) => updateD
 
 export const deleteReview = (id: string) => deleteDoc(doc(db, REVIEWS, id));
 
-/** A review the customer sent another way (e.g. WhatsApp), published right away. */
-export const addReviewAsAdmin = async (r: {
-  productId: string;
-  name: string;
-  rating: number;
-  text: string;
-  source: ReviewSource;
-  date?: Date;
-}) => {
-  await addDoc(collection(db, REVIEWS), {
-    productId: r.productId,
-    name: r.name.trim().slice(0, REVIEW_LIMITS.name),
-    rating: Math.min(5, Math.max(1, Math.round(r.rating))),
-    text: r.text.trim().slice(0, REVIEW_LIMITS.text),
-    lang: "tr",
-    status: "approved",
-    source: r.source,
-    createdAt: r.date ? Timestamp.fromDate(r.date) : serverTimestamp(),
+/** Did this member buy the piece here? Asked before a review is published. */
+export const hasBought = async (uid: string, productId: string): Promise<boolean> => {
+  const snap = await getDocs(query(collection(db, "orders"), where("userId", "==", uid)));
+  return snap.docs.some((d) => {
+    const o = d.data();
+    return o.status !== "cancelled" && Array.isArray(o.items) && o.items.some((i: { productId?: string }) => i.productId === productId);
   });
 };

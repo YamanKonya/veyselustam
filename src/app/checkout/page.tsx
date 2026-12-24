@@ -13,6 +13,9 @@ import { useLanguage } from "@/context/LanguageContext";
 import { translateProduct } from "@/i18n/productTranslations";
 import { placeOrderWithStock, OutOfStockError } from "@/services/stockService";
 import { createOrder } from "@/services/orderService";
+import CheckoutConsent from "@/components/legal/CheckoutConsent";
+import { LEGAL_UI } from "@/data/legal/ui";
+import { LEGAL_VERSION } from "@/data/legal/sales";
 import { SALES_OPEN } from "@/lib/shop";
 import { CARD_PAYMENT_ON, startCardPayment } from "@/lib/cardPayment";
 import { ShippingAddress, OrderItem, OrderPaymentMethod } from "@/types";
@@ -47,6 +50,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [payMethod, setPayMethod] = useState<OrderPaymentMethod>(CARD_PAYMENT_ON ? "kart" : "kapida");
   const [redirecting, setRedirecting] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
   // Record once which pieces were in the cart when the checkout page opened
   const cartTracked = useRef(false);
@@ -135,6 +139,11 @@ export default function CheckoutPage() {
       trackEvent("checkout#hata:form");
       return;
     }
+    if (!accepted) {
+      setError((LEGAL_UI[language] || LEGAL_UI.tr).mustAccept);
+      trackEvent("checkout#hata:onay");
+      return;
+    }
 
     trackEvent("checkout#gonder");
     setLoading(true);
@@ -156,6 +165,7 @@ export default function CheckoutPage() {
         totalAmount: totalAmount,
         status: "pending" as const,
         paymentMethod: payMethod,
+        consent: { version: LEGAL_VERSION, at: new Date().toISOString(), lang: language },
       };
       // Order and stock are written together; a sold-out case stops the order.
       // If the stock rules aren't published yet (permission-denied), still take
@@ -442,7 +452,24 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              <div className="pt-4 border-t border-slate-100">
+              <div className="pt-4 border-t border-slate-100 space-y-4">
+                <CheckoutConsent
+                  checked={accepted}
+                  onChange={setAccepted}
+                  order={{
+                    customer: formData,
+                    items: items.map((i) => ({
+                      productId: i.product.id || "",
+                      title: i.product.title,
+                      price: i.product.price,
+                      quantity: i.quantity,
+                      ringSize: i.selectedRingSize,
+                    })),
+                    total: totalAmount,
+                    payment: payMethod === "kart" ? t("pay_card") : t("payment_cod"),
+                  }}
+                />
+                {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
                 <button
                   type="submit"
                   disabled={loading || redirecting}
@@ -456,7 +483,7 @@ export default function CheckoutPage() {
                   ) : (
                     <>
                       <Lock className="w-4 h-4" />
-                      <span>{payMethod === "kart" ? t("pay_go") : t("complete_order")} • {tl(totalAmount)}</span>
+                      <span>{(LEGAL_UI[language] || LEGAL_UI.tr).orderButton} • {tl(totalAmount)}</span>
                     </>
                   )}
                 </button>

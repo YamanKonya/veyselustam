@@ -20,7 +20,7 @@ Kim ne yapabilir:
 1. **Authentication → Sign-in method** sekmesinde **Email/Password** açık olsun.
 2. **Authentication → Users → Add user**:
    e-posta `veyseloztoprak@gmail.com` (veya `.env.local` içindeki `NEXT_PUBLIC_ADMIN_EMAIL`),
-   şifre `2026` kabul edilmez (Firebase en az 6 karakter ister) → örn. `veysel2026`.
+   şifre uzun ve tahmin edilemez olsun (isim, yıl, telefon içermesin).
    Oluşan satırdaki **User UID** değerini kopyala.
 3. **Firestore Database → Data → Start collection**: koleksiyon adı `admins`,
    belge kimliği = kopyaladığın UID, içine bir alan: `email` (string) = yöneticinin e-postası.

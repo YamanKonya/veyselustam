@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Undo2 } from "lucide-react";
 import { MovementType, StockMovement } from "@/types";
-import { CHANNEL_LABELS, MOVEMENT_LABELS, PAYMENT_LABELS, tl, undoMovement } from "@/services/workshopService";
+import { CHANNEL_LABELS, MOVEMENT_LABELS, PAYMENT_LABELS, tl, LedgerMovement, undoCastReceipt, undoMovement } from "@/services/workshopService";
 import { Badge, card, dateTime, inputCls, liveOrders, WorkshopData } from "./shared";
 
 /** A ledger line or an online order, shown in one list */
@@ -28,6 +28,7 @@ export const buildFeed = (data: WorkshopData): FeedLine[] => {
       if (m.channel) parts.push(CHANNEL_LABELS[m.channel]);
       if (m.payment) parts.push(PAYMENT_LABELS[m.payment]);
     }
+    if (m.type === "iade" && m.amount) parts.push(`${tl(m.amount)} geri verildi`);
     if (m.type === "alim") {
       if (m.supplierName) parts.push(m.supplierName);
       if (m.amount) parts.push(tl(m.amount));
@@ -85,13 +86,13 @@ export const FeedRow = ({ line, onUndo }: { line: FeedLine; onUndo?: (m: StockMo
         </p>
       )}
       {typeof line.stockAfter === "number" && <p className="text-[11px] text-panel-500">kalan {line.stockAfter}</p>}
-      {onUndo && line.movement && !line.movement.castOrderId && (
+      {onUndo && line.movement && (!line.movement.castOrderId || !!(line.movement as LedgerMovement).receiptIds?.length) && (
         <button
           type="button"
           onClick={() => onUndo(line.movement!)}
           className="mt-1 text-[11px] text-panel-500 hover:text-red-400 inline-flex items-center gap-1"
         >
-          <Undo2 className="w-3 h-3" /> geri al
+          <Undo2 className="w-3 h-3" /> {line.movement.castOrderId ? "teslimi geri al" : "geri al"}
         </button>
       )}
     </div>
@@ -114,9 +115,23 @@ export default function Ledger({ data, onError }: { data: WorkshopData; onError:
   }, [feed, kind, q]);
 
   const undo = async (m: StockMovement) => {
-    if (!window.confirm(`Bu satır silinsin ve stoğa etkisi geri alınsın mı?\n${MOVEMENT_LABELS[m.type]} · ${m.groupName}`)) return;
+    // A casting order delivery is taken back as a whole, with every case it brought
+    const receiptIds = m.castOrderId ? (m as LedgerMovement).receiptIds || [] : [];
+    const lines = receiptIds.length ? data.movements.filter((x) => receiptIds.includes(x.id)) : [m];
+    const what = lines.map((x) => `${MOVEMENT_LABELS[x.type]} · ${x.groupName}${x.qty ? ` · ${x.qty} adet` : ""}`).join("\n");
+    // Pieces that already left the case cannot be taken out again; the count stops at 0
+    const short = lines.filter((x) => data.groupById[x.groupId] && data.groupById[x.groupId].stock < x.delta);
+    const warning = short.length
+      ? `\n\nDikkat: ${short
+          .map((x) => `${x.groupName} kasasında elde ${Math.max(0, data.groupById[x.groupId].stock)} adet var, ${x.delta} adet düşülecek`)
+          .join("; ")}. Stok 0'da kalır; geri aldıktan sonra kasayı sayıp düzeltin.`
+      : "";
+    const question = m.castOrderId
+      ? "Bu teslimin tamamı geri alınsın mı? Stok, siparişteki gelen adet ve dökümcü carisi eski hâline döner."
+      : "Bu satır silinsin ve stoğa etkisi geri alınsın mı?";
+    if (!window.confirm(`${question}\n${what}${warning}`)) return;
     try {
-      await undoMovement(m);
+      await (m.castOrderId ? undoCastReceipt(m) : undoMovement(m));
     } catch (err) {
       console.error(err);
       onError("Geri alınamadı.");

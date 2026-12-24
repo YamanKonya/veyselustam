@@ -1,6 +1,5 @@
 import { Product } from "@/types";
 import { INITIAL_VEYSELUSTAM_PRODUCTS } from "@/data/initialProducts";
-import { translateProduct } from "@/i18n/productTranslations";
 import { firebaseConfig } from "@/lib/firebaseConfig";
 import { CONTACT } from "@/lib/contact";
 
@@ -48,16 +47,19 @@ const withImages = <T extends Product>(p: T): T => ({ ...p, images: Array.isArra
 
 const seedById = new Map(INITIAL_VEYSELUSTAM_PRODUCTS.map((p) => [p.id, p] as const));
 
-/** The product as the shop shows it in Turkish, or null if it doesn't exist. */
+/** The product as saved (untranslated; pass it through translateProduct), or null if it doesn't exist. */
 export async function getSeoProduct(id: string): Promise<Product | null> {
   try {
     const res = await fetch(`${REST}/products/${encodeURIComponent(id)}?key=${firebaseConfig.apiKey}`, {
       next: { revalidate: 3600 },
     });
-    if (res.ok) return translateProduct(withImages(fromDoc(await res.json())), "tr");
+    if (res.ok) {
+      const stored = fromDoc(await res.json()) as Product & { deleted?: boolean };
+      if (stored.deleted) return null;
+      return withImages(stored.title ? stored : { ...seedById.get(id), ...stored });
+    }
   } catch {}
-  const seed = seedById.get(id);
-  return seed ? translateProduct(seed, "tr") : null;
+  return seedById.get(id) || null; // not copied to Firestore yet, or it can't be read
 }
 
 /** A publicly readable document (e.g. one order by its id), read fresh; null if missing. */
