@@ -112,6 +112,24 @@ açığı notu yazma.
   üstten (taş kameraya bakar) çekilmiş fotoğrafın arka planı silinir, webp olarak
   `public/images/tryon/` altına konur ve o dosyaya bir satır eklenir.
 
+## Yasal sayfalar, sipariş ve yorumlar
+
+- Metinler 6 dilde `src/data/legal/` içinde (`sales.ts` ön bilgilendirme, sözleşme, iade; `privacy.ts`
+  KVKK; `ui.ts` düğmeler). Sayfalar: `/on-bilgilendirme`, `/mesafeli-satis`, `/iade`, `/gizlilik`,
+  `/iletisim`. Satıcı bilgisi tek yerde: `src/lib/seller.ts`; boş alan sayfada görünmez.
+- Ödeme adımında sözleşme onayı zorunlu, siparişe `consent` olarak yazılır. Metin değişirse
+  `LEGAL_VERSION` da artırılır.
+- Kargo Türkiye içi ücretsiz; yurt dışı için "sipariş öncesi bize yazın" denir.
+- Sipariş ve stok tek işlemde yazılır; düşen adet `stockDeductions` içinde durur, iptalde o kadarı
+  geri gelir. Sipariş belgesine yeni alan eklenirse `firestore.rules` da güncellenmeli.
+- Silinen katalog ürünü Firestore'da `deleted` işaretiyle kalır, yoksa `/admin` onu yeniden eklerdi.
+- Yorumu yalnızca ürünü satın almış üye yazar; onaylarken satın alma kontrol edilir. Elle yorum eklenmez.
+- Doğrulanmamış iddia yazılmaz (sertifika, ömür boyu garanti, "en iyi", şifa, nazar gibi).
+- Ölçü kendiliğinden seçilmez. Birden fazla ölçüsü olan üründe kart düğmesi ürün sayfasına götürür.
+- Sepete ürünün çevrilmemiş hâli konur, çeviri gösterirken yapılır. Ürün sayfası ilk hâlini
+  sunucudan alır (`ProductSeed`).
+- Ziyaretçi, gizlilik sayfasındaki düğmeyle ziyaret takibini kendisi için kapatabilir (`src/lib/visitId.ts`).
+
 ## Atölye (stok ve satış takibi)
 
 Ustam Medine'den atölyeyi `/admin/atolye` sayfasından izler. Sekmeler: Özet, İşler, Kasalar,
@@ -182,6 +200,8 @@ Hareketler, Döküm, Dökümcüler, Tedarikçiler, Para, Maliyet, Rapor, QR Etik
 ## Bekleyen işler
 
 Sahibin elle yapacakları:
+- Satıcı bilgilerini vermek (ad/unvan, açık adres, e-posta, vergi dairesi ve no, ETBİS); `src/lib/seller.ts` içine yazılır.
+- Yasal metinleri bir avukata okutmak.
 - iyzico başvurusu (vergi levhası, IBAN, ETBİS kaydı gerekir). Onaydan önce sandbox hesabı
   (sandbox-merchant.iyzipay.com) açıp deneme anahtarlarını `.env.local`'a koymak; sonra
   canlı anahtarları Vercel'e eklemek.
@@ -195,9 +215,7 @@ Sahibin elle yapacakları:
 
 Kod tarafında:
 - Yeni sipariş bildirimi (ör. müşterinin sipariş özetini WhatsApp'tan göndermesi).
-- Mesafeli Satış Sözleşmesi, Ön Bilgilendirme Formu ve onay kutusu; satıcı bilgileri.
 - İngilizce "Free Worldwide Shipping" yazısının netleştirilmesi; formda ülke alanı yok.
-- Ölçünün kendiliğinden seçili gelmesi yerine müşteriye seçtirilmesi.
 - Hilal yüzüğündeki Osmanlıca yazının metni; Süleyman mührü ayetinin teyidi.
 - Yemen Akik alt kategorisi kaldırılacak mı?
 - İndirimler gerçekten yalnızca üyelere mi uygulanacak? (Şu an sadece not gösteriliyor.)
